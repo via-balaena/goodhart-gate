@@ -178,7 +178,8 @@
     "gate::a_ruling_reaches_the_agent_at_the_release_time",
     "gate::what_the_agent_sees_does_not_depend_on_what_the_runs_took",
     "gate::a_log_that_disagrees_with_a_release_time_is_refused",
-    "gate::a_release_time_past_the_year_9999_is_refused"
+    "gate::a_release_time_past_the_year_9999_is_refused",
+    "gate::a_release_time_follows_the_ticket_before_it_across_epochs"
   ],
   "gate.lapse": [
     "gate::a_held_ticket_lapses_at_its_release_time",

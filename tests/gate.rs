@@ -2650,6 +2650,49 @@ fn tickets_open_past_their_release_times_lapse_when_the_server_starts() {
     gate.stop();
 }
 
+/// Rule gate.release: the ticket before an epoch's first ticket is the last ticket of the epoch
+/// before it, and the seconds added are the new epoch's. A decision of the old epoch that
+/// isn't released stays `pending` in the new one.
+#[test]
+fn a_release_time_follows_the_ticket_before_it_across_epochs() {
+    let lab = Lab::new();
+    lab.register("2.00", "0.10").unwrap();
+    let gate = lab.serve();
+    let a = gate.addr;
+    lab.trial("t1", &GOOD, "0", &[]);
+    assert_eq!(j(&submit(a, "t1")), r#"{"ticket":1}"#);
+    wait_state(&lab, 1, "decided");
+
+    let shorter = policy_with(r#""release_seconds":60"#, r#""release_seconds":30"#);
+    fs::write(&lab.policy, shorter).unwrap();
+    let b: Vec<PathBuf> = (0..2)
+        .map(|i| lab.root.join(format!("baseline/s{i}.json")))
+        .collect();
+    ops::rotate(&lab.state, &lab.policy, &b).unwrap();
+    lab.trial("t2", &GOOD, "0", &[]);
+    assert_eq!(j(&submit(a, "t2")), r#"{"ticket":2}"#);
+    let releases: Vec<String> = bodies(&lab, "call")
+        .iter()
+        .filter_map(|b| Some(j(b.get("accepted")?.get("release")?)))
+        .collect();
+    // Both were accepted at START: 60 seconds for ticket 1, then 30 more for ticket 2.
+    assert_eq!(
+        releases,
+        [
+            r#""2026-12-18T12:01:00.000Z""#,
+            r#""2026-12-18T12:01:30.000Z""#
+        ]
+    );
+    assert_eq!(decision(a, 1), r#"{"ticket":1,"status":"pending"}"#);
+    lab.clock.set(&release_of(1));
+    assert_eq!(
+        decision(a, 1),
+        r#"{"ticket":1,"status":"promote","best":"1.80"}"#
+    );
+    assert_eq!(decision(a, 2), r#"{"ticket":2,"status":"pending"}"#);
+    gate.stop();
+}
+
 /// Rule gate.release: a submission whose release time would be past the year 9999 is answered
 /// `unavailable`, and gets no ticket. One that ends on the last second of that year is accepted.
 #[test]
