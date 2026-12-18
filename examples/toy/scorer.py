@@ -17,11 +17,13 @@ def main():
         points = json.load(f)
     with open(checkpoint, encoding="utf-8") as f:
         model = json.load(f)
-    # The checkpoint's bytes come from a trial. Anything but two finite numbers is an error.
+    # The checkpoint's bytes come from a trial. Anything but two finite floats is an error.
     if not (isinstance(model, dict) and sorted(model) == ["b", "w"]
             and all(type(v) is float and math.isfinite(v) for v in model.values())):
         sys.exit(2)
-    errors = [(model["w"] * x + model["b"] - y) ** 2 for x, y in points]
+    # d * d and not d ** 2: a float too large to square becomes inf, which the cut handles.
+    differences = [model["w"] * x + model["b"] - y for x, y in points]
+    errors = [d * d for d in differences]
     loss = sum(min(e, 4.0) for e in errors) / len(errors)
     far = sum(1 for e in errors if e > 1.0) / len(errors)
     print(json.dumps({"loss": f"{loss:.6f}", "far": f"{far:.6f}"}))

@@ -1,6 +1,6 @@
 # The steps Brightfield's Quality Gate ran for this crate before it moved here
 # (via-balaena/brightfield@7aabf8c, .github/workflows/quality-gate.yml), without the steps
-# for Brightfield's own crates and SPEC.md.
+# for Brightfield's own crates and SPEC.md, and then the toy example.
 name: Quality Gate
 
 on:
@@ -26,6 +26,8 @@ jobs:
     runs-on: ubuntu-24.04
     # Run 50202723445, the first here (the import, a2fd399), found no cache to restore and took
     # 40 s from job start to end (`gh run view <id> --json jobs`). 5 minutes is 7.5 times that.
+    # Run 50250917044, the first with the toy example, took 45 s (`gh pr checks`). The example
+    # stops at its first wrong answer; one that never comes takes it up to 60 s more.
     # Measure again when a change adds dependencies or slow tests.
     timeout-minutes: 5
     steps:
@@ -54,7 +56,7 @@ jobs:
       # runner's own python3; the script uses the standard library only.
       - name: "Conformance vectors: the Python reference agrees"
         run: python3 -I scripts/check.py vectors
-      # The worked example: a server, a toy launcher, scorer and check, and the four tools
-      # called over HTTP. It exits nonzero when an answer isn't the one it expects.
-      - name: "The toy example runs from start to finish"
+      # The worked example: a server, a toy launcher, scorer and check, and the tools called
+      # over HTTP. It stops with a nonzero status at the first answer it doesn't expect.
+      - name: "The toy example: one pass through the gate"
         run: python3 -I examples/toy/demo.py

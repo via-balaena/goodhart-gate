@@ -90,9 +90,10 @@ cargo build --locked
 python3 -I examples/toy/demo.py
 ```
 
-This runs the whole loop on one machine with a toy model and prints what the agent and the
-person each see. `examples/toy/README.md` walks through it. It isn't a deployment: nothing
-there keeps an agent from the held-out data (§9).
+This runs one pass through the gate on one machine, with a toy model, and prints the agent's
+answers and parts of the person's record. `examples/toy/README.md` walks through it. It isn't
+a deployment: nothing there keeps an agent from the held-out data, the scorer or the check
+(§9).
 
 `docs/plan.md` has the first end-to-end test with a real model that is planned.
 
