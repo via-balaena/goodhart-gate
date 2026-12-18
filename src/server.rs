@@ -37,6 +37,9 @@ pub const IO_TIMEOUT: Duration = Duration::from_secs(10);
 /// The most the server reads from a connection after its answer.
 const MAX_DRAIN: u64 = 1 << 20;
 const POLL: Duration = Duration::from_millis(500);
+/// The least the worker waits, in milliseconds, before it asks again whether a release time
+/// has come: the gate's time can stand still just short of one (D12).
+const SOONEST: i64 = 10;
 
 pub struct Gate {
     store: Mutex<Store>,
@@ -500,20 +503,25 @@ fn worker(gate: &Gate) {
                 .transact(|t| {
                     let s = t.state();
                     let ticket = s.first_open()?;
-                    if ticket.status != Status::Undecided {
-                        return None;
-                    }
-                    // Rule gate.ticket-order: a ticket's work starts no sooner than the
-                    // release time of the ticket before it, whatever became of that ticket.
-                    let before = (ticket.number as usize)
-                        .checked_sub(2)
-                        .and_then(|i| s.tickets.get(i))
-                        .filter(|before| !release::released(t.now(), &before.release));
-                    if let Some(before) = before {
-                        // Asked again then, or at the next poll if that is sooner.
-                        let until = clock::millis(&before.release)
+                    // Rule gate.ticket-order: the release time the next work waits for. A
+                    // held ticket lapses at its own, and the work of the ticket behind it
+                    // starts then. An undecided ticket's work starts at the release time of
+                    // the ticket before it, whatever became of that ticket.
+                    let waits_for = if ticket.status != Status::Undecided {
+                        Some(&ticket.release)
+                    } else {
+                        (ticket.number as usize)
+                            .checked_sub(2)
+                            .and_then(|i| s.tickets.get(i))
+                            .map(|before| &before.release)
+                            .filter(|release| !release::released(t.now(), release))
+                    };
+                    if let Some(release) = waits_for {
+                        // The worker asks again at that time, the same behind a hold as
+                        // behind a reject, or at its next poll if that is sooner.
+                        let until = clock::millis(release)
                             .zip(clock::millis(t.now()))
-                            .map_or(0, |(r, now)| (r - now).max(1) as u64);
+                            .map_or(0, |(r, now)| (r - now).max(SOONEST) as u64);
                         wait = wait.min(Duration::from_millis(until));
                         return None;
                     }

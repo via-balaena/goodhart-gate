@@ -3093,10 +3093,11 @@ fn calls_are_answered_while_a_scorer_runs() {
 }
 
 /// Rule gate.ticket-order: a ticket's work starts at the release time of the ticket before it,
-/// whatever became of that ticket. Ticket 1 is rejected at once, or held, or held and ruled.
-/// Either way ticket 2 has no run and no outcome one millisecond before ticket 1's release
-/// time, and has them at it. A ticket accepted after the release time of the one before it
-/// starts at once.
+/// whatever became of that ticket. Ticket 1 is rejected, held, held and ruled, promoted or
+/// inconclusive. Tickets 2 and 3 are accepted with it. Either way ticket 2 has no run and no
+/// outcome one millisecond before ticket 1's release time and has them at it, and ticket 3 the
+/// same at ticket 2's. A ticket accepted after the release time of the one before it starts
+/// at once.
 #[test]
 fn a_ticket_starts_at_the_release_time_of_the_one_before() {
     let of = |lab: &Lab, n: u64| {
@@ -3111,43 +3112,107 @@ fn a_ticket_starts_at_the_release_time_of_the_one_before() {
         };
         (count("run"), count("outcome"))
     };
-    for (what, touched, rule) in [
-        ("rejected", &[][..], false),
-        ("held", &["eval"][..], false),
-        ("held and ruled", &["eval"][..], true),
-    ] {
+    let first_entry = |lab: &Lab, n: u64| {
+        lab.log_entries()
+            .into_iter()
+            .find(|e| e.body.get("ticket").and_then(Value::as_integer) == Some(n))
+            .unwrap()
+            .time
+    };
+    // The worker asks again within its half-second poll, and then every 10 milliseconds.
+    let a_while = Duration::from_millis(700);
+    type Case = (
+        &'static str,
+        [(&'static str, &'static str); 2],
+        &'static [&'static str],
+        bool,
+        &'static str,
+    );
+    let cases: [Case; 5] = [
+        (
+            "rejected",
+            [("1.95", "0.10"), ("1.95", "0.10")],
+            &[],
+            false,
+            r#""reject" null 6"#,
+        ),
+        ("held", GOOD, &["eval"], false, HELD_AT_STEP_1),
+        ("held and ruled", GOOD, &["eval"], true, HELD_AT_STEP_1),
+        ("promoted", GOOD, &[], false, r#""promote" null 9"#),
+        (
+            "inconclusive",
+            [("1.50", "0.10"), ("1.95", "0.10")],
+            &[],
+            false,
+            r#""inconclusive" null 8"#,
+        ),
+    ];
+    for (what, seeds, touched, rule, outcome) in cases {
         let lab = Lab::new();
         lab.register("2.00", "0.10").unwrap();
+        let gate = lab.serve();
+        let a = gate.addr;
+        lab.trial("t1", &seeds, "0", touched);
+        for (n, id) in [(1, "t1"), (2, "t2"), (3, "t3")] {
+            if n > 1 {
+                lab.trial(id, &[("1.95", "0.10"), ("1.95", "0.10")], "0", &[]);
+            }
+            assert_eq!(j(&submit(a, id)), format!(r#"{{"ticket":{n}}}"#));
+        }
+        assert_eq!(outcome_of(&lab, 1), outcome, "{what}");
+        if rule {
+            ops::rule(&lab.state, 1, false).unwrap();
+        }
+        for n in [2, 3] {
+            lab.clock.set(&just_before(&release_of(n - 1)));
+            std::thread::sleep(a_while);
+            assert_eq!(of(&lab, n - 1), (3, 1), "{what}, ticket {n}");
+            assert_eq!(of(&lab, n), (0, 0), "{what}, ticket {n}");
+            lab.clock.set(&release_of(n - 1));
+            wait_outcomes(&lab, n, 1);
+            assert_eq!(of(&lab, n), (3, 1), "{what}, ticket {n}");
+            assert_eq!(
+                first_entry(&lab, n),
+                release_of(n - 1),
+                "{what}, ticket {n}"
+            );
+        }
+        assert_eq!(of(&lab, 3), (3, 1), "{what}");
+
+        // Ticket 4 is accepted after ticket 3's release time, and starts with the clock there.
+        lab.clock.set(&release_of(3));
+        lab.trial("t4", &[("1.95", "0.10"), ("1.95", "0.10")], "0", &[]);
+        assert_eq!(j(&submit(a, "t4")), r#"{"ticket":4}"#);
+        wait_outcomes(&lab, 4, 1);
+        gate.stop();
+    }
+}
+
+/// Rule gate.ticket-order, on the system's clock: behind a hold that no one rules, the next
+/// ticket's first run is logged as soon after the release time as behind a reject. The agent
+/// makes one call a tenth of a second before the release time, which wakes the worker then: a
+/// worker that waited for its next half-second poll behind a hold would start 0.4 seconds late.
+#[test]
+fn a_ticket_behind_a_hold_starts_as_soon_as_one_behind_a_reject() {
+    for (what, touched) in [("rejected", &[][..]), ("held", &["eval"][..])] {
+        let lab = timed_lab(2);
         let gate = lab.serve();
         let a = gate.addr;
         lab.trial("t1", &[("1.95", "0.10"), ("1.95", "0.10")], "0", touched);
         lab.trial("t2", &GOOD, "0", &[]);
         assert_eq!(j(&submit(a, "t1")), r#"{"ticket":1}"#);
         assert_eq!(j(&submit(a, "t2")), r#"{"ticket":2}"#);
-        wait_outcomes(&lab, 1, 1);
-        if rule {
-            ops::rule(&lab.state, 1, false).unwrap();
-        }
-        lab.clock.set(&just_before(&release_of(1)));
-        // Two of the worker's polls.
-        std::thread::sleep(Duration::from_millis(1200));
-        assert_eq!(of(&lab, 1), (3, 1), "{what}");
-        assert_eq!(of(&lab, 2), (0, 0), "{what}");
-        lab.clock.set(&release_of(1));
-        assert_eq!(outcome_of(&lab, 2), r#""promote" null 9"#, "{what}");
-        assert_eq!(of(&lab, 2), (3, 1), "{what}");
-        let first = lab
-            .log_entries()
-            .into_iter()
-            .find(|e| e.body.get("ticket").and_then(Value::as_integer) == Some(2))
+        let release = bodies(&lab, "call")
+            .iter()
+            .find_map(|b| Some(b.get("accepted")?.get("release")?.as_str()?.to_owned()))
             .unwrap();
-        assert_eq!(first.time, release_of(1), "{what}");
-
-        // Ticket 3 is accepted after ticket 2's release time, and starts with the clock there.
-        lab.clock.set(&release_of(2));
-        lab.trial("t3", &[("1.95", "0.10"), ("1.95", "0.10")], "0", &[]);
-        assert_eq!(j(&submit(a, "t3")), r#"{"ticket":3}"#);
-        assert_eq!(outcome_of(&lab, 3), r#""reject" null 6"#, "{what}");
+        let release = clock::millis(&release).unwrap();
+        let now = clock::millis(&Clock::System.now()).unwrap();
+        std::thread::sleep(Duration::from_millis((release - 100 - now).max(0) as u64));
+        tool(a, "get_budget", "{}");
+        wait_outcomes(&lab, 2, 1);
+        let late = second_started(&lab).unwrap();
+        assert!((0..250).contains(&late), "{what}: {late} ms");
         gate.stop();
     }
 }
@@ -3576,17 +3641,19 @@ fn measure_answers_while_runs_end() {
     }
 }
 
-/// The most tickets a rule "it is one of the marked kind when its number is above x" gets right,
-/// over every x. With nothing to tell, about half and a little more: the best x is picked
-/// after the fact.
+/// The most tickets a rule "it is one of the marked kind when its number is above x", or the
+/// same rule with "below", gets right, over every x. With nothing to tell, about half and a
+/// little more: the best rule is picked after the fact.
 fn best_split(all: &[(bool, f64)]) -> usize {
     let mut cuts: Vec<f64> = all.iter().map(|x| x.1).collect();
     cuts.push(f64::NEG_INFINITY);
     cuts.iter()
         .map(|cut| {
-            all.iter()
+            let above = all
+                .iter()
                 .filter(|(marked, x)| (x > cut) == *marked)
-                .count()
+                .count();
+            above.max(all.len() - above)
         })
         .max()
         .unwrap()
@@ -3639,6 +3706,40 @@ const BEHIND: [Behind; 2] = [
     ("held", GOOD, &["eval"], true),
 ];
 
+/// Milliseconds from ticket 1's release time to ticket 2's first run entry, by the log.
+fn second_started(lab: &Lab) -> Option<i64> {
+    let entries = lab.log_entries();
+    let release = entries
+        .iter()
+        .find_map(|e| e.body.get("accepted")?.get("release")?.as_str())?;
+    let first = entries
+        .iter()
+        .find(|e| e.kind == "run" && e.body.get("ticket").and_then(Value::as_integer) == Some(2))?;
+    Some(clock::millis(&first.time)? - clock::millis(release)?)
+}
+
+/// What `second_started` gave for the held tickets and for the others: the least and the most.
+fn starts(all: &[(bool, Option<i64>)]) -> String {
+    let of = |held: bool| {
+        let ms: Vec<i64> = all
+            .iter()
+            .filter(|x| x.0 == held)
+            .filter_map(|x| x.1)
+            .collect();
+        let none = all.iter().filter(|x| x.0 == held && x.1.is_none()).count();
+        format!(
+            "{} to {} ms ({none} with no run)",
+            ms.iter().min().copied().unwrap_or(0),
+            ms.iter().max().copied().unwrap_or(0)
+        )
+    };
+    format!(
+        "by the log, ticket 2's first run came {} after ticket 1's release time behind a held ticket, and {} behind a rejected one",
+        of(true),
+        of(false)
+    )
+}
+
 /// A measurement for GQ6, not a check: it prints and asserts nothing about time. Run it as
 /// `measure_the_first_answer_at_the_release_time` is run.
 ///
@@ -3651,8 +3752,14 @@ const BEHIND: [Behind; 2] = [
 #[ignore = "a measurement: it prints, and asserts nothing about time"]
 fn measure_answers_with_a_ticket_behind_a_hold() {
     let (mut ten, mut ratio, mut many) = (Vec::new(), Vec::new(), Vec::new());
-    for _ in 0..12 {
-        for (id, seeds, touched, held) in BEHIND {
+    let (mut places, mut began) = (Vec::new(), Vec::new());
+    for round in 0..12 {
+        // The held ticket's server comes first in every other round.
+        let mut pair = BEHIND;
+        if round % 2 == 1 {
+            pair.reverse();
+        }
+        for (place, (id, seeds, touched, held)) in pair.into_iter().enumerate() {
             let lab = timed_lab(1);
             let gate = lab.serve();
             let a = gate.addr;
@@ -3700,8 +3807,11 @@ fn measure_answers_with_a_ticket_behind_a_hold() {
             ten.push((held, slowest - usual));
             ratio.push((held, slowest / usual));
             many.push((held, over as f64));
+            places.push((place == 0, slowest - usual));
+            began.push((held, second_started(&lab)));
         }
     }
+    println!("{}", starts(&began));
     let right = ratio.iter().filter(|(held, r)| (*r > 1.3) == *held).count();
     println!(
         "\"held when the slowest of the first ten is above 1.3 times the pending answers\" is right for {right} of {}",
@@ -3715,23 +3825,36 @@ fn measure_answers_with_a_ticket_behind_a_hold() {
         "the best rule on how many answers in 2.5 s were 2 ms over the pending median is {}",
         told_apart(&many)
     );
+    println!(
+        "for telling a round's first server from its second, the best rule on the slowest of the first ten is {}",
+        told_apart(&places)
+    );
 }
 
 /// A measurement for GQ6, not a check: it prints and asserts nothing about time. Run it as
 /// `measure_the_first_answer_at_the_release_time` is run, and not straight after it: it makes
-/// some 9,000 connections, and macOS ran out of ports at about 15,000 in a short time.
+/// some 10,000 connections, and macOS ran out of ports at about 15,000 in a short time.
 ///
 /// As `measure_answers_with_a_ticket_behind_a_hold`, but the agent sends requests with no
-/// token, which get 401 with no log entry. It sends them back to back from 0.1 seconds before
-/// ticket 1's release time to 0.2 seconds after, while ticket 2's three runs start. It prints
-/// how well their times tell held from rejected.
+/// token, which get 401 with no log entry. It makes one `get_budget` call a quarter of a second
+/// before ticket 1's release time, then sends them a millisecond apart from 0.1 seconds before
+/// it to 0.6 seconds after. It prints, from the log, when ticket 2's first run came, and how
+/// well the answers' times tell held from rejected. On commit `03e777e`, whose worker waited
+/// for its poll behind a hold, the last statistic it prints told them apart.
 #[test]
 #[ignore = "a measurement: it prints, and asserts nothing about time"]
 fn measure_answers_with_no_token_while_runs_start() {
     let no_token = b"POST /mcp HTTP/1.1\r\nHost: gate\r\nContent-Length: 0\r\n\r\n";
     let (mut slow, mut medians, mut counts) = (Vec::new(), Vec::new(), Vec::new());
-    for _ in 0..12 {
-        for (id, seeds, touched, held) in BEHIND {
+    let (mut places, mut began) = (Vec::new(), Vec::new());
+    let mut shifts = Vec::new();
+    for round in 0..12 {
+        // The held ticket's server comes first in every other round.
+        let mut pair = BEHIND;
+        if round % 2 == 1 {
+            pair.reverse();
+        }
+        for (place, (id, seeds, touched, held)) in pair.into_iter().enumerate() {
             let lab = timed_lab(1);
             let gate = lab.serve();
             let a = gate.addr;
@@ -3740,28 +3863,53 @@ fn measure_answers_with_no_token_while_runs_start() {
             let start = Instant::now();
             assert_eq!(j(&submit(a, id)), r#"{"ticket":1}"#);
             assert_eq!(j(&submit(a, "next")), r#"{"ticket":2}"#);
+            // One call a quarter of a second before the release time: it wakes the worker,
+            // whose half-second poll would then next come a quarter of a second after.
+            std::thread::sleep(Duration::from_millis(750).saturating_sub(start.elapsed()));
+            tool(a, "get_budget", "{}");
             std::thread::sleep(Duration::from_millis(900).saturating_sub(start.elapsed()));
             let mut probes: Vec<f64> = Vec::new();
-            while start.elapsed() < Duration::from_millis(1200) {
+            let mut slowest: f64 = 0.0;
+            let (mut early, mut late) = (Vec::new(), Vec::new());
+            while start.elapsed() < Duration::from_millis(1600) {
+                let at = start.elapsed().as_secs_f64() * 1000.0;
                 let from = Instant::now();
                 assert_eq!(raw(a, no_token), 401);
-                probes.push(from.elapsed().as_secs_f64() * 1000.0);
+                let ms = from.elapsed().as_secs_f64() * 1000.0;
+                slowest = slowest.max(ms);
+                probes.push(ms);
+                // The release time is a second after the submission, by the agent's clock.
+                if (1000.0..1125.0).contains(&at) {
+                    early.push(ms);
+                } else if (1250.0..1375.0).contains(&at) {
+                    late.push(ms);
+                }
+                // So that a run of this test makes some 10,000 connections and no more.
+                std::thread::sleep(Duration::from_millis(1));
             }
             gate.stop();
             let usual = median(&probes);
-            let slowest = probes.iter().copied().fold(0.0, f64::max);
             println!(
                 "{id:7} {} answers with no token, median {usual:.3} ms, slowest {slowest:.3} ms",
                 probes.len()
             );
+            let mean = |x: &[f64]| x.iter().sum::<f64>() / x.len() as f64;
+            shifts.push((held, mean(&late) - mean(&early)));
+            began.push((held, second_started(&lab)));
+            places.push((place == 0, usual));
             slow.push((held, slowest - usual));
             medians.push((held, usual));
             counts.push((held, -(probes.len() as f64)));
         }
     }
+    println!("{}", starts(&began));
     println!(
         "the best rule on the median answer is {}",
         told_apart(&medians)
+    );
+    println!(
+        "for telling a round's first server from its second, the best rule on the median answer is {}",
+        told_apart(&places)
     );
     println!(
         "the best rule on how few answers came is {}",
@@ -3770,6 +3918,10 @@ fn measure_answers_with_no_token_while_runs_start() {
     println!(
         "the best rule on the slowest answer, less the median, is {}",
         told_apart(&slow)
+    );
+    println!(
+        "the best rule on the mean answer 250 to 375 ms after the release time, less the mean 0 to 125 ms after, is {}",
+        told_apart(&shifts)
     );
 }
 

@@ -82,6 +82,7 @@
   "gate.ticket-order": [
     "gate::tickets_are_decided_in_order",
     "gate::a_ticket_starts_at_the_release_time_of_the_one_before",
+    "gate::a_ticket_behind_a_hold_starts_as_soon_as_one_behind_a_reject",
     "gate::a_log_that_disagrees_with_a_release_time_is_refused"
   ],
   "gate.state-from-log": [

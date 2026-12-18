@@ -251,8 +251,8 @@ impl State {
             "outcome" => {
                 let n = int(b, "ticket")?;
                 let first = self.first_open().map(|t| t.number);
-                // Rule gate.ticket-order: a ticket's work starts no sooner than the release
-                // time of the ticket before it.
+                // Rule gate.ticket-order: a ticket's outcome comes no sooner than the release
+                // time of the ticket before it. Its run entries are not checked.
                 let before = (n as usize)
                     .checked_sub(2)
                     .and_then(|i| self.tickets.get(i));
