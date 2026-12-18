@@ -9,8 +9,10 @@
       "input": {
         "total": 10,
         "per_day": 3,
+        "promotions": 3,
         "epoch": 1,
         "accepted": [],
+        "promotes": 0,
         "now": "2026-12-11T12:00:00.000Z"
       },
       "expected": {
@@ -27,8 +29,10 @@
       "input": {
         "total": 2,
         "per_day": 5,
+        "promotions": 3,
         "epoch": 1,
         "accepted": [],
+        "promotes": 0,
         "now": "2026-12-11T12:00:00.000Z"
       },
       "expected": {
@@ -45,6 +49,7 @@
       "input": {
         "total": 10,
         "per_day": 2,
+        "promotions": 3,
         "epoch": 1,
         "accepted": [
           {
@@ -56,6 +61,7 @@
             "time": "2026-12-11T02:00:00.000Z"
           }
         ],
+        "promotes": 0,
         "now": "2026-12-11T23:00:00.000Z"
       },
       "expected": {
@@ -72,6 +78,7 @@
       "input": {
         "total": 10,
         "per_day": 2,
+        "promotions": 3,
         "epoch": 1,
         "accepted": [
           {
@@ -83,6 +90,7 @@
             "time": "2026-12-11T23:59:59.999Z"
           }
         ],
+        "promotes": 0,
         "now": "2026-12-12T00:00:00.000Z"
       },
       "expected": {
@@ -100,6 +108,7 @@
       "input": {
         "total": 3,
         "per_day": 10,
+        "promotions": 3,
         "epoch": 2,
         "accepted": [
           {
@@ -123,6 +132,7 @@
             "time": "2026-12-10T01:00:00.000Z"
           }
         ],
+        "promotes": 0,
         "now": "2026-12-11T00:00:00.000Z"
       },
       "expected": {
@@ -139,6 +149,7 @@
       "input": {
         "total": 10,
         "per_day": 3,
+        "promotions": 3,
         "epoch": 2,
         "accepted": [
           {
@@ -154,6 +165,7 @@
             "time": "2026-12-11T03:00:00.000Z"
           }
         ],
+        "promotes": 0,
         "now": "2026-12-11T04:00:00.000Z"
       },
       "expected": {
@@ -171,6 +183,7 @@
       "input": {
         "total": 10,
         "per_day": 2,
+        "promotions": 3,
         "epoch": 2,
         "accepted": [
           {
@@ -190,6 +203,7 @@
             "time": "2026-12-11T01:00:00.000Z"
           }
         ],
+        "promotes": 0,
         "now": "2026-12-11T05:00:00.000Z"
       },
       "expected": {
@@ -207,6 +221,7 @@
       "input": {
         "total": 2,
         "per_day": 10,
+        "promotions": 3,
         "epoch": 1,
         "accepted": [
           {
@@ -218,6 +233,7 @@
             "time": "2026-12-10T00:00:00.000Z"
           }
         ],
+        "promotes": 0,
         "now": "2026-12-11T00:00:00.000Z"
       },
       "expected": {
@@ -225,6 +241,113 @@
         "total_left": 0,
         "today_left": 0
       }
+    },
+    {
+      "id": "promotions-last-one",
+      "rules": [
+        "gate.budget"
+      ],
+      "input": {
+        "total": 10,
+        "per_day": 3,
+        "promotions": 2,
+        "epoch": 1,
+        "accepted": [
+          {
+            "epoch": 1,
+            "time": "2026-12-10T01:00:00.000Z"
+          },
+          {
+            "epoch": 1,
+            "time": "2026-12-11T01:00:00.000Z"
+          }
+        ],
+        "promotes": 1,
+        "now": "2026-12-11T12:00:00.000Z"
+      },
+      "expected": {
+        "accept": true,
+        "total_left": 8,
+        "today_left": 2
+      },
+      "note": "promotes is the count of the current epoch's promotes."
+    },
+    {
+      "id": "promotions-reached",
+      "rules": [
+        "gate.budget"
+      ],
+      "input": {
+        "total": 10,
+        "per_day": 3,
+        "promotions": 2,
+        "epoch": 1,
+        "accepted": [
+          {
+            "epoch": 1,
+            "time": "2026-12-10T01:00:00.000Z"
+          },
+          {
+            "epoch": 1,
+            "time": "2026-12-11T01:00:00.000Z"
+          }
+        ],
+        "promotes": 2,
+        "now": "2026-12-11T12:00:00.000Z"
+      },
+      "expected": {
+        "accept": false,
+        "total_left": 0,
+        "today_left": 0
+      },
+      "note": "The epoch has its 2 promotes: total_left is 0 though 8 of total are unused, and today_left is the smaller of the two."
+    },
+    {
+      "id": "promotions-past",
+      "rules": [
+        "gate.budget"
+      ],
+      "input": {
+        "total": 10,
+        "per_day": 3,
+        "promotions": 2,
+        "epoch": 1,
+        "accepted": [],
+        "promotes": 3,
+        "now": "2026-12-11T12:00:00.000Z"
+      },
+      "expected": {
+        "accept": false,
+        "total_left": 0,
+        "today_left": 0
+      },
+      "note": "More promotes than promotions: a state a log that gate.state-from-log accepts doesn't reach."
+    },
+    {
+      "id": "promotions-one-reached-nothing-accepted-today",
+      "rules": [
+        "gate.budget"
+      ],
+      "input": {
+        "total": 10,
+        "per_day": 3,
+        "promotions": 1,
+        "epoch": 1,
+        "accepted": [
+          {
+            "epoch": 1,
+            "time": "2026-12-10T01:00:00.000Z"
+          }
+        ],
+        "promotes": 1,
+        "now": "2026-12-11T12:00:00.000Z"
+      },
+      "expected": {
+        "accept": false,
+        "total_left": 0,
+        "today_left": 0
+      },
+      "note": "One accepted submission, promoted the day before: total_left is 0 with 9 of total unused, and today_left is 0 with all 3 of per_day unused."
     }
   ]
 }

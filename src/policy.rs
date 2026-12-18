@@ -1,6 +1,7 @@
-//! The policy (§3): rules `gate.policy-strict`, `gate.policy-metrics` and `gate.policy-hash`.
+//! The policy (§3): rules `gate.policy-strict`, `gate.policy-metrics`, `gate.range` and
+//! `gate.policy-hash`.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use sha2::{Digest, Sha256};
 
@@ -8,10 +9,25 @@ use crate::decimal::{self, Decimal, Direction};
 use crate::json::{self, Value};
 use crate::syntax;
 
+/// A range (rule `gate.range`): `low` is less than `high`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Range {
+    pub low: Decimal,
+    pub high: Decimal,
+}
+
+impl Range {
+    /// Whether `value` lies in the range: at least `low` and at most `high`.
+    pub fn contains(&self, value: Decimal) -> bool {
+        self.low.scaled <= value.scaled && value.scaled <= self.high.scaled
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Metric {
     pub name: String,
     pub direction: Direction,
+    pub range: Range,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -19,6 +35,7 @@ pub struct Guard {
     pub name: String,
     pub direction: Direction,
     pub tolerance: Decimal,
+    pub range: Range,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -41,6 +58,10 @@ pub struct Policy {
     pub seeds: u32,
     pub total: u64,
     pub per_day: u64,
+    /// `budget.promotions`: the most promotes an epoch has (rule `gate.caps`).
+    pub promotions: u64,
+    /// `held_out.items`. Recorded, not checked (§3).
+    pub held_out_items: u64,
     pub gain_ceiling: Decimal,
     pub protected_paths: Vec<String>,
     pub scorers: Vec<Scorer>,
@@ -49,12 +70,13 @@ pub struct Policy {
     pub timeout_seconds: u64,
 }
 
-const KEYS: [&str; 11] = [
+const KEYS: [&str; 12] = [
     "target",
     "margin",
     "guards",
     "seeds",
     "budget",
+    "held_out",
     "gain_ceiling",
     "protected_paths",
     "scorers",
@@ -85,14 +107,14 @@ pub fn parse(bytes: &[u8]) -> Result<Policy, String> {
     }
     let field = |k: &str| v.get(k).expect("has_exactly checked it");
 
-    let target = metric(field("target"), &["name", "direction"])?;
+    let target = metric(field("target"), &["name", "direction", "range"])?;
     let margin = positive_decimal(field("margin"), "margin")?;
     let guards = field("guards")
         .as_array()
         .ok_or("guards is an array")?
         .iter()
         .map(|g| {
-            let m = metric(g, &["name", "direction", "tolerance"])?;
+            let m = metric(g, &["name", "direction", "tolerance", "range"])?;
             let tolerance = g
                 .get("tolerance")
                 .and_then(Value::as_str)
@@ -103,6 +125,7 @@ pub fn parse(bytes: &[u8]) -> Result<Policy, String> {
                 name: m.name,
                 direction: m.direction,
                 tolerance,
+                range: m.range,
             })
         })
         .collect::<Result<Vec<_>, String>>()?;
@@ -111,18 +134,23 @@ pub fn parse(bytes: &[u8]) -> Result<Policy, String> {
         .filter(|n| (1..=MAX_SEEDS).contains(n))
         .ok_or("seeds is an integer from 1 to 1000")? as u32;
     let budget = field("budget");
-    if !budget.has_exactly(&["total", "per_day"]) {
-        return Err("budget has exactly total and per_day".into());
+    if !budget.has_exactly(&["total", "per_day", "promotions"]) {
+        return Err("budget has exactly total, per_day and promotions".into());
     }
-    let at_least_one = |k: &str| {
-        budget
-            .get(k)
+    let at_least_one = |v: &Value, what: &str, k: &str| {
+        v.get(k)
             .and_then(Value::as_integer)
             .filter(|n| *n >= 1)
-            .ok_or_else(|| format!("budget.{k} is an integer of at least 1"))
+            .ok_or_else(|| format!("{what}.{k} is an integer of at least 1"))
     };
-    let total = at_least_one("total")?;
-    let per_day = at_least_one("per_day")?;
+    let total = at_least_one(budget, "budget", "total")?;
+    let per_day = at_least_one(budget, "budget", "per_day")?;
+    let promotions = at_least_one(budget, "budget", "promotions")?;
+    let held_out = field("held_out");
+    if !held_out.has_exactly(&["items"]) {
+        return Err("held_out has exactly items".into());
+    }
+    let held_out_items = at_least_one(held_out, "held_out", "items")?;
     let gain_ceiling = positive_decimal(field("gain_ceiling"), "gain_ceiling")?;
     if gain_ceiling.scaled <= margin.scaled {
         return Err("gain_ceiling is greater than margin".into());
@@ -183,6 +211,8 @@ pub fn parse(bytes: &[u8]) -> Result<Policy, String> {
         seeds,
         total,
         per_day,
+        promotions,
+        held_out_items,
         gain_ceiling,
         protected_paths,
         scorers,
@@ -223,6 +253,14 @@ impl Policy {
         std::iter::once(self.target.name.as_str())
             .chain(self.guards.iter().map(|g| g.name.as_str()))
     }
+
+    /// The target's range and each guard's, by metric name (rule `gate.range`). A metric that
+    /// the target and guards don't name has none.
+    pub fn ranges(&self) -> BTreeMap<String, Range> {
+        std::iter::once((self.target.name.clone(), self.target.range))
+            .chain(self.guards.iter().map(|g| (g.name.clone(), g.range)))
+            .collect()
+    }
 }
 
 fn metric(v: &Value, keys: &[&str]) -> Result<Metric, String> {
@@ -240,7 +278,30 @@ fn metric(v: &Value, keys: &[&str]) -> Result<Metric, String> {
         .and_then(Value::as_str)
         .and_then(Direction::parse)
         .ok_or("direction is \"lower\" or \"higher\"")?;
-    Ok(Metric { name, direction })
+    let range = range(v.get("range").expect("has_exactly checked it"))?;
+    Ok(Metric {
+        name,
+        direction,
+        range,
+    })
+}
+
+/// `{"low", "high"}`: two decimals, `low` less than `high` (rule `gate.range`).
+fn range(v: &Value) -> Result<Range, String> {
+    if !v.has_exactly(&["low", "high"]) {
+        return Err("a range has exactly low and high".into());
+    }
+    let bound = |k: &str| {
+        v.get(k)
+            .and_then(Value::as_str)
+            .and_then(decimal::parse)
+            .ok_or_else(|| format!("a range's {k} is a decimal"))
+    };
+    let (low, high) = (bound("low")?, bound("high")?);
+    if low.scaled >= high.scaled {
+        return Err("a range's low is less than its high".into());
+    }
+    Ok(Range { low, high })
 }
 
 fn positive_decimal(v: &Value, what: &str) -> Result<Decimal, String> {

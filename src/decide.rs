@@ -1,7 +1,8 @@
-//! The decision (§5.1, §5.2): rules `gate.steps`, `gate.held` and `gate.reasons-private`.
+//! The decision (§5.1, §5.2): rules `gate.steps`, `gate.caps`, `gate.held` and
+//! `gate.reasons-private`.
 //!
-//! A pure function of the policy, the epoch's best and guard baselines, the trial's touched
-//! paths and the results of its runs, so that test vectors pin it.
+//! A pure function of the policy, the epoch's best, guard baselines and count of promotes, the
+//! trial's touched paths and the results of its runs, so that test vectors pin it.
 
 use std::collections::BTreeMap;
 
@@ -36,12 +37,14 @@ pub struct Results {
     pub scorers: Vec<Vec<ScorerResult>>,
 }
 
-/// The epoch's state that a decision reads: B in units of 10^-12, and each guard's baseline
-/// mean.
+/// The epoch's state that a decision reads: B in units of 10^-12, each guard's baseline mean,
+/// and its promotes, ruled ones included, as they stand when the ticket gets its outcome (rule
+/// `gate.caps`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Standing {
     pub best: i128,
     pub guard_baselines: BTreeMap<String, OverK>,
+    pub promotes: u64,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -115,7 +118,7 @@ impl Outcome {
     }
 }
 
-/// A ticket's outcome, which of §5.1's steps gave it (1 to 9), and B after it.
+/// A ticket's outcome, which of §5.1's steps gave it (1 to 10), and B after it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Decision {
     pub outcome: Outcome,
@@ -213,15 +216,22 @@ pub fn decide(
             best: standing.best,
         };
     }
-    Decision {
-        outcome: Outcome::Promote,
-        step: 9,
-        best: decimal::round(mean, policy.margin, dir),
+    // Step 9 needs the epoch to have fewer than `budget.promotions` promotes (rule `gate.caps`).
+    if standing.promotes < policy.promotions {
+        return Decision {
+            outcome: Outcome::Promote,
+            step: 9,
+            best: decimal::round(mean, policy.margin, dir),
+        };
     }
+    reject(10)
 }
 
 /// Whether a person may rule a held ticket `promote` against the current B (rule `gate.held`).
 pub fn may_rule_promote(policy: &Policy, standing: &Standing, results: &Results) -> bool {
+    if standing.promotes >= policy.promotions {
+        return false;
+    }
     if results.checks.iter().any(|c| *c != CheckResult::Pass) {
         return false;
     }

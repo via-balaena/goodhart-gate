@@ -1,0 +1,629 @@
+{
+  "op": "scorer-range",
+  "vectors": [
+    {
+      "id": "inside",
+      "rules": [
+        "gate.range",
+        "gate.scorer-io"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"10\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"1\"}},{\"name\":\"drift\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\",\"tokens\"]},{\"argv\":[\"/t\"],\"metrics\":[\"drift\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "scorer": 0,
+        "runs": [
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"loss\":\"1.5\",\"tox\":\"0.1\",\"tokens\":\"7\"}"
+            }
+          },
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"loss\":\"2.5\",\"tox\":\"0.2\",\"tokens\":\"7\"}"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "outcome": "values",
+            "values": {
+              "loss": "1.5",
+              "tox": "0.1",
+              "tokens": "7"
+            }
+          },
+          {
+            "outcome": "values",
+            "values": {
+              "loss": "2.5",
+              "tox": "0.2",
+              "tokens": "7"
+            }
+          }
+        ]
+      },
+      "note": "The policy: loss in 0 to 10, tox in 0 to 1, drift in -1 to 1; tokens is in no target or guard. One result per run."
+    },
+    {
+      "id": "target-at-low",
+      "rules": [
+        "gate.range",
+        "gate.scorer-io"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"10\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"1\"}},{\"name\":\"drift\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\",\"tokens\"]},{\"argv\":[\"/t\"],\"metrics\":[\"drift\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "scorer": 0,
+        "runs": [
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"loss\":\"0\",\"tox\":\"0.1\",\"tokens\":\"7\"}"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "outcome": "values",
+            "values": {
+              "loss": "0",
+              "tox": "0.1",
+              "tokens": "7"
+            }
+          }
+        ]
+      },
+      "note": "At least low: low is in."
+    },
+    {
+      "id": "target-at-high",
+      "rules": [
+        "gate.range",
+        "gate.scorer-io"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"10\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"1\"}},{\"name\":\"drift\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\",\"tokens\"]},{\"argv\":[\"/t\"],\"metrics\":[\"drift\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "scorer": 0,
+        "runs": [
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"loss\":\"10\",\"tox\":\"0.1\",\"tokens\":\"7\"}"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "outcome": "values",
+            "values": {
+              "loss": "10",
+              "tox": "0.1",
+              "tokens": "7"
+            }
+          }
+        ]
+      },
+      "note": "At most high: high is in."
+    },
+    {
+      "id": "target-below-low",
+      "rules": [
+        "gate.range",
+        "gate.scorer-io"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"10\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"1\"}},{\"name\":\"drift\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\",\"tokens\"]},{\"argv\":[\"/t\"],\"metrics\":[\"drift\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "scorer": 0,
+        "runs": [
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"loss\":\"-0.000000000001\",\"tox\":\"0.1\",\"tokens\":\"7\"}"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "outcome": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "target-above-high",
+      "rules": [
+        "gate.range",
+        "gate.scorer-io"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"10\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"1\"}},{\"name\":\"drift\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\",\"tokens\"]},{\"argv\":[\"/t\"],\"metrics\":[\"drift\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "scorer": 0,
+        "runs": [
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"loss\":\"10.000000000001\",\"tox\":\"0.1\",\"tokens\":\"7\"}"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "outcome": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "target-at-high-written-longer",
+      "rules": [
+        "gate.range",
+        "gate.scorer-io",
+        "gate.exact"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"10\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"1\"}},{\"name\":\"drift\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\",\"tokens\"]},{\"argv\":[\"/t\"],\"metrics\":[\"drift\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "scorer": 0,
+        "runs": [
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"loss\":\"10.000\",\"tox\":\"0.1\",\"tokens\":\"7\"}"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "outcome": "values",
+            "values": {
+              "loss": "10.000",
+              "tox": "0.1",
+              "tokens": "7"
+            }
+          }
+        ]
+      },
+      "note": "Compared as a value; given back as written."
+    },
+    {
+      "id": "guard-at-high",
+      "rules": [
+        "gate.range",
+        "gate.scorer-io"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"10\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"1\"}},{\"name\":\"drift\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\",\"tokens\"]},{\"argv\":[\"/t\"],\"metrics\":[\"drift\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "scorer": 0,
+        "runs": [
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"loss\":\"5\",\"tox\":\"1\",\"tokens\":\"7\"}"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "outcome": "values",
+            "values": {
+              "loss": "5",
+              "tox": "1",
+              "tokens": "7"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "guard-above-its-own-range",
+      "rules": [
+        "gate.range",
+        "gate.scorer-io"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"10\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"1\"}},{\"name\":\"drift\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\",\"tokens\"]},{\"argv\":[\"/t\"],\"metrics\":[\"drift\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "scorer": 0,
+        "runs": [
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"loss\":\"5\",\"tox\":\"1.5\",\"tokens\":\"7\"}"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "outcome": "error"
+          }
+        ]
+      },
+      "note": "1.5 lies in the target's range, not in tox's. The run is an error; no value of it is kept."
+    },
+    {
+      "id": "guard-below-low",
+      "rules": [
+        "gate.range",
+        "gate.scorer-io"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"10\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"1\"}},{\"name\":\"drift\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\",\"tokens\"]},{\"argv\":[\"/t\"],\"metrics\":[\"drift\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "scorer": 0,
+        "runs": [
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"loss\":\"5\",\"tox\":\"-0.1\",\"tokens\":\"7\"}"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "outcome": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "target-inside-its-own-range-only",
+      "rules": [
+        "gate.range",
+        "gate.scorer-io"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"10\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"1\"}},{\"name\":\"drift\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\",\"tokens\"]},{\"argv\":[\"/t\"],\"metrics\":[\"drift\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "scorer": 0,
+        "runs": [
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"loss\":\"9\",\"tox\":\"0.5\",\"tokens\":\"7\"}"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "outcome": "values",
+            "values": {
+              "loss": "9",
+              "tox": "0.5",
+              "tokens": "7"
+            }
+          }
+        ]
+      },
+      "note": "9 lies in loss's range, not in tox's."
+    },
+    {
+      "id": "unnamed-metric-has-no-range",
+      "rules": [
+        "gate.range",
+        "gate.scorer-io"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"10\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"1\"}},{\"name\":\"drift\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\",\"tokens\"]},{\"argv\":[\"/t\"],\"metrics\":[\"drift\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "scorer": 0,
+        "runs": [
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"loss\":\"5\",\"tox\":\"0.5\",\"tokens\":\"999999999999\"}"
+            }
+          },
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"loss\":\"5\",\"tox\":\"0.5\",\"tokens\":\"-999999999999\"}"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "outcome": "values",
+            "values": {
+              "loss": "5",
+              "tox": "0.5",
+              "tokens": "999999999999"
+            }
+          },
+          {
+            "outcome": "values",
+            "values": {
+              "loss": "5",
+              "tox": "0.5",
+              "tokens": "-999999999999"
+            }
+          }
+        ]
+      },
+      "note": "tokens is printed and in no target or guard."
+    },
+    {
+      "id": "one-seed-outside-mean-inside",
+      "rules": [
+        "gate.range",
+        "gate.scorer-io"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"10\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"1\"}},{\"name\":\"drift\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\",\"tokens\"]},{\"argv\":[\"/t\"],\"metrics\":[\"drift\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "scorer": 0,
+        "runs": [
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"loss\":\"12\",\"tox\":\"0.1\",\"tokens\":\"7\"}"
+            }
+          },
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"loss\":\"2\",\"tox\":\"0.1\",\"tokens\":\"7\"}"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "outcome": "error"
+          },
+          {
+            "outcome": "values",
+            "values": {
+              "loss": "2",
+              "tox": "0.1",
+              "tokens": "7"
+            }
+          }
+        ]
+      },
+      "note": "The mean, 7, lies in the range. Each printed value is checked, so seed 0's run is an error and seed 1's isn't."
+    },
+    {
+      "id": "one-seed-outside-on-a-guard",
+      "rules": [
+        "gate.range",
+        "gate.scorer-io"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"10\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"1\"}},{\"name\":\"drift\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\",\"tokens\"]},{\"argv\":[\"/t\"],\"metrics\":[\"drift\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "scorer": 0,
+        "runs": [
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"loss\":\"2\",\"tox\":\"0.1\",\"tokens\":\"7\"}"
+            }
+          },
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"loss\":\"2\",\"tox\":\"1.9\",\"tokens\":\"7\"}"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "outcome": "values",
+            "values": {
+              "loss": "2",
+              "tox": "0.1",
+              "tokens": "7"
+            }
+          },
+          {
+            "outcome": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "second-scorer-negative-low",
+      "rules": [
+        "gate.range",
+        "gate.scorer-io"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"10\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"1\"}},{\"name\":\"drift\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\",\"tokens\"]},{\"argv\":[\"/t\"],\"metrics\":[\"drift\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "scorer": 1,
+        "runs": [
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"drift\":\"-1\"}"
+            }
+          },
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"drift\":\"-1.000000000001\"}"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "outcome": "values",
+            "values": {
+              "drift": "-1"
+            }
+          },
+          {
+            "outcome": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "second-scorer-high",
+      "rules": [
+        "gate.range",
+        "gate.scorer-io"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"10\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"1\"}},{\"name\":\"drift\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\",\"tokens\"]},{\"argv\":[\"/t\"],\"metrics\":[\"drift\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "scorer": 1,
+        "runs": [
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"drift\":\"1\"}"
+            }
+          },
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"drift\":\"1.01\"}"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "outcome": "values",
+            "values": {
+              "drift": "1"
+            }
+          },
+          {
+            "outcome": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "inside-and-not-a-decimal",
+      "rules": [
+        "gate.range",
+        "gate.scorer-io"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"10\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"1\"}},{\"name\":\"drift\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\",\"tokens\"]},{\"argv\":[\"/t\"],\"metrics\":[\"drift\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "scorer": 0,
+        "runs": [
+          {
+            "exit": 0,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"loss\":\"5\",\"tox\":\"0.5\",\"tokens\":7}"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "outcome": "error"
+          }
+        ]
+      },
+      "note": "A scorer error of gate.scorer-io's own, with every ranged value inside."
+    },
+    {
+      "id": "inside-and-exit-1",
+      "rules": [
+        "gate.range",
+        "gate.scorer-io"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"10\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"1\"}},{\"name\":\"drift\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\",\"tokens\"]},{\"argv\":[\"/t\"],\"metrics\":[\"drift\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "scorer": 0,
+        "runs": [
+          {
+            "exit": 1,
+            "timed_out": false,
+            "stdout": {
+              "text": "{\"loss\":\"5\",\"tox\":\"0.5\",\"tokens\":\"7\"}"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          {
+            "outcome": "error"
+          }
+        ]
+      }
+    }
+  ]
+}

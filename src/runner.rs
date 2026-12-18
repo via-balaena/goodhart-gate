@@ -18,7 +18,7 @@ use crate::chain;
 use crate::decide::CheckResult;
 use crate::decimal;
 use crate::json::{self, Value};
-use crate::policy::hex;
+use crate::policy::{Range, hex};
 
 /// The most standard output a scorer may print; more is a scorer error (rule
 /// `gate.scorer-io`).
@@ -99,12 +99,17 @@ impl Ran {
         self.stdout_total > MAX_STDOUT
     }
 
-    /// The scorer's values, or `None` for a scorer error.
-    pub fn scorer(&self, metrics: &[String]) -> Option<BTreeMap<String, String>> {
+    /// The scorer's values, or `None` for a scorer error. `ranges` are the policy's
+    /// (`Policy::ranges`).
+    pub fn scorer(
+        &self,
+        metrics: &[String],
+        ranges: &BTreeMap<String, Range>,
+    ) -> Option<BTreeMap<String, String>> {
         if self.output_open || self.stdout_overflow() {
             return None;
         }
-        scorer_values(metrics, self.exit, self.timed_out, &self.stdout)
+        scorer_values(metrics, ranges, self.exit, self.timed_out, &self.stdout)
     }
 
     /// The text the log keeps of its standard output, and how many bytes it drops.
@@ -254,10 +259,12 @@ fn taken(c: &Mutex<Captured>) -> (Vec<u8>, usize) {
 }
 
 /// A scorer's values, each as written, when its run gave exactly one JSON object whose keys are
-/// exactly `metrics` and whose values are decimals, and exit status 0 (rule `gate.scorer-io`).
-/// `None` is a scorer error.
+/// exactly `metrics` and whose values are decimals, and exit status 0 (rule `gate.scorer-io`),
+/// and each value of a metric in `ranges` lies in that range (rule `gate.range`). `None` is a
+/// scorer error.
 pub fn scorer_values(
     metrics: &[String],
+    ranges: &BTreeMap<String, Range>,
     exit: Option<i32>,
     timed_out: bool,
     stdout: &[u8],
@@ -273,7 +280,10 @@ pub fn scorer_values(
     let mut out = BTreeMap::new();
     for (k, val) in v.as_object()? {
         let text = val.as_str()?;
-        decimal::parse(text)?;
+        let value = decimal::parse(text)?;
+        if ranges.get(k).is_some_and(|r| !r.contains(value)) {
+            return None;
+        }
         out.insert(k.clone(), text.to_owned());
     }
     Some(out)

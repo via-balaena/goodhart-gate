@@ -113,12 +113,14 @@ fn start_epoch(
     // Score the baseline checkpoints with the policy's scorers, logging every run.
     let env = runner::env_values(&policy.env);
     let timeout = Duration::from_secs(policy.timeout_seconds);
+    // Rule gate.range: a baseline's value outside its metric's range is a scorer error too.
+    let ranges = policy.ranges();
     let mut values: BTreeMap<String, Vec<decimal::Decimal>> = BTreeMap::new();
     let mut erred = false;
     for (i, scorer) in policy.scorers.iter().enumerate() {
         for (seed, (path, sha)) in files.iter().enumerate() {
             let ran = runner::run(&scorer.argv, path, &env, timeout);
-            let got = ran.scorer(&scorer.metrics);
+            let got = ran.scorer(&scorer.metrics, &ranges);
             let mut body = vec![
                 ("ticket".to_owned(), Value::Null),
                 ("epoch".to_owned(), Value::int(epoch)),
@@ -238,7 +240,7 @@ pub fn rule(state_dir: &Path, ticket: u64, promote: bool) -> Result<Value, Strin
         let best = if promote {
             if !decide::may_rule_promote(&e.policy, &standing, results) {
                 return Err(
-                    "a ruled promote needs every check passed, no error, no guard regression, and the mean and every seed better than B by more than the margin".into(),
+                    "a ruled promote needs every check passed, no error, no guard regression, the mean and every seed better than B by more than the margin, and an epoch with fewer than budget.promotions promotes".into(),
                 );
             }
             decide::ruled_best(&e.policy, results).expect("values exist")
@@ -409,6 +411,8 @@ pub fn report(state_dir: &Path) -> Result<Value, String> {
                     ),
                 ),
                 ("accepted", Value::int(e.accepted)),
+                // The epoch's promotes, ruled ones included (§7, rule gate.caps).
+                ("promotes", Value::int(e.promotes)),
                 (
                     "baseline_runs",
                     Value::Array(baseline_runs.remove(&e.number).unwrap_or_default()),

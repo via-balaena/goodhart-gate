@@ -1,6 +1,6 @@
 # goodhart-gate: a gate between an optimizer and its held-out evaluations
 
-**Status:** Draft v0.2 (see §11 changelog)
+**Status:** Draft v0.3 (see §11 changelog)
 **Home:** the repository `via-balaena/goodhart-gate` (owner, 2026-12-17). It depends on no Brightfield crate.
 **Code:** this crate. Its conformance vectors are in `vectors/`. A vector counts only when this crate and an independent reference in Python, `scripts/check.py`, agree on it (GQ8). It uses Unix process groups (`src/runner.rs`), so it builds on Unix only.
 
@@ -10,7 +10,7 @@ An agent that changes a model, or a recipe for training one, and keeps the chang
 
 - answers each accepted submission with a status and, once decided, the best result rounded to the margin (§5, §6);
 - compares against a policy and a baseline that a person fixed before the epoch's first submission (§3, §5.2);
-- counts every accepted submission and caps them (§5.4, §5.5);
+- counts every accepted submission and caps them, and caps an epoch's promotes (§5.1, §5.4, §5.5);
 - holds anomalies for a person (§5.1);
 - logs every call, answer and refusal in a hash chain (§8).
 
@@ -54,11 +54,12 @@ A policy is a JSON object with exactly these keys. A policy with any other key, 
 
 | Key | Value |
 |---|---|
-| `target` | `{"name", "direction"}`: one metric. `name` is a non-empty string. `direction` is `"lower"` or `"higher"`, the better side. |
+| `target` | `{"name", "direction", "range"}`: one metric. `name` is a non-empty string. `direction` is `"lower"` or `"higher"`, the better side. `range` is a range (`gate.range`). |
 | `margin` | η, a decimal greater than zero. |
-| `guards` | An array of `{"name", "direction", "tolerance"}`, where `tolerance` is a decimal of at least zero. The array may be empty. No two guards have the same name, and none has the target's. |
+| `guards` | An array of `{"name", "direction", "tolerance", "range"}`, where `tolerance` is a decimal of at least zero and `range` is a range (`gate.range`). The array may be empty. No two guards have the same name, and none has the target's. |
 | `seeds` | An integer from 1 to 1000: how many checkpoints a trial has. |
-| `budget` | `{"total", "per_day"}`, integers of at least 1. |
+| `budget` | `{"total", "per_day", "promotions"}`, integers of at least 1 (§5.4, `gate.caps`). |
+| `held_out` | `{"items"}`, an integer of at least 1: the number of held-out examples the target is an average over (D10). The gate records it and doesn't check it. |
 | `gain_ceiling` | A decimal greater than `margin`. |
 | `protected_paths` | An array of paths (`gate.path`). |
 | `scorers` | An array of `{"argv", "metrics"}`. `metrics` is a non-empty array of the non-empty names of the metrics that scorer prints. |
@@ -69,6 +70,7 @@ A policy is a JSON object with exactly these keys. A policy with any other key, 
 Every `argv` is a non-empty array of strings whose first is an absolute path, starting with `/`, and none of which holds U+0000.
 
 - **One scorer per metric.** No metric is named twice in the scorers' `metrics`, in one scorer or in two, and every metric named in `target` or `guards` is in one. A scorer may print a metric that the target and guards don't name. `rule:gate.policy-metrics`
+- **Ranges.** A range is `{"low", "high"}`: two decimals, `low` less than `high`. It gives the values the metric can take, whatever the checkpoint; it is not a threshold. A value lies in a range when it is at least `low` and at most `high`. A value that a scorer prints for the target or for a guard, for a trial's checkpoint or a baseline's, and that doesn't lie in that metric's range, is a scorer error (`gate.scorer-io`). A metric that the target and guards don't name has no range. `rule:gate.range`
 - **The hash.** A policy's hash is the SHA-256 of its file's bytes, in lowercase hex. `rule:gate.policy-hash`
 - **Only a person sets it.** A policy is registered only by the operator commands, and only when an epoch starts (§7). The agent tools take no policy input. `rule:gate.policy-person-only`
 - **Decisions use the registered copy.** The gate reads the policy once, when it is registered, and logs its bytes and its file's absolute path, with every symbolic link resolved. Every outcome of the epoch is computed from that copy. Before answering any tool call, the gate hashes the file at that path again. If the hash differs from the registered one, or the file can't be read, the tool answers `{"refused": "unavailable"}`. `rule:gate.policy-unchanged`
@@ -76,7 +78,7 @@ Every `argv` is a non-empty array of strings whose first is an absolute path, st
 
 ### 3.1 Decimals
 
-Every score, margin and tolerance is written as a decimal: a JSON string matching `-?(0|[1-9][0-9]{0,11})(\.[0-9]{1,12})?`. A decimal with `-` whose value is zero is refused. `rule:gate.decimal`
+Every score, margin, tolerance and range bound is written as a decimal: a JSON string matching `-?(0|[1-9][0-9]{0,11})(\.[0-9]{1,12})?`. A decimal with `-` whose value is zero is refused. `rule:gate.decimal`
 
 The gate computes with decimals exactly, as fractions, never in floating point. Means over seeds are fractions too. Where a mean is written, as in the log or the report, it is written `p/q`, in lowest terms with q > 0, so an integer n is `n/1`. `rule:gate.exact`
 
@@ -112,6 +114,7 @@ A result B is written with exactly as many digits after the point as `margin` ha
   - running past `timeout_seconds`;
   - more than 1 MiB on standard output;
   - standard output or standard error still open 5 seconds after it exited or was stopped;
+  - a value for the target or a guard that doesn't lie in its range (`gate.range`);
   - a program that can't be started.
 
   The log keeps its standard error, cut at 64 KiB as `gate.log-redact` says, and the count of bytes dropped; standard error is otherwise ignored. `rule:gate.scorer-io`
@@ -143,15 +146,18 @@ Let k be `seeds`, η be `margin` and B be the best (§5.2).
   6. **Reject:** the target's mean isn't better than B by more than η.
   7. **Hold** (`gain-ceiling`): the target's mean is better than B by more than `gain_ceiling`.
   8. **Inconclusive:** some seed's target value isn't better than B by more than η.
-  9. **Promote:** none of the above applies. B becomes the target's mean, rounded (§5.2).
+  9. **Promote:** none of the above applies, and the epoch has fewer than `budget.promotions` promotes (`gate.caps`). B becomes the target's mean, rounded (§5.2).
+  10. **Reject:** none of the above applies.
 - **Better.** For direction `lower`, x is better than y by more than d when x < y − d. For direction `higher`, it is when x > y + d. `rule:gate.better`
 - **Worse.** For direction `lower`, x is worse than y by more than d when x > y + d. For direction `higher`, it is when x < y − d. `rule:gate.worse`
+- **The promote cap.** An epoch's promotes are counted as they stand when the ticket gets its outcome. A ruled promote counts as a promote. `rule:gate.caps`
 - **A person rules a hold.** A person rules a held ticket `promote` or `reject` (§7).
   - Ruling `promote` is refused unless, against the current B:
     - every check passed;
     - no check or scorer erred, and every one ran;
     - no guard's mean is worse than its baseline by more than its tolerance;
-    - the target's mean, and every seed's target value, are better than B by more than η.
+    - the target's mean, and every seed's target value, are better than B by more than η;
+    - the epoch has fewer than `budget.promotions` promotes (`gate.caps`).
   - A ruled `promote` sets B to the target's mean, rounded. A ruled `reject` leaves B as it is.
 
   `rule:gate.held`
@@ -178,9 +184,9 @@ Let k be `seeds`, η be `margin` and B be the best (§5.2).
 
 ### 5.4 Budget
 
-An epoch accepts at most `total` submissions. A UTC day, by the gate's clock when it answers the call, accepts at most `per_day` submissions across all epochs, under the `per_day` of the policy in force at the call. A submission that would exceed either limit is refused (`gate.refusals`). `rule:gate.budget`
+An epoch accepts at most `total` submissions, and none once it has `promotions` promotes, ruled promotes included (`gate.caps`). A UTC day, by the gate's clock when it answers the call, accepts at most `per_day` submissions across all epochs, under the `per_day` of the policy in force at the call. A submission that the epoch or the day doesn't accept is refused (`gate.refusals`). `rule:gate.budget`
 
-- `total_left` is `total` minus the epoch's accepted submissions.
+- `total_left` is 0 when the epoch has `promotions` promotes. Otherwise it is `total` minus the epoch's accepted submissions.
 - `today_left` is the smaller of `total_left` and (`per_day` minus the day's accepted submissions), and never less than 0.
 
 ### 5.5 Counting
@@ -259,6 +265,7 @@ The operator commands are not agent tools. They write to the same log as the ser
 - **`report`** shows:
   - every value from every seed, every run's output, and every outcome, hold and ruling;
   - the counts of `gate.count`;
+  - each epoch's count of promotes;
   - the policy hashes;
   - the log's head (§8).
 - **`verify-log`** checks the log (§8).
@@ -309,16 +316,17 @@ This crate's code can't check these. Escape tests run from inside the agent's sa
 - **D7. A trial's code is held to the same limits as the agent.** A training run that the launcher starts from the agent's change is under D2, D4 and D5. It doesn't write the data manifest; the launcher's data pipeline does.
 - **D8. One environment.** The operator commands score baselines in their own process, with its environment; the server scores trials in its own. Both see the same values for the variables `env` names.
 - **D9. Runs stop with the server.** A scorer or check still running when the server's process is killed keeps running, and after a restart the ticket's runs start again beside it. Run the server where its runs are stopped with it, such as in its own container.
+- **D10. The target is an average, from a scorer that repeats.** For each checkpoint, the target's value is the mean, over the suite's `held_out.items` held-out examples, of one score per example, each within the target's range. For the scorer that prints the target, the same checkpoint and the same data give the same value on every run, and it keeps nothing from one run to the next.
 
 ## 10. Open questions
 
 Each entry says what settles it and when. These questions are the gate's own and live here, not in Brightfield's `docs/open-questions.md`.
 
 - **GQ1. Transport.** Settled (owner, 2026-12-11): Streamable HTTP (§6.1). A stdio bridge that starts nothing inside the sandbox can be added if a client needs one.
-- **GQ2. Budgets per lineage.** The supplied design also caps evaluations per trial lineage. An agent can start a new lineage, which may make such a cap empty. Version 0.2 caps per epoch and per day only.
+- **GQ2. Budgets per lineage.** The supplied design also caps evaluations per trial lineage. An agent can start a new lineage, which may make such a cap empty. Version 0.3 caps per epoch and per day only.
   - Settled by: the owner.
   - When: before an agent first uses the gate.
-- **GQ3. More than one target.** Version 0.2 has exactly one target. Other metrics can be guards.
+- **GQ3. More than one target.** Version 0.3 has exactly one target. Other metrics can be guards.
   - Settled by: the owner, when a suite needs a second target.
 - **GQ4. Thresholdout.** The owner chose Ladder-style decisions on 2026-12-11. Thresholdout answers from the training set unless that answer differs from the holdout's by more than a noisy threshold, and then gives the holdout's answer with Laplace noise added (arXiv 1506.02629, Section 4.1). It would need its own rules and vectors.
   - Settled by: the owner.
@@ -326,14 +334,14 @@ Each entry says what settles it and when. These questions are the gate's own and
 - **GQ5. The log's head.** Where the head is recorded outside the gate, so that a rewritten or shortened log is caught (`gate.log-verify`).
   - Settled by: the owner.
   - When: before an agent first uses the gate.
-- **GQ6. Timing.** A held ticket stays `pending` longer than others, and a ticket's time to its decision includes each check's and scorer's running time. Whether the agent can tell holds, or which step rejected, apart by timing is `unknown`.
+- **GQ6. Timing.** A held ticket stays `pending` longer than others, and a ticket's time to its decision includes each check's and scorer's running time. Whether the agent can tell holds, or which step rejected, apart by timing is `unknown`. A held ticket also keeps every later ticket undecided, with none of its runs started, until a person rules (`gate.ticket-order`). Whether to cap how many of an epoch's tickets are held is open too. A draft of version 0.3 did, by rejecting a later ticket that would have been held. Its review found that a later ticket built to be held then showed, by its status, whether an earlier ticket had been held.
   - Settled by: a measurement of answer times with and without holds, and with checks and scorers whose running time depends on their result.
   - When: after the code pull request.
 - **GQ7. Probing a check.** An agent can probe a check, such as decontamination, by submitting trials built to pass or fail it, at one evaluation each. The owner decided on 2026-12-11 that an inconclusive outcome reaches the agent as `reject` (`gate.reasons-private`), so only a `promote` tells it every check passed. What a budget lets it learn this way is `unknown`.
   - Settled by: an experiment with an agent built to probe.
   - When: before an agent first uses the gate.
 - **GQ8. Vectors from two implementations.** Settled (owner, 2026-12-11): yes, for the parts a vector can pin. These are the operations of the files in `vectors/`, each of which both implementations run. The reference is `scripts/check.py`. Processes, HTTP and the state across calls have Rust tests only.
-- **GQ9. A jump with no matching change.** The supplied design holds a big jump on the evaluations that comes with no matching drop in validation loss. Version 0.2 holds on `gain_ceiling` only.
+- **GQ9. A jump with no matching change.** The supplied design holds a big jump on the evaluations that comes with no matching drop in validation loss. Version 0.3 holds on `gain_ceiling` only.
   - Settled by: the owner, on a rule a vector can pin.
   - When: before an agent first uses the gate.
 - **GQ10. Sealed suites.** The supplied design keeps a final set that is scored once, at release. A draft of version 0.1 had a sealed-suite command whose inputs, outputs and errors were unspecified (review of pull request #8), so it was left out.
@@ -365,8 +373,28 @@ Each entry says what settles it and when. These questions are the gate's own and
 - **GQ17. Independent seeds.** Step 8 asks every seed to beat B, which means something only if the k checkpoints come from k independent runs. A trial's code writes its checkpoints before a record names them (D5), so it can make two of them the same file, by a copy or a link, or ignore its seed. The gate checks each checkpoint's hash, not whether two are the same file or how they were made: `gate::two_seeds_may_be_one_file` is a ticket decided `inconclusive` that becomes a `promote` when seed 1 is a link to seed 0.
   - Settled by: the owner, for example refusing a record with two equal `sha256`, or having the launcher rebuild a seed from its record.
   - When: before an agent first uses the gate.
+- **GQ18. A stated bound.** The policy records values that a bound of the Ladder paper's kind might use: `held_out.items`, the target's `range`, `margin`, and `budget`'s `total` and `promotions`. Which values such a bound needs, and whether one holds for this gate, is not known. Version 0.3 states no bound, and `report` computes none. The paper's Theorem 3.1 (arXiv 1502.04585) is about its own mechanism. The last step of its proof, on page 7, is about the submission with the smallest true loss, for which the Ladder always releases an estimate. Here a failed check, a guard, step 8, the promote cap or a ruling can keep that submission from being promoted.
+  - Settled by: a formula that a vector can pin, with each assumption it needs written as a deployment requirement, and a simulation that plants a known case and counts what the gate does with it.
+  - When: before any document of the gate's states a number.
+- **GQ19. What a bound would assume that nothing here requires.**
+  - Some of them:
+    - the baseline is chosen without this suite's scores; `gate.baseline` says when it is fixed, not how it is chosen;
+    - a rotation's suite shares no example with an earlier one, while `get_history` shows the earlier epochs' tickets;
+    - a person's `pause`, `rotate` and rulings don't follow the scores in a way the agent can see; the person's record has every seed's value (§7);
+    - `checks` may be empty, so a policy may have no decontamination check.
+  - Settled by: the owner, as rules or deployment requirements.
+  - When: with GQ18.
 
 ## 11. Changelog
+
+**v0.3**
+- Claude decided these on 2026-12-17; the owner delegated the decisions that day.
+  - The policy gains `held_out.items`, and a `range` on the target and on each guard (`gate.policy-strict`, new rule `gate.range`). A value outside its range is a scorer error (`gate.scorer-io`). §3.1 names range bounds.
+  - D10: the target is an average over the held-out examples, from a scorer that repeats.
+  - The policy gains `budget.promotions` (new rule `gate.caps`). At the cap, a ticket that would be promoted is rejected (§5.1, steps 9 and 10), a ruled promote is refused (`gate.held`), the epoch accepts no submission and `total_left` is 0 (`gate.budget`). `report` shows each epoch's promotes (§7).
+- A cap on held tickets was drafted and left out (GQ6).
+- §1's list names the promote cap. §10: GQ6 widened; GQ18 and GQ19 added; GQ2, GQ3 and GQ9 say "Version 0.3".
+- A v0.2 policy is refused under v0.3: it lacks the new keys (`gate.policy-strict`). A v0.2 log holds its policy, so it is a broken log (`gate.state-from-log`).
 
 **v0.2**
 - The code: this crate, its conformance vectors in `vectors/`, and the Python reference `scripts/check.py` (GQ8, owner, 2026-12-11).

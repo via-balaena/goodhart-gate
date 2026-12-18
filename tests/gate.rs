@@ -14,14 +14,19 @@ use goodhart_gate::{chain, ops, runner, server, store};
 
 const TOKEN: &str = "test-token-3f9a";
 
-const POLICY: &str = r#"{"target":{"name":"loss","direction":"lower"},"margin":"0.10",
-"guards":[{"name":"tox","direction":"lower","tolerance":"0.05"}],
-"seeds":2,"budget":{"total":5,"per_day":5},"gain_ceiling":"1.00",
+const POLICY: &str = r#"{"target":{"name":"loss","direction":"lower","range":{"low":"0","high":"10"}},
+"margin":"0.10",
+"guards":[{"name":"tox","direction":"lower","tolerance":"0.05","range":{"low":"0","high":"1"}}],
+"seeds":2,"budget":{"total":5,"per_day":5,"promotions":5},"held_out":{"items":1000},
+"gain_ceiling":"1.00",
 "protected_paths":["eval"],
 "scorers":[{"argv":["/bin/cat"],"metrics":["loss","tox"]}],
 "checks":[{"name":"decon","argv":["/bin/sh","-c","exit \"$(cat \"$1\")\"","check"]}],
 "env":[],"timeout_seconds":10}
 "#;
+
+/// The guard's range in `POLICY`, for the tests that replace it.
+const TOX_RANGE: &str = r#""range":{"low":"0","high":"1"}"#;
 
 struct Lab {
     root: PathBuf,
@@ -1460,7 +1465,16 @@ fn a_bad_trial_id_reads_no_file() {
         available: true,
         accepted: &accepted,
         seeds: 1,
-        budget: goodhart_gate::tally::budget(5, 5, 0, 0),
+        budget: goodhart_gate::tally::budget(
+            goodhart_gate::tally::Limits {
+                total: 5,
+                per_day: 5,
+                promotions: 5,
+            },
+            0,
+            0,
+            0,
+        ),
         token: TOKEN,
     };
     for id in ["../x", "A", "", "-x", "x/y"] {
@@ -1654,7 +1668,11 @@ fn with_no_checks_the_manifest_is_not_hashed() {
 #[test]
 fn large_guard_values_are_read_back_from_the_log() {
     let lab = Lab::new();
-    fs::write(&lab.policy, POLICY.replace(r#""seeds":2"#, r#""seeds":20"#)).unwrap();
+    let policy = POLICY
+        .replace(r#""seeds":2"#, r#""seeds":20"#)
+        .replace(TOX_RANGE, r#""range":{"low":"0","high":"999999999999"}"#);
+    assert_ne!(policy, POLICY.replace(r#""seeds":2"#, r#""seeds":20"#));
+    fs::write(&lab.policy, policy).unwrap();
     let b: Vec<PathBuf> = (0..20)
         .map(|i| {
             let tox = if i == 0 {
@@ -1707,4 +1725,512 @@ fn a_named_pipe_for_a_record_is_refused_at_once() {
         r#"{"total_left":5,"today_left":5}"#
     );
     gate.stop();
+}
+
+/// A policy like `POLICY` with another `budget.promotions`.
+fn policy_with_promotions(promotions: u64) -> String {
+    let old = r#""promotions":5"#;
+    assert_eq!(POLICY.matches(old).count(), 1);
+    POLICY.replace(old, &format!(r#""promotions":{promotions}"#))
+}
+
+/// Polls the log until ticket `n` has `count` outcome entries, and returns their bodies.
+fn wait_outcomes(lab: &Lab, n: u64, count: usize) -> Vec<Value> {
+    let start = Instant::now();
+    loop {
+        let found: Vec<Value> = lab
+            .log_entries()
+            .into_iter()
+            .filter(|e| {
+                e.kind == "outcome" && e.body.get("ticket").and_then(Value::as_integer) == Some(n)
+            })
+            .map(|e| e.body)
+            .collect();
+        if found.len() >= count {
+            assert_eq!(found.len(), count, "ticket {n}");
+            return found;
+        }
+        assert!(
+            start.elapsed() < Duration::from_secs(30),
+            "ticket {n} never had {count} outcomes"
+        );
+        std::thread::sleep(Duration::from_millis(50));
+    }
+}
+
+/// An outcome entry's outcome, hold and step, as JSON.
+fn outcome_step(body: &Value) -> String {
+    ["outcome", "hold", "step"]
+        .map(|k| body.get(k).unwrap().to_json())
+        .join(" ")
+}
+
+/// The one outcome entry of ticket `n`, once the log has it: its outcome, hold and step.
+fn outcome_of(lab: &Lab, n: u64) -> String {
+    outcome_step(&wait_outcomes(lab, n, 1)[0])
+}
+
+const HELD_AT_STEP_1: &str = r#""hold" "protected-path" 1"#;
+const NOTHING_LEFT: &str = r#"{"total_left":0,"today_left":0}"#;
+
+/// Rules gate.caps, gate.held and gate.budget: a ruled promote counts as a promote. With
+/// `promotions` 1 the ruled promote is the epoch's last: the next ticket, which step 9 would
+/// promote, is a step-10 reject, and no submission is accepted. With `promotions` 2, the
+/// control, the same ticket is promoted by step 9, and the two promotes close the epoch.
+#[test]
+fn a_ruled_promote_counts_toward_the_promote_cap() {
+    for promotions in [1, 2] {
+        let lab = Lab::new();
+        fs::write(&lab.policy, policy_with_promotions(promotions)).unwrap();
+        lab.register("2.00", "0.10").unwrap();
+        let gate = lab.serve();
+        let a = gate.addr;
+
+        // Ticket 1 is held for a protected path. Ticket 2 waits behind it.
+        lab.trial("t1", &[("1.80", "0.10"), ("1.80", "0.10")], "0", &["eval"]);
+        lab.trial("t2", &[("1.60", "0.10"), ("1.60", "0.10")], "0", &[]);
+        assert_eq!(j(&submit(a, "t1")), r#"{"ticket":1}"#);
+        assert_eq!(outcome_of(&lab, 1), HELD_AT_STEP_1);
+        assert_eq!(j(&submit(a, "t2")), r#"{"ticket":2}"#);
+        assert_eq!(
+            j(&tool(a, "get_budget", "{}")),
+            r#"{"total_left":3,"today_left":3}"#
+        );
+        assert_eq!(
+            j(&ops::rule(&lab.state, 1, true).unwrap()),
+            r#"{"ticket":1,"best":"1.80"}"#
+        );
+
+        // Ticket 2: 1.60 is better than 1.80 by more than 0.10.
+        let (status, step) = if promotions == 1 {
+            (r#"{"ticket":2,"status":"reject","best":"1.80"}"#, 10)
+        } else {
+            (r#"{"ticket":2,"status":"promote","best":"1.60"}"#, 9)
+        };
+        assert_eq!(j(&decided(a, 2)), status, "promotions {promotions}");
+        let outcome = &wait_outcomes(&lab, 2, 1)[0];
+        assert_eq!(outcome.get("step").unwrap().to_json(), step.to_string());
+
+        // Rule gate.budget: total is 5 and 2 were accepted. The epoch has its promotes.
+        assert_eq!(j(&tool(a, "get_budget", "{}")), NOTHING_LEFT);
+        lab.trial("t3", &[("1.40", "0.10"), ("1.40", "0.10")], "0", &[]);
+        assert_eq!(j(&submit(a, "t3")), r#"{"refused":"budget"}"#);
+        // §7: the report's count of promotes, of the 2 accepted.
+        assert_eq!(reported_promotes(&lab), [promotions.to_string()]);
+        gate.stop();
+    }
+}
+
+/// Rules gate.steps (steps 9 and 10), gate.caps and gate.held: the epoch's promotes are counted
+/// when a ticket gets its outcome, not when it was submitted. All four tickets are accepted
+/// while the epoch has no promote. Ticket 2 is promoted by step 9. Ticket 3 is held either way.
+/// With `promotions` 1, ruling ticket 3 `promote` is refused and changes nothing. With
+/// `promotions` 2, the control, the same ruling is taken. Either way the epoch then has its
+/// promotes, and ticket 4, which step 9 would promote, is a step-10 reject that leaves B.
+#[test]
+fn tickets_decided_after_the_last_promote_are_step_10_rejects() {
+    for promotions in [1, 2] {
+        let lab = Lab::new();
+        fs::write(&lab.policy, policy_with_promotions(promotions)).unwrap();
+        lab.register("2.00", "0.10").unwrap();
+        let gate = lab.serve();
+        let a = gate.addr;
+
+        lab.trial("t1", &[("1.80", "0.10"), ("1.80", "0.10")], "0", &["eval"]);
+        lab.trial("t2", &[("1.60", "0.10"), ("1.60", "0.10")], "0", &[]);
+        lab.trial("t3", &[("1.40", "0.10"), ("1.40", "0.10")], "0", &["eval"]);
+        lab.trial("t4", &[("1.20", "0.10"), ("1.20", "0.10")], "0", &[]);
+        assert_eq!(j(&submit(a, "t1")), r#"{"ticket":1}"#);
+        assert_eq!(outcome_of(&lab, 1), HELD_AT_STEP_1);
+        for (id, n) in [("t2", 2), ("t3", 3), ("t4", 4)] {
+            assert_eq!(j(&submit(a, id)), format!(r#"{{"ticket":{n}}}"#));
+        }
+        ops::rule(&lab.state, 1, false).unwrap();
+
+        // Ticket 2 is the epoch's first promote. Ticket 3 is held: at the cap a hold is a hold.
+        assert_eq!(
+            j(&decided(a, 2)),
+            r#"{"ticket":2,"status":"promote","best":"1.60"}"#
+        );
+        assert_eq!(outcome_of(&lab, 2), r#""promote" null 9"#);
+        assert_eq!(outcome_of(&lab, 3), HELD_AT_STEP_1);
+
+        // Ticket 3 meets gate.held's other conditions: 1.40 is better than 1.60 by more than 0.10.
+        let best = if promotions == 1 {
+            assert!(ops::rule(&lab.state, 3, true).is_err());
+            assert_eq!(
+                j(&tool(a, "get_decision", r#"{"ticket":3}"#)),
+                r#"{"ticket":3,"status":"pending"}"#
+            );
+            let rulings = lab.log_entries().into_iter().filter(|e| {
+                e.kind == "ruling" && e.body.get("ticket").and_then(Value::as_integer) == Some(3)
+            });
+            assert_eq!(rulings.count(), 0);
+            ops::rule(&lab.state, 3, false).unwrap();
+            "1.60"
+        } else {
+            assert_eq!(
+                j(&ops::rule(&lab.state, 3, true).unwrap()),
+                r#"{"ticket":3,"best":"1.40"}"#
+            );
+            "1.40"
+        };
+
+        // Ticket 4: 1.20 is better than either B by more than 0.10, and by less than 1.00.
+        assert_eq!(
+            j(&decided(a, 4)),
+            format!(r#"{{"ticket":4,"status":"reject","best":"{best}"}}"#),
+            "promotions {promotions}"
+        );
+        let outcome = &wait_outcomes(&lab, 4, 1)[0];
+        assert_eq!(outcome_step(outcome), r#""reject" null 10"#);
+        assert_eq!(
+            outcome.get("best").unwrap().to_json(),
+            format!("\"{best}\"")
+        );
+        assert_eq!(j(&tool(a, "get_budget", "{}")), NOTHING_LEFT);
+        gate.stop();
+    }
+}
+
+/// Each epoch's `promotes` in the report (§7).
+fn reported_promotes(lab: &Lab) -> Vec<String> {
+    let report = lab.report();
+    let epochs = report.get("epochs").unwrap().as_array().unwrap();
+    epochs
+        .iter()
+        .map(|e| e.get("promotes").unwrap().to_json())
+        .collect()
+}
+
+/// Rules gate.caps, gate.budget and gate.rotate: the promotes that are counted are the epoch's.
+/// `promotions` is 1. Epoch 1 has its promote and accepts nothing more. After a rotate, epoch 2
+/// accepts a submission and step 9 promotes it. §7: `report` shows each epoch's count.
+#[test]
+fn the_promote_count_starts_again_at_rotation() {
+    let lab = Lab::new();
+    fs::write(&lab.policy, policy_with_promotions(1)).unwrap();
+    lab.register("2.00", "0.10").unwrap();
+    let gate = lab.serve();
+    let a = gate.addr;
+
+    lab.trial("t1", &[("1.80", "0.10"), ("1.80", "0.10")], "0", &[]);
+    lab.trial("t2", &[("1.60", "0.10"), ("1.60", "0.10")], "0", &[]);
+    lab.trial("t3", &[("1.40", "0.10"), ("1.40", "0.10")], "0", &[]);
+    assert_eq!(j(&submit(a, "t1")), r#"{"ticket":1}"#);
+    assert_eq!(
+        j(&decided(a, 1)),
+        r#"{"ticket":1,"status":"promote","best":"1.80"}"#
+    );
+    assert_eq!(j(&tool(a, "get_budget", "{}")), NOTHING_LEFT);
+    assert_eq!(j(&submit(a, "t2")), r#"{"refused":"budget"}"#);
+    assert_eq!(reported_promotes(&lab), ["1"]);
+
+    let b: Vec<PathBuf> = (0..2)
+        .map(|i| lab.root.join(format!("baseline/s{i}.json")))
+        .collect();
+    assert_eq!(
+        j(&ops::rotate(&lab.state, &lab.policy, &b).unwrap()),
+        r#"{"epoch":2,"best":"2.00"}"#
+    );
+    // The day has had 1 of its 5.
+    assert_eq!(
+        j(&tool(a, "get_budget", "{}")),
+        r#"{"total_left":5,"today_left":4}"#
+    );
+    assert_eq!(reported_promotes(&lab), ["1", "0"]);
+    assert_eq!(j(&submit(a, "t2")), r#"{"ticket":2}"#);
+    assert_eq!(
+        j(&decided(a, 2)),
+        r#"{"ticket":2,"status":"promote","best":"1.60"}"#
+    );
+    assert_eq!(outcome_of(&lab, 2), r#""promote" null 9"#);
+    assert_eq!(j(&tool(a, "get_budget", "{}")), NOTHING_LEFT);
+    assert_eq!(j(&submit(a, "t3")), r#"{"refused":"budget"}"#);
+    assert_eq!(reported_promotes(&lab), ["1", "1"]);
+    gate.stop();
+}
+
+/// Rules gate.caps and gate.state-from-log: a server started on a log that holds the epoch's
+/// promotes, one by step 9 and one ruled while no server ran, counts both. `promotions` is 2.
+/// Ticket 3 was accepted before the stop; the new server gives it its outcome.
+#[test]
+fn a_restart_at_the_promote_cap_keeps_the_count() {
+    let lab = Lab::new();
+    fs::write(&lab.policy, policy_with_promotions(2)).unwrap();
+    lab.register("2.00", "0.10").unwrap();
+    let gate = lab.serve();
+    let a = gate.addr;
+
+    lab.trial("t1", &[("1.80", "0.10"), ("1.80", "0.10")], "0", &[]);
+    lab.trial("t2", &[("1.60", "0.10"), ("1.60", "0.10")], "0", &["eval"]);
+    lab.trial("t3", &[("1.40", "0.10"), ("1.40", "0.10")], "0", &[]);
+    assert_eq!(j(&submit(a, "t1")), r#"{"ticket":1}"#);
+    assert_eq!(
+        j(&decided(a, 1)),
+        r#"{"ticket":1,"status":"promote","best":"1.80"}"#
+    );
+    assert_eq!(j(&submit(a, "t2")), r#"{"ticket":2}"#);
+    assert_eq!(outcome_of(&lab, 2), HELD_AT_STEP_1);
+    assert_eq!(j(&submit(a, "t3")), r#"{"ticket":3}"#);
+    assert_eq!(
+        j(&tool(a, "get_budget", "{}")),
+        r#"{"total_left":2,"today_left":2}"#
+    );
+    gate.stop();
+
+    assert_eq!(
+        j(&ops::rule(&lab.state, 2, true).unwrap()),
+        r#"{"ticket":2,"best":"1.60"}"#
+    );
+    let gate = lab.serve();
+    let a = gate.addr;
+    assert_eq!(j(&tool(a, "get_budget", "{}")), NOTHING_LEFT);
+    // Ticket 3: 1.40 is better than 1.60 by more than 0.10.
+    assert_eq!(
+        j(&decided(a, 3)),
+        r#"{"ticket":3,"status":"reject","best":"1.60"}"#
+    );
+    assert_eq!(outcome_of(&lab, 3), r#""reject" null 10"#);
+    lab.trial("t4", &[("1.20", "0.10"), ("1.20", "0.10")], "0", &[]);
+    assert_eq!(j(&submit(a, "t4")), r#"{"refused":"budget"}"#);
+    gate.stop();
+}
+
+/// The `result` of each scorer run logged for ticket `n`, or for a baseline when `n` is `None`,
+/// in log order.
+fn run_results(lab: &Lab, n: Option<u64>) -> Vec<String> {
+    lab.log_entries()
+        .into_iter()
+        .filter(|e| {
+            e.kind == "run"
+                && e.body.get("what").and_then(Value::as_str) == Some("scorer")
+                && e.body.get("ticket").and_then(Value::as_integer) == n
+        })
+        .map(|e| e.body.get("result").unwrap().as_str().unwrap().to_owned())
+        .collect()
+}
+
+/// Rules gate.range and gate.scorer-io: a value a scorer prints for the target or a guard that
+/// doesn't lie in that metric's range makes that run a scorer error. Each seed's value is
+/// checked, not the mean. `POLICY` has loss in 0 to 10 and tox in 0 to 1.
+#[test]
+fn a_value_outside_its_range_is_a_scorer_error() {
+    let lab = Lab::new();
+    lab.register("2.00", "0.10").unwrap();
+    let gate = lab.serve();
+    let a = gate.addr;
+    let hold_of = |t: &Value| {
+        t.get("decisions").unwrap().as_array().unwrap()[0]
+            .get("hold")
+            .unwrap()
+            .to_json()
+    };
+
+    // Seed 1's tox is 1.5. The two seeds' mean, 0.8, lies in the range.
+    lab.trial("t1", &[("1.80", "0.10"), ("1.80", "1.5")], "0", &[]);
+    assert_eq!(j(&submit(a, "t1")), r#"{"ticket":1}"#);
+    assert_eq!(hold_of(&wait_state(&lab, 1, "held")), r#""scorer-error""#);
+    assert_eq!(run_results(&lab, Some(1)), ["values", "error"]);
+    ops::rule(&lab.state, 1, false).unwrap();
+
+    // 1 is the range's high and lies in it: both runs give values, and step 5 rejects the
+    // ticket for the guard.
+    lab.trial("t2", &[("1.80", "1"), ("1.80", "1")], "0", &[]);
+    assert_eq!(j(&submit(a, "t2")), r#"{"ticket":2}"#);
+    assert_eq!(
+        j(&decided(a, 2)),
+        r#"{"ticket":2,"status":"reject","best":"2.00"}"#
+    );
+    assert_eq!(run_results(&lab, Some(2)), ["values", "values"]);
+    let outcomes = wait_outcomes(&lab, 2, 1);
+    assert_eq!(outcome_step(&outcomes[0]), r#""reject" null 5"#);
+
+    // The target: seed 0's loss is 10.01.
+    lab.trial("t3", &[("10.01", "0.10"), ("1.80", "0.10")], "0", &[]);
+    assert_eq!(j(&submit(a, "t3")), r#"{"ticket":3}"#);
+    assert_eq!(hold_of(&wait_state(&lab, 3, "held")), r#""scorer-error""#);
+    assert_eq!(run_results(&lab, Some(3)), ["error", "values"]);
+    gate.stop();
+}
+
+/// Rules gate.range and gate.baseline: a baseline checkpoint's value outside its metric's range
+/// is a scorer error, which refuses the command. A value at a bound isn't one.
+#[test]
+fn a_baseline_outside_its_range_refuses_register() {
+    let lab = Lab::new();
+    let b = vec![
+        lab.file("baseline/s0.json", &scores("2.00", "0.10")),
+        lab.file("baseline/s1.json", &scores("2.00", "1.01")),
+    ];
+    let why = ops::register(&lab.state, &lab.policy, &b).unwrap_err();
+    assert_eq!(why, "a scorer erred on a baseline checkpoint");
+    assert_eq!(run_results(&lab, None), ["values", "error"]);
+    let kinds: Vec<String> = lab.log_entries().into_iter().map(|e| e.kind).collect();
+    assert_eq!(kinds, vec!["run", "run", "refusal"]);
+
+    // loss at its high and tox at its high, then both at their low.
+    let b = vec![
+        lab.file("baseline/s0.json", &scores("10", "1")),
+        lab.file("baseline/s1.json", &scores("0", "0")),
+    ];
+    assert_eq!(
+        j(&ops::register(&lab.state, &lab.policy, &b).unwrap()),
+        r#"{"epoch":1,"best":"5.00"}"#
+    );
+}
+
+/// Rules gate.caps and gate.state-from-log (GQ16): the count of promotes comes from the log,
+/// and a log with a promote past `budget.promotions` is refused. Each log is read under
+/// `promotions` 1, where its second promote is one too many, and under `promotions` 2, the
+/// control, where the same entries are a log the gate uses. The last has one promote.
+#[test]
+fn a_log_with_a_promote_past_the_cap_is_refused() {
+    fn outcome(n: u64, outcome: &str, hold: Option<&str>) -> Value {
+        Value::obj([
+            ("ticket", Value::int(n)),
+            ("outcome", Value::str(outcome)),
+            ("hold", hold.map(Value::str).unwrap_or(Value::Null)),
+            ("best", Value::str("1.80")),
+            (
+                "results",
+                Value::obj([
+                    ("checks", Value::Array(vec![])),
+                    ("scorers", Value::Array(vec![])),
+                ]),
+            ),
+        ])
+    }
+    fn ruling(n: u64, ruling: &str) -> Value {
+        Value::obj([
+            ("ticket", Value::int(n)),
+            ("ruling", Value::str(ruling)),
+            ("best", Value::str("1.80")),
+        ])
+    }
+    fn two_tickets(lab: &Lab) {
+        append_entry(lab, None, "call", accepted_call(lab, 1, "t1"));
+        append_entry(lab, None, "call", accepted_call(lab, 2, "t2"));
+    }
+    fn logged_hold(lab: &Lab, n: u64) {
+        let hold = outcome(n, "hold", Some("hash-mismatch"));
+        append_entry(lab, None, "outcome", hold);
+    }
+    type Edit = fn(&Lab);
+    // Each: the promotes the log holds, and the entries.
+    let cases: [(u64, Edit); 4] = [
+        (2, |lab| {
+            two_tickets(lab);
+            append_entry(lab, None, "outcome", outcome(1, "promote", None));
+            append_entry(lab, None, "outcome", outcome(2, "promote", None));
+        }),
+        (2, |lab| {
+            two_tickets(lab);
+            append_entry(lab, None, "outcome", outcome(1, "promote", None));
+            logged_hold(lab, 2);
+            append_entry(lab, None, "ruling", ruling(2, "promote"));
+        }),
+        (2, |lab| {
+            two_tickets(lab);
+            logged_hold(lab, 1);
+            append_entry(lab, None, "ruling", ruling(1, "promote"));
+            append_entry(lab, None, "outcome", outcome(2, "promote", None));
+        }),
+        // One ticket held, rescored, held again and ruled promote; the next held and ruled
+        // reject. Neither a hold nor a ruled reject is a promote.
+        (1, |lab| {
+            two_tickets(lab);
+            logged_hold(lab, 1);
+            let rescore = Value::obj([("ticket", Value::int(1))]);
+            append_entry(lab, None, "rescore", rescore);
+            logged_hold(lab, 1);
+            append_entry(lab, None, "ruling", ruling(1, "promote"));
+            logged_hold(lab, 2);
+            append_entry(lab, None, "ruling", ruling(2, "reject"));
+        }),
+    ];
+    for (i, (promotes, edit)) in cases.into_iter().enumerate() {
+        for promotions in [1, 2] {
+            let lab = Lab::new();
+            fs::write(&lab.policy, policy_with_promotions(promotions)).unwrap();
+            lab.register("2.00", "0.10").unwrap();
+            edit(&lab);
+            let before = fs::read(lab.state.join(store::LOG)).unwrap();
+            let paused = ops::pause(&lab.state);
+            let what = format!("case {i}, promotions {promotions}: {paused:?}");
+            if promotes <= promotions {
+                assert!(paused.is_ok(), "{what}");
+                continue;
+            }
+            assert!(paused.is_err(), "{what}");
+            assert_eq!(fs::read(lab.state.join(store::LOG)).unwrap(), before);
+            assert!(ops::report(&lab.state).is_err(), "{what}");
+            assert!(lab.serve_result().is_err(), "{what}");
+        }
+    }
+}
+
+/// Writes the log again with `policy` as the policy its register entry holds, and that
+/// policy's hash, and with the chain whole.
+fn relog_with_policy(lab: &Lab, policy: &str) {
+    let file = lab.file("logged-policy.json", policy);
+    let sha = runner::hash_file(file.to_str().unwrap()).unwrap();
+    let mut text = String::new();
+    let mut prev = chain::ZERO.to_owned();
+    for e in lab.log_entries() {
+        let body = match e.body {
+            Value::Object(members) if e.kind == "register" => Value::Object(
+                members
+                    .into_iter()
+                    .map(|(k, v)| match k.as_str() {
+                        "policy" => (k, Value::str(policy)),
+                        "policy_sha256" => (k, Value::str(&sha)),
+                        _ => (k, v),
+                    })
+                    .collect(),
+            ),
+            body => body,
+        };
+        let line = chain::line(e.seq, &prev, &e.time, &e.kind, body);
+        prev = chain::line_hash(line.trim_end_matches('\n').as_bytes());
+        text.push_str(&line);
+    }
+    fs::write(lab.state.join(store::LOG), text).unwrap();
+}
+
+/// Rule gate.state-from-log and §11's v0.3 entry: a v0.2 log holds its policy, which v0.3
+/// refuses, so it is a broken log. The log here is the one `register` writes, written again
+/// with a policy of v0.2's form in its register entry: `POLICY` without `range`,
+/// `budget.promotions` and `held_out`. No v0.2 binary wrote it. The control writes the log
+/// again with `POLICY` itself.
+#[test]
+fn a_v0_2_log_is_a_broken_log() {
+    let mut v0_2 = POLICY.to_owned();
+    for gone in [
+        r#","range":{"low":"0","high":"10"}"#,
+        r#","range":{"low":"0","high":"1"}"#,
+        r#","promotions":5"#,
+        r#""held_out":{"items":1000},"#,
+    ] {
+        assert_eq!(v0_2.matches(gone).count(), 1, "{gone}");
+        v0_2 = v0_2.replace(gone, "");
+    }
+    for (policy, broken) in [(POLICY, false), (v0_2.as_str(), true)] {
+        let lab = Lab::new();
+        lab.register("2.00", "0.10").unwrap();
+        relog_with_policy(&lab, policy);
+        let log = lab.state.join(store::LOG);
+        let before = fs::read(&log).unwrap();
+        // The chain is whole either way: verify-log passes.
+        assert!(ops::verify_log(&lab.state).is_ok());
+        assert_eq!(ops::report(&lab.state).is_err(), broken);
+        assert_eq!(lab.serve_result().map(|gate| gate.stop()).is_err(), broken);
+        if broken {
+            assert!(ops::pause(&lab.state).is_err());
+            assert!(ops::resume(&lab.state).is_err());
+            assert_eq!(fs::read(&log).unwrap(), before);
+        } else {
+            assert!(ops::pause(&lab.state).is_ok());
+        }
+    }
 }

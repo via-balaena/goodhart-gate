@@ -172,8 +172,10 @@ fn a_value_that_is_not_utf8_is_left_out() {
     let policy = d.join("policy.json");
     fs::write(
         &policy,
-        r#"{"target":{"name":"loss","direction":"lower"},"margin":"1","guards":[],"seeds":1,
-"budget":{"total":5,"per_day":5},"gain_ceiling":"10","protected_paths":[],
+        r#"{"target":{"name":"loss","direction":"lower","range":{"low":"0","high":"10"}},
+"margin":"1","guards":[],"seeds":1,
+"budget":{"total":5,"per_day":5,"promotions":5},"held_out":{"items":1000},
+"gain_ceiling":"10","protected_paths":[],
 "scorers":[{"argv":["/bin/sh","-c","if [ -n \"${GATE_X+set}\" ]; then echo '{\"loss\":\"9\"}'; else cat \"$1\"; fi","s"],"metrics":["loss"]}],
 "checks":[],"env":["GATE_X"],"timeout_seconds":10}"#,
     )

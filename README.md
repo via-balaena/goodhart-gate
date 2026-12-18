@@ -4,7 +4,7 @@ A gate between an optimizer and its held-out evaluations. `SPEC.md` is its contr
 source of truth: what the gate is for, its rules (`rule:gate.*`), what a deployment must
 provide, and the questions still open (GQ-numbered, §10).
 
-**Status:** contract Draft v0.2, crate 0.2.0, unpublished. SPEC.md §10 lists what is still
+**Status:** contract Draft v0.3, crate 0.3.0, unpublished. SPEC.md §10 lists what is still
 open before an agent first uses the gate.
 
 It builds on Unix only (SPEC.md, "Code").

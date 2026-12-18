@@ -32,7 +32,19 @@
     "runner::output_held_open_keeps_what_was_read",
     "runner::output_closed_within_the_grace_is_not_open",
     "cli::a_value_that_is_not_utf8_is_left_out",
-    "gate::a_scorer_past_its_timeout_is_stopped_and_is_an_error"
+    "gate::a_scorer_past_its_timeout_is_stopped_and_is_an_error",
+    "gate::a_value_outside_its_range_is_a_scorer_error"
+  ],
+  "gate.range": [
+    "gate::a_value_outside_its_range_is_a_scorer_error",
+    "gate::a_baseline_outside_its_range_refuses_register"
+  ],
+  "gate.caps": [
+    "gate::a_ruled_promote_counts_toward_the_promote_cap",
+    "gate::tickets_decided_after_the_last_promote_are_step_10_rejects",
+    "gate::the_promote_count_starts_again_at_rotation",
+    "gate::a_restart_at_the_promote_cap_keeps_the_count",
+    "gate::a_log_with_a_promote_past_the_cap_is_refused"
   ],
   "gate.check-io": [
     "runner::exit_statuses_of_checks",
@@ -52,14 +64,17 @@
   "gate.held": [
     "gate::tickets_are_decided_in_order_and_holds_wait_for_a_person",
     "gate::rescore_rule_and_rotate",
-    "gate::a_ruled_promote_needs_what_a_promote_needs"
+    "gate::a_ruled_promote_needs_what_a_promote_needs",
+    "gate::a_ruled_promote_counts_toward_the_promote_cap",
+    "gate::tickets_decided_after_the_last_promote_are_step_10_rejects"
   ],
   "gate.baseline": [
     "gate::a_scorer_error_on_a_baseline_refuses_register",
     "gate::rescore_rule_and_rotate",
     "gate::guard_baselines_are_exact_means",
     "gate::large_guard_values_are_read_back_from_the_log",
-    "gate::register_takes_k_baselines"
+    "gate::register_takes_k_baselines",
+    "gate::a_baseline_outside_its_range_refuses_register"
   ],
   "gate.guards-fixed": [
     "gate::guards_are_measured_against_the_epoch_baseline"
@@ -75,10 +90,15 @@
     "gate::the_server_reruns_a_rescored_ticket",
     "gate::a_log_whose_entries_disagree_is_refused",
     "gate::report_and_verify_log_wait_for_the_lock",
-    "gate::stop_frees_the_state_directory"
+    "gate::stop_frees_the_state_directory",
+    "gate::a_restart_at_the_promote_cap_keeps_the_count",
+    "gate::a_log_with_a_promote_past_the_cap_is_refused",
+    "gate::a_v0_2_log_is_a_broken_log"
   ],
   "gate.budget": [
-    "gate::rescore_rule_and_rotate"
+    "gate::rescore_rule_and_rotate",
+    "gate::a_ruled_promote_counts_toward_the_promote_cap",
+    "gate::the_promote_count_starts_again_at_rotation"
   ],
   "gate.count": [
     "gate::tickets_are_decided_in_order_and_holds_wait_for_a_person",
@@ -109,7 +129,8 @@
   ],
   "gate.rotate": [
     "gate::rescore_rule_and_rotate",
-    "gate::rotate_waits_for_an_undecided_ticket"
+    "gate::rotate_waits_for_an_undecided_ticket",
+    "gate::the_promote_count_starts_again_at_rotation"
   ],
   "gate.pause": [
     "gate::availability_pause_and_a_changed_policy",

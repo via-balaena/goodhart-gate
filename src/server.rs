@@ -357,7 +357,7 @@ impl Tools for Host<'_, '_> {
                     available: unchanged && !state.paused,
                     accepted: &e.accepted_ids,
                     seeds: e.policy.seeds,
-                    budget: tally::budget(e.policy.total, e.policy.per_day, e.accepted, today),
+                    budget: budget(e, today),
                     token: self.token,
                 };
                 let trials = self.trials;
@@ -402,7 +402,7 @@ impl Tools for Host<'_, '_> {
                     .get(tally::utc_day(self.now))
                     .copied()
                     .unwrap_or(0);
-                let b = tally::budget(e.policy.total, e.policy.per_day, e.accepted, today);
+                let b = budget(e, today);
                 Value::obj([
                     ("total_left", Value::int(b.total_left)),
                     ("today_left", Value::int(b.today_left)),
@@ -426,6 +426,17 @@ impl Tools for Host<'_, '_> {
             _ => unreachable!("mcp checks the name"),
         }
     }
+}
+
+/// The current epoch's budget (rule `gate.budget`), when `today` submissions have been accepted
+/// this UTC day.
+fn budget(e: &Epoch, today: u64) -> tally::Budget {
+    let limits = tally::Limits {
+        total: e.policy.total,
+        per_day: e.policy.per_day,
+        promotions: e.policy.promotions,
+    };
+    tally::budget(limits, e.accepted, today, e.promotes)
 }
 
 /// A ticket as the agent sees it (rules `gate.agent-surface`, `gate.reasons-private`).
@@ -499,6 +510,7 @@ fn run_job(gate: &Gate, job: &Job) {
     let mut secrets = env.clone();
     secrets.push((TOKEN_VAR.to_owned(), gate.token.clone()));
     let timeout = Duration::from_secs(p.timeout_seconds);
+    let ranges = p.ranges();
     let log_run = |body: Value| {
         let mut store = gate.store.lock().unwrap_or_else(|e| e.into_inner());
         let _ = store.transact(|t| t.append("run", body));
@@ -530,7 +542,7 @@ fn run_job(gate: &Gate, job: &Job) {
             let (ran, body) = run_one(&scorer.argv, ck, &env, &secrets, timeout);
             let result = match ran {
                 None => ScorerResult::HashMismatch,
-                Some(ran) => match ran.scorer(&scorer.metrics) {
+                Some(ran) => match ran.scorer(&scorer.metrics, &ranges) {
                     Some(values) => ScorerResult::Values(
                         values
                             .iter()

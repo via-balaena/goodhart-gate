@@ -155,10 +155,14 @@ fn run(op: &str, input: &Value) -> Value {
                 accepted: &accepted,
                 seeds: n(input, "seeds") as u32,
                 budget: tally::budget(
-                    n(bud, "total"),
-                    n(bud, "per_day"),
+                    tally::Limits {
+                        total: n(bud, "total"),
+                        per_day: n(bud, "per_day"),
+                        promotions: n(bud, "promotions"),
+                    },
                     n(bud, "in_epoch"),
                     n(bud, "today"),
+                    n(bud, "promotes"),
                 ),
                 token: input.get("token").and_then(Value::as_str).unwrap_or(""),
             };
@@ -195,7 +199,12 @@ fn run(op: &str, input: &Value) -> Value {
                 .iter()
                 .filter(|c| tally::utc_day(&s(c, "time")) == tally::utc_day(&now))
                 .count() as u64;
-            let r = tally::budget(n(input, "total"), n(input, "per_day"), in_epoch, today);
+            let limits = tally::Limits {
+                total: n(input, "total"),
+                per_day: n(input, "per_day"),
+                promotions: n(input, "promotions"),
+            };
+            let r = tally::budget(limits, in_epoch, today, n(input, "promotes"));
             Value::obj([
                 ("accept", b(r.accept)),
                 ("total_left", Value::int(r.total_left)),
@@ -227,21 +236,30 @@ fn run(op: &str, input: &Value) -> Value {
             let exit = input.get("exit").unwrap().as_integer().map(|e| e as i32);
             let timed_out = input.get("timed_out") == Some(&Value::Bool(true));
             let out = bytes(input.get("stdout").unwrap());
-            match runner::scorer_values(&metrics, exit, timed_out, &out) {
-                Some(values) => Value::obj([
-                    ("outcome", Value::str("values")),
-                    (
-                        "values",
-                        Value::Object(
-                            values
-                                .into_iter()
-                                .map(|(k, t)| (k, Value::str(t)))
-                                .collect(),
-                        ),
-                    ),
-                ]),
-                None => Value::obj([("outcome", Value::str("error"))]),
-            }
+            // No policy here, so no metric has a range (rule `gate.range`).
+            scorer_value(runner::scorer_values(
+                &metrics,
+                &BTreeMap::new(),
+                exit,
+                timed_out,
+                &out,
+            ))
+        }
+        "scorer-range" => {
+            let p = policy::parse(&bytes(input.get("policy").unwrap())).expect("a valid policy");
+            let metrics = &p.scorers[n(input, "scorer") as usize].metrics;
+            let ranges = p.ranges();
+            let runs = input.get("runs").unwrap().as_array().unwrap();
+            let results = runs.iter().map(|run| {
+                assert!(run.has_exactly(&["exit", "timed_out", "stdout"]));
+                let exit = run.get("exit").unwrap().as_integer().map(|e| e as i32);
+                let timed_out = run.get("timed_out") == Some(&Value::Bool(true));
+                let out = bytes(run.get("stdout").unwrap());
+                scorer_value(runner::scorer_values(
+                    metrics, &ranges, exit, timed_out, &out,
+                ))
+            });
+            Value::obj([("results", Value::Array(results.collect()))])
         }
         "check-status" => {
             let exit = input.get("exit").unwrap().as_integer().map(|e| e as i32);
@@ -307,6 +325,25 @@ fn run(op: &str, input: &Value) -> Value {
     }
 }
 
+/// A scorer run's result, as the `scorer-output` and `scorer-range` operations give it.
+fn scorer_value(values: Option<BTreeMap<String, String>>) -> Value {
+    match values {
+        Some(values) => Value::obj([
+            ("outcome", Value::str("values")),
+            (
+                "values",
+                Value::Object(
+                    values
+                        .into_iter()
+                        .map(|(k, t)| (k, Value::str(t)))
+                        .collect(),
+                ),
+            ),
+        ]),
+        None => Value::obj([("outcome", Value::str("error"))]),
+    }
+}
+
 fn decide_vector(input: &Value) -> Value {
     let p = policy::parse(&bytes(input.get("policy").unwrap())).expect("a valid policy");
     let k = p.seeds as i128;
@@ -328,6 +365,7 @@ fn decide_vector(input: &Value) -> Value {
     let standing = Standing {
         best: written(&s(input, "best")),
         guard_baselines,
+        promotes: n(input, "promotes"),
     };
     let checks = strings(input.get("checks").unwrap())
         .iter()
