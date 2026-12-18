@@ -81,6 +81,17 @@ goodhart-gate verify-log --state DIR
 `serve` is the server (§6.1); §7 says what the other eight do. §3 gives the policy file and §4
 the trial record.
 
+## Installing it
+
+There is no release yet, and the crate is not on crates.io. From this repository's `main`:
+
+```sh
+cargo install --locked --git https://github.com/via-balaena/goodhart-gate
+```
+
+This puts `goodhart-gate` in Cargo's bin directory. Cargo asks for Rust 1.96 or newer; the
+gate is tested on 1.96.0 only.
+
 ## Building it
 
 ```sh
@@ -123,6 +134,7 @@ cargo build --all-targets --locked
 cargo test --locked
 python3 -I scripts/check.py vectors
 python3 -I examples/toy/demo.py
+scripts/package-check.sh
 ```
 
 A conformance vector counts only when the crate and `scripts/check.py`, an independent

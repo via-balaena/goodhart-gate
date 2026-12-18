@@ -4,7 +4,15 @@ name = "goodhart-gate"
 # (tests/trace.rs) checks that they match. Unpublished.
 version = "0.5.0"
 edition = "2024"
+# The compiler rust-toolchain.toml pins. No older one has been tried.
+rust-version = "1.96"
+description = "A gate between an optimizing agent and its held-out evaluations: an MCP server for the agent and a command line for the person who runs it."
+repository = "https://github.com/via-balaena/goodhart-gate"
+readme = "README.md"
+keywords = ["mcp", "evaluation", "held-out", "goodhart", "agents"]
+categories = ["command-line-utilities", "science"]
 license = "MIT OR Apache-2.0"
+# Off until the owner says to publish. `scripts/package-check.sh` checks what would be uploaded.
 publish = false
 
 # Depends on no Brightfield crate (SPEC.md, "Home").
