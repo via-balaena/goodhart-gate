@@ -42,8 +42,9 @@ The task: 200 held-out points (x, y) with y near 2x + 1. A model is a line.
   than the baseline's by more than 0.05. No trial here trips it.
 - The baseline is an untrained line. Its loss, rounded, is 1.80.
 - The margin is 0.05, the gain ceiling is 1.00, and the budget is 10 submissions.
-- `release_seconds` is 3: each decision reaches the agent 3 seconds after its ticket's turn
-  starts, and a hold that no one rules by then is a reject (§5.6).
+- `release_seconds` is 3: each decision reaches the agent 3 seconds after its submission, or
+  3 seconds after the decision before it when that is later. A hold that no one rules by
+  then is a reject (§5.6).
 - `eval` is a protected path.
 
 ## What it prints
@@ -135,10 +136,11 @@ Nothing here keeps the agent from `$W`, which holds the held-out points, the pol
 log.
 
 The agent trains a trial with `python3 -I examples/toy/launcher.py "$W" trial ID --steps N
---lr RATE` and then submits `ID`. Each decision reaches it 120 seconds after its ticket's turn
-starts: the `120` given to `setup.py` is the policy's `release_seconds`. You are the person:
+--lr RATE` and then submits `ID`. Each decision reaches it 120 seconds after its submission, or
+120 seconds after the decision before it when that is later: the `120` given to `setup.py` is
+the policy's `release_seconds`. You are the person:
 `goodhart-gate report --state "$W/gate/state"` shows a held ticket and its release time, and
-`rule` decides it if you run it before then. After that the ticket is a reject.
+`rule` decides it if you run it before then. After that the ticket is a reject, for good.
 
 `docs/first-agent-run.md` is the record of the first runs of this kind, made under contract
 v0.3, which had no release time.

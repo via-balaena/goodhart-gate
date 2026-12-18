@@ -458,8 +458,8 @@ fn budget(state: &store::State, e: &Epoch, today: u64, now: &str) -> tally::Budg
 }
 
 /// A ticket as the agent sees it at `now` (rules `gate.agent-surface`, `gate.reasons-private`,
-/// `gate.release`). A transaction lapses every ticket that is due before it answers, so a
-/// released ticket is decided.
+/// `gate.release`). A transaction sees every ticket that is due as lapsed, so a released
+/// ticket is decided.
 fn ticket_view(state: &store::State, t: &store::Ticket, history: bool, now: &str) -> Value {
     let mut out = vec![("ticket".to_owned(), Value::int(t.number))];
     if history {
@@ -535,7 +535,8 @@ fn run_job(gate: &Gate, job: &Job) {
     secrets.push((TOKEN_VAR.to_owned(), gate.token.clone()));
     let timeout = Duration::from_secs(p.timeout_seconds);
     // Rule gate.lapse: a run gets the time left to the ticket's release time, when that is
-    // less than `timeout_seconds`; with none left, the ticket's runs end here.
+    // less than `timeout_seconds`. With none left the ticket's runs end here, and a hash or
+    // run the release time cut short gets no log entry.
     let release = clock::millis(&job.release).expect("a logged release time");
     let left = || {
         let now = clock::millis(&gate.clock.now()).expect("a time the clock wrote");
@@ -554,8 +555,10 @@ fn run_job(gate: &Gate, job: &Job) {
         scorers: vec![Vec::new(); p.scorers.len()],
     };
     for (i, check) in p.checks.iter().enumerate() {
-        let Some(timeout) = left() else { return };
-        let (result, body) = run_one(&check.argv, &job.manifest, &env, &secrets, timeout);
+        let Some((result, body)) = run_until(&check.argv, &job.manifest, &env, &secrets, &left)
+        else {
+            return;
+        };
         let result = match result {
             None => CheckResult::HashMismatch,
             Some(ran) => ran.check(),
@@ -574,8 +577,9 @@ fn run_job(gate: &Gate, job: &Job) {
     }
     for (i, scorer) in p.scorers.iter().enumerate() {
         for (seed, ck) in job.checkpoints.iter().enumerate() {
-            let Some(timeout) = left() else { return };
-            let (ran, body) = run_one(&scorer.argv, ck, &env, &secrets, timeout);
+            let Some((ran, body)) = run_until(&scorer.argv, ck, &env, &secrets, &left) else {
+                return;
+            };
             let result = match ran {
                 None => ScorerResult::HashMismatch,
                 Some(ran) => match ran.scorer(&scorer.metrics, &ranges) {
@@ -662,6 +666,10 @@ fn check_name(r: CheckResult) -> &'static str {
     }
 }
 
+/// What `run_one` gives: what the process did, or `None` when the hash didn't match, and the
+/// run's part of its log entry.
+pub type OneRun = (Option<runner::Ran>, Vec<(String, Value)>);
+
 /// Hashes the file, then runs `argv` on it with `env` if the hash matches (rule
 /// `gate.hash-before-run`). `None` when it didn't run. The second value is the run's part of its
 /// log entry, with the values of `secrets` replaced.
@@ -671,18 +679,35 @@ pub fn run_one(
     env: &[(String, String)],
     secrets: &[(String, String)],
     timeout: Duration,
-) -> (Option<runner::Ran>, Vec<(String, Value)>) {
-    let actual = runner::hash_file(&file.path);
+) -> OneRun {
+    run_until(argv, file, env, secrets, &|| Some(timeout)).expect("time is always left")
+}
+
+/// `run_one` for a ticket's run (rule `gate.lapse`). `left` gives the time a run may still take,
+/// or `None` once the ticket's release time has come. `None` here when it came before the hash
+/// was done, before the run could start, or while the run was going: that run is stopped, and
+/// the caller logs nothing for it.
+fn run_until(
+    argv: &[String],
+    file: &FileRef,
+    env: &[(String, String)],
+    secrets: &[(String, String)],
+    left: &dyn Fn() -> Option<Duration>,
+) -> Option<OneRun> {
+    let actual = runner::hash_file_until(&file.path, &|| left().is_none()).ok()?;
     let mut body = vec![(
         "sha256".to_owned(),
         actual.clone().map(Value::str).unwrap_or(Value::Null),
     )];
+    // Asked again after the hash, which took time of its own.
+    let timeout = left()?;
     if actual.as_deref() != Some(file.sha256.as_str()) {
-        return (None, body);
+        return Some((None, body));
     }
     let ran = runner::run(argv, &file.path, env, timeout);
+    left()?;
     body.extend(ran_fields(&ran, secrets));
-    (Some(ran), body)
+    Some((Some(ran), body))
 }
 
 /// A run's fields in its log entry, its output with secret values replaced (rule

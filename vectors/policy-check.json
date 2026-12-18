@@ -1626,7 +1626,7 @@
       "expected": {
         "outcome": "reject"
       },
-      "note": "budget has exactly total, per_day and promotions. A draft of version 0.3 had holds (GQ6)."
+      "note": "budget has exactly total, per_day and promotions. A draft of version 0.3 had holds (§11, v0.3)."
     },
     {
       "id": "release-missing",
@@ -1669,7 +1669,8 @@
       "expected": {
         "outcome": "accept",
         "sha256": "b2b0877bb85ae186c11561ab354a0af5d5cabb7e5427939007d1da1babadea14"
-      }
+      },
+      "note": "The least value. release_seconds may be less than timeout_seconds: a run still going at the release time is stopped (gate.lapse)."
     },
     {
       "id": "release-largest",
@@ -1713,22 +1714,6 @@
       "expected": {
         "outcome": "reject"
       }
-    },
-    {
-      "id": "release-below-timeout",
-      "rules": [
-        "gate.policy-strict"
-      ],
-      "input": {
-        "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":1}"
-        }
-      },
-      "expected": {
-        "outcome": "accept",
-        "sha256": "b2b0877bb85ae186c11561ab354a0af5d5cabb7e5427939007d1da1babadea14"
-      },
-      "note": "release_seconds may be less than timeout_seconds: a run still going at the release time is stopped (gate.lapse)."
     }
   ]
 }

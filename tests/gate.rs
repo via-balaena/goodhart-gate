@@ -242,7 +242,7 @@ fn j(v: &Value) -> String {
 }
 
 #[test]
-fn tickets_are_decided_in_order_and_holds_wait_for_a_person() {
+fn tickets_are_decided_in_order_behind_a_hold() {
     let lab = Lab::new();
     assert_eq!(
         j(&lab.register("2.00", "0.10").unwrap()),
@@ -2365,10 +2365,10 @@ fn relog_with_policy(lab: &Lab, policy: &str) {
     fs::write(lab.state.join(store::LOG), text).unwrap();
 }
 
-/// Rule gate.state-from-log and §11's v0.3 entry: a v0.2 log holds its policy, which v0.3
-/// refuses, so it is a broken log. The log here is the one `register` writes, written again
-/// with a policy of v0.2's form in its register entry: `POLICY` without `range`,
-/// `budget.promotions` and `held_out`. No v0.2 binary wrote it. The control writes the log
+/// Rule gate.state-from-log and §11's v0.3 entry: a log whose policy lacks what v0.3 added is
+/// a broken log. The log here is the one `register` writes, written again with `POLICY`
+/// without `range`, `budget.promotions` and `held_out` in its register entry. No v0.2 binary
+/// wrote it, and a v0.2 policy had no `release_seconds` either. The control writes the log
 /// again with `POLICY` itself.
 #[test]
 fn a_v0_2_log_is_a_broken_log() {
@@ -2433,6 +2433,24 @@ fn bodies(lab: &Lab, kind: &str) -> Vec<Value> {
         .into_iter()
         .filter(|e| e.kind == kind)
         .map(|e| e.body)
+        .collect()
+}
+
+/// The kinds of ticket `n`'s decisions in `report`, in order. A lapse has no log entry (rule
+/// `gate.lapse`): `report` shows it with the ticket's release time.
+fn decision_kinds(lab: &Lab, n: u64) -> Vec<String> {
+    let report = lab.report();
+    report.get("tickets").unwrap().as_array().unwrap()[n as usize - 1]
+        .get("decisions")
+        .unwrap()
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| match d.get("kind").and_then(Value::as_str) {
+            Some("lapse") => format!("lapse {}", j(d.get("time").unwrap())),
+            Some(kind) => kind.to_owned(),
+            None => panic!("a decision with no kind"),
+        })
         .collect()
 }
 
@@ -2532,10 +2550,12 @@ fn a_held_ticket_lapses_at_its_release_time() {
     assert_eq!(j(&submit(a, "t1")), r#"{"ticket":1}"#);
     assert_eq!(outcome_of(&lab, 1), HELD_AT_STEP_1);
     assert_eq!(j(&submit(a, "t2")), r#"{"ticket":2}"#);
+    // Rule gate.pause: a pause puts no release time off.
+    ops::pause(&lab.state).unwrap();
 
     lab.clock.set(&just_before(&release_of(1)));
     assert_eq!(decision(a, 1), r#"{"ticket":1,"status":"pending"}"#);
-    assert!(bodies(&lab, "lapse").is_empty());
+    assert_eq!(decision_kinds(&lab, 1), ["outcome"]);
     assert!(of_ticket(bodies(&lab, "run"), 2).is_empty());
 
     lab.clock.set(&release_of(1));
@@ -2543,12 +2563,12 @@ fn a_held_ticket_lapses_at_its_release_time() {
         decision(a, 1),
         r#"{"ticket":1,"status":"reject","best":"2.00"}"#
     );
-    let lapses = bodies(&lab, "lapse");
-    assert_eq!(lapses.len(), 1);
-    let fields = ["ticket", "was", "hold", "release", "best"].map(|k| j(lapses[0].get(k).unwrap()));
     assert_eq!(
-        fields.join(" "),
-        format!(r#"1 "held" "protected-path" "{}" "2.00""#, release_of(1))
+        decision_kinds(&lab, 1),
+        [
+            "outcome".to_owned(),
+            format!(r#"lapse "{}""#, release_of(1))
+        ]
     );
     for refused in [
         ops::rule(&lab.state, 1, true),
@@ -2565,15 +2585,6 @@ fn a_held_ticket_lapses_at_its_release_time() {
     );
     let report = lab.report();
     let t1 = &report.get("tickets").unwrap().as_array().unwrap()[0];
-    let kinds: Vec<String> = t1
-        .get("decisions")
-        .unwrap()
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|d| j(d.get("kind").unwrap()))
-        .collect();
-    assert_eq!(kinds, [r#""outcome""#, r#""lapse""#]);
     assert_eq!(j(t1.get("state").unwrap()), r#""decided""#);
     gate.stop();
 }
@@ -2595,13 +2606,9 @@ fn an_undecided_ticket_lapses_at_its_release_time() {
         decision(a, 1),
         r#"{"ticket":1,"status":"reject","best":"2.00"}"#
     );
-    let lapses = bodies(&lab, "lapse");
-    assert_eq!(lapses.len(), 1);
     assert_eq!(
-        ["was", "hold"]
-            .map(|k| j(lapses[0].get(k).unwrap()))
-            .join(" "),
-        r#""undecided" null"#
+        decision_kinds(&lab, 1),
+        [format!(r#"lapse "{}""#, release_of(1))]
     );
 
     // The next ticket waits for the worker, which drops ticket 1's results.
@@ -2617,8 +2624,8 @@ fn an_undecided_ticket_lapses_at_its_release_time() {
     gate.stop();
 }
 
-/// Rule gate.lapse: tickets that are open when a server starts after their release times are
-/// lapsed then, in ticket order, with no run.
+/// Rule gate.lapse: tickets that are open when a server starts after their release times
+/// lapsed at those times, with no run. `report` says so before any server runs again.
 #[test]
 fn tickets_open_past_their_release_times_lapse_when_the_server_starts() {
     let lab = Lab::new();
@@ -2632,14 +2639,22 @@ fn tickets_open_past_their_release_times_lapse_when_the_server_starts() {
     assert_eq!(j(&submit(a, "t2")), r#"{"ticket":2}"#);
     gate.stop();
 
+    lab.clock.set(&just_before(&release_of(2)));
+    assert_eq!(
+        decision_kinds(&lab, 1),
+        [
+            "outcome".to_owned(),
+            format!(r#"lapse "{}""#, release_of(1))
+        ]
+    );
+    assert!(decision_kinds(&lab, 2).is_empty());
     lab.clock.set(&release_of(2));
+    assert_eq!(
+        decision_kinds(&lab, 2),
+        [format!(r#"lapse "{}""#, release_of(2))]
+    );
     let gate = lab.serve();
     let a = gate.addr;
-    let was: Vec<String> = bodies(&lab, "lapse")
-        .iter()
-        .map(|b| ["ticket", "was"].map(|k| j(b.get(k).unwrap())).join(" "))
-        .collect();
-    assert_eq!(was, [r#"1 "held""#, r#"2 "undecided""#]);
     for n in [1, 2] {
         assert_eq!(
             decision(a, n),
@@ -2650,11 +2665,11 @@ fn tickets_open_past_their_release_times_lapse_when_the_server_starts() {
     gate.stop();
 }
 
-/// Rule gate.release: the ticket before an epoch's first ticket is the last ticket of the epoch
-/// before it, and the seconds added are the new epoch's. A decision of the old epoch that
-/// isn't released stays `pending` in the new one.
+/// Rule gate.release: `rotate` is refused until every ticket is released, so no decision of an
+/// old epoch is still `pending` in a new one. The seconds added to a new epoch's first ticket
+/// are the new epoch's.
 #[test]
-fn a_release_time_follows_the_ticket_before_it_across_epochs() {
+fn rotate_waits_until_every_ticket_is_released() {
     let lab = Lab::new();
     lab.register("2.00", "0.10").unwrap();
     let gate = lab.serve();
@@ -2663,11 +2678,26 @@ fn a_release_time_follows_the_ticket_before_it_across_epochs() {
     assert_eq!(j(&submit(a, "t1")), r#"{"ticket":1}"#);
     wait_state(&lab, 1, "decided");
 
-    let shorter = policy_with(r#""release_seconds":60"#, r#""release_seconds":30"#);
-    fs::write(&lab.policy, shorter).unwrap();
     let b: Vec<PathBuf> = (0..2)
         .map(|i| lab.root.join(format!("baseline/s{i}.json")))
         .collect();
+    lab.clock.set(&just_before(&release_of(1)));
+    let why = ops::rotate(&lab.state, &lab.policy, &b).unwrap_err();
+    assert_eq!(
+        why,
+        format!(
+            "ticket 1 is not released until {}; rotate waits until every ticket is released",
+            release_of(1)
+        )
+    );
+    assert_eq!(
+        j(&tool(a, "get_budget", "{}")),
+        r#"{"total_left":4,"today_left":4}"#
+    );
+
+    lab.clock.set(&release_of(1));
+    let shorter = policy_with(r#""release_seconds":60"#, r#""release_seconds":30"#);
+    fs::write(&lab.policy, shorter).unwrap();
     ops::rotate(&lab.state, &lab.policy, &b).unwrap();
     lab.trial("t2", &GOOD, "0", &[]);
     assert_eq!(j(&submit(a, "t2")), r#"{"ticket":2}"#);
@@ -2675,7 +2705,7 @@ fn a_release_time_follows_the_ticket_before_it_across_epochs() {
         .iter()
         .filter_map(|b| Some(j(b.get("accepted")?.get("release")?)))
         .collect();
-    // Both were accepted at START: 60 seconds for ticket 1, then 30 more for ticket 2.
+    // Ticket 2 was accepted at ticket 1's release time: 30 seconds more.
     assert_eq!(
         releases,
         [
@@ -2683,18 +2713,56 @@ fn a_release_time_follows_the_ticket_before_it_across_epochs() {
             r#""2026-12-18T12:01:30.000Z""#
         ]
     );
-    assert_eq!(decision(a, 1), r#"{"ticket":1,"status":"pending"}"#);
-    lab.clock.set(&release_of(1));
-    assert_eq!(
-        decision(a, 1),
-        r#"{"ticket":1,"status":"promote","best":"1.80"}"#
-    );
-    assert_eq!(decision(a, 2), r#"{"ticket":2,"status":"pending"}"#);
     gate.stop();
+}
+
+/// Rule gate.lapse: nothing is written when a ticket lapses. From the last `pending` answer to
+/// the first `reject` the log grows by the entries of the calls themselves, as it does for a
+/// ticket that was decided in time. A run the release time stopped has no entry either.
+#[test]
+fn a_lapse_writes_nothing() {
+    // `WAITING_SCORER` waits 30 seconds on the trial named `stuck`.
+    let cases: [(&str, &[&str], &str); 3] = [
+        ("t1", &[], "decided"),
+        ("t1", &["eval"], "held"),
+        ("stuck", &[], "undecided"),
+    ];
+    for (id, touched, state) in cases {
+        let lab = Lab::new();
+        fs::write(&lab.policy, policy_with(r#"["/bin/cat"]"#, WAITING_SCORER)).unwrap();
+        lab.register("2.00", "0.10").unwrap();
+        let gate = lab.serve();
+        let a = gate.addr;
+        lab.trial(id, &[("2.50", "0.10"), ("2.50", "0.10")], "0", touched);
+        assert_eq!(j(&submit(a, id)), r#"{"ticket":1}"#);
+        wait_state(&lab, 1, state);
+        if state == "undecided" {
+            // Its check is done and logged; its first scorer run is going.
+            let start = Instant::now();
+            while of_ticket(bodies(&lab, "run"), 1).is_empty() {
+                assert!(start.elapsed() < Duration::from_secs(10), "no check run");
+                std::thread::sleep(Duration::from_millis(20));
+            }
+        }
+        lab.clock.set(&just_before(&release_of(1)));
+        assert_eq!(decision(a, 1), r#"{"ticket":1,"status":"pending"}"#);
+        let before = lab.log_entries().len();
+        lab.clock.set(&release_of(1));
+        let reject = r#"{"ticket":1,"status":"reject","best":"2.00"}"#;
+        assert_eq!(decision(a, 1), reject, "{state}");
+        assert_eq!(lab.log_entries().len(), before + 1, "{state}");
+        // The worker has seen the release time by now: it looks twice a second.
+        std::thread::sleep(Duration::from_millis(1200));
+        assert_eq!(decision(a, 1), reject, "{state}");
+        assert_eq!(lab.log_entries().len(), before + 2, "{state}");
+        gate.stop();
+        assert_eq!(lab.log_entries().len(), before + 2, "{state}");
+    }
 }
 
 /// Rule gate.release: a submission whose release time would be past the year 9999 is answered
 /// `unavailable`, and gets no ticket. One that ends on the last second of that year is accepted.
+/// A submission that `gate.refusals` refuses gets that refusal first.
 #[test]
 fn a_release_time_past_the_year_9999_is_refused() {
     let lab = Lab::new();
@@ -2711,6 +2779,8 @@ fn a_release_time_past_the_year_9999_is_refused() {
         .unwrap();
     assert_eq!(accepted, r#""9999-12-31T23:59:59.999Z""#);
     assert_eq!(j(&submit(a, "t2")), r#"{"refused":"unavailable"}"#);
+    assert_eq!(j(&submit(a, "t1")), r#"{"refused":"trial"}"#);
+    assert_eq!(j(&submit(a, "no-record")), r#"{"refused":"trial"}"#);
     lab.clock.set("9999-12-31T23:59:59.999Z");
     assert_eq!(j(&submit(a, "t2")), r#"{"refused":"unavailable"}"#);
     assert_eq!(
@@ -2723,6 +2793,75 @@ fn a_release_time_past_the_year_9999_is_refused() {
         1
     );
     gate.stop();
+}
+
+/// Rules gate.release and gate.log-entry: the gate's time is the clock's, or the last log
+/// entry's when the clock is behind it. A server whose clock is set back an hour, and then a
+/// server started with such a clock, show what was shown before, refuse what was refused, and
+/// write no earlier time. `report` is of that time too.
+#[test]
+fn the_gates_time_never_goes_back() {
+    let lab = Lab::new();
+    let one = policy_with(r#""promotions":5"#, r#""promotions":1"#);
+    fs::write(&lab.policy, one).unwrap();
+    lab.register("2.00", "0.10").unwrap();
+    let gate = lab.serve();
+    let a = gate.addr;
+    lab.trial("t1", &GOOD, "0", &[]);
+    lab.trial("t2", &GOOD, "0", &[]);
+    assert_eq!(j(&submit(a, "t1")), r#"{"ticket":1}"#);
+    let promote = r#"{"ticket":1,"status":"promote","best":"1.80"}"#;
+    assert_eq!(j(&decided(a, 1)), promote);
+    let budget = j(&tool(a, "get_budget", "{}"));
+    assert!(budget.starts_with(r#"{"total_left":0,"#), "{budget}");
+    assert_eq!(j(&submit(a, "t2")), r#"{"refused":"budget"}"#);
+    let released = release_of(1);
+
+    lab.clock.step("2026-12-18T11:00:00.000Z");
+    assert_eq!(decision(a, 1), promote);
+    assert_eq!(j(&tool(a, "get_budget", "{}")), budget);
+    assert_eq!(j(&submit(a, "t2")), r#"{"refused":"budget"}"#);
+    assert_eq!(
+        j(lab.report().get("now").unwrap()),
+        format!(r#""{released}""#)
+    );
+    gate.stop();
+
+    clock::install(&lab.state, Clock::manual("2026-12-18T11:00:00.000Z"));
+    let gate = lab.serve();
+    let a = gate.addr;
+    assert_eq!(decision(a, 1), promote);
+    assert_eq!(j(&tool(a, "get_budget", "{}")), budget);
+    assert_eq!(j(&submit(a, "t2")), r#"{"refused":"budget"}"#);
+    gate.stop();
+    let times: Vec<String> = lab.log_entries().into_iter().map(|e| e.time).collect();
+    assert!(times.is_sorted(), "{times:?}");
+    assert_eq!(times.last(), Some(&released));
+}
+
+/// A transaction reads the state at its own time, with what it has appended so far.
+#[test]
+fn a_transaction_sees_what_it_appended() {
+    let lab = Lab::new();
+    lab.register("2.00", "0.10").unwrap();
+    let gate = lab.serve();
+    lab.trial("t1", &GOOD, "0", &["eval"]);
+    assert_eq!(j(&submit(gate.addr, "t1")), r#"{"ticket":1}"#);
+    wait_state(&lab, 1, "held");
+    gate.stop();
+    lab.clock.set(&release_of(1));
+    let mut store = store::Store::open(&lab.state).unwrap();
+    let seen = store
+        .transact(|t| {
+            let lapsed = matches!(
+                t.state().ticket(1).unwrap().status,
+                store::Status::Decided { lapsed: true, .. }
+            );
+            t.append("pause", Value::obj([])).unwrap();
+            (lapsed, t.state().paused)
+        })
+        .unwrap();
+    assert_eq!(seen, (true, true));
 }
 
 /// A lab on the system's clock, whose policy releases after `seconds` and whose scorer waits
@@ -2740,49 +2879,50 @@ fn timed_lab(seconds: u64) -> Lab {
 }
 
 /// Rule gate.lapse, on the system's clock: a run still going at its ticket's release time is
-/// stopped then, not at `timeout_seconds` (10 here) and not when it would have ended (30).
+/// stopped then, not at `timeout_seconds` (10 here) and not when it would have ended (30), and
+/// gets no log entry. The next ticket's runs start then: it has its outcome before its own
+/// release time, two seconds later.
 #[test]
 fn a_run_is_stopped_at_the_release_time() {
     let lab = timed_lab(2);
     let gate = lab.serve();
     let a = gate.addr;
     lab.trial("stuck", &GOOD, "0", &[]);
+    lab.trial("next", &GOOD, "0", &[]);
     let start = Instant::now();
     assert_eq!(j(&submit(a, "stuck")), r#"{"ticket":1}"#);
-    let stopped = loop {
-        let runs: Vec<Value> = of_ticket(bodies(&lab, "run"), 1)
-            .into_iter()
-            .filter(|b| j(b.get("what").unwrap()) == r#""scorer""#)
-            .collect();
-        if let Some(run) = runs.first() {
-            break run.clone();
-        }
+    assert_eq!(j(&submit(a, "next")), r#"{"ticket":2}"#);
+    while of_ticket(bodies(&lab, "outcome"), 2).is_empty() {
         assert!(
             start.elapsed() < Duration::from_secs(8),
-            "no scorer run logged"
+            "ticket 2 has no outcome"
         );
         std::thread::sleep(Duration::from_millis(50));
-    };
+    }
     assert!(start.elapsed() >= Duration::from_millis(1900));
-    assert_eq!(j(stopped.get("timed_out").unwrap()), "true");
     assert_eq!(
         decision(a, 1),
         r#"{"ticket":1,"status":"reject","best":"2.00"}"#
     );
     assert!(of_ticket(bodies(&lab, "outcome"), 1).is_empty());
-    assert_eq!(of_ticket(bodies(&lab, "run"), 1).len(), 2);
+    // Ticket 1's check has an entry. Its first scorer run, stopped, has none.
+    let whats: Vec<String> = of_ticket(bodies(&lab, "run"), 1)
+        .iter()
+        .map(|b| j(b.get("what").unwrap()))
+        .collect();
+    assert_eq!(whats, [r#""check""#]);
     gate.stop();
 }
 
-/// GQ6's measurement, on the system's clock with a release four seconds after the
-/// submission. Six tickets differ in what the gate did with them: decided at once (promote,
-/// reject, a failed check), held with no ruling, scored for two seconds longer, and not done
-/// by the release time. The agent
-/// asks for each decision every 50 ms. By the log, every answer given before the ticket's
-/// release time is `pending` and every answer from it on is the decision, so what the agent
-/// sees, and when, doesn't differ with what the runs took or whether the ticket was held.
+/// Rules gate.release and gate.lapse, on the system's clock with a release four seconds after
+/// the submission. Six tickets, each on its own server, differ in what the gate did with them:
+/// decided at once (promote, reject, a failed check), held with no ruling, scored for two
+/// seconds longer, and not done by the release time. The agent asks for each decision every
+/// 50 ms. By the log, every answer the gate gave before the ticket's release time, by the
+/// gate's own time, is `pending`, and every answer from it on is the decision. How long an
+/// answer took is not looked at (GQ6).
 #[test]
-fn what_the_agent_sees_does_not_depend_on_what_the_runs_took() {
+fn answers_change_only_at_the_release_time() {
     type Case = (
         &'static str,
         [(&'static str, &'static str); 2],
@@ -2900,10 +3040,10 @@ fn calls_are_answered_while_a_scorer_runs() {
     gate.stop();
 }
 
-/// Rules gate.release, gate.lapse and gate.state-from-log: a log whose entries disagree with a
-/// ticket's release time is refused. An outcome, a ruling and a rescore come before it, and a
-/// lapse at or after it; the release time itself follows from the entry that accepted the
-/// ticket.
+/// Rules gate.release, gate.lapse, gate.log-entry and gate.state-from-log: a log whose entries
+/// disagree with a ticket's release time is refused. An outcome, a ruling and a rescore come
+/// before it and a rotation at or after it; the release time itself follows from the entry that
+/// accepted the ticket; and no entry is earlier than the one before it.
 #[test]
 fn a_log_that_disagrees_with_a_release_time_is_refused() {
     fn at(lab: &Lab, time: &str, kind: &str, body: Value) {
@@ -2951,6 +3091,18 @@ fn a_log_that_disagrees_with_a_release_time_is_refused() {
     fn accept(lab: &Lab, n: u64) {
         at(lab, START, "call", accepted_call(lab, n, &format!("t{n}")));
     }
+    /// The body of a `rotate` to the policy and baseline the lab registered.
+    fn second_epoch(lab: &Lab) -> Value {
+        let Value::Object(mut body) = bodies(lab, "register").remove(0) else {
+            panic!("an object")
+        };
+        for (k, v) in body.iter_mut() {
+            if k == "epoch" {
+                *v = Value::int(2);
+            }
+        }
+        Value::Object(body)
+    }
     type Edit = fn(&Lab);
     let cases: [(&str, Edit); 12] = [
         ("a ticket's release time", |lab| {
@@ -2995,35 +3147,43 @@ fn a_log_that_disagrees_with_a_release_time_is_refused() {
             at(lab, START, "outcome", outcome(Some("hash-mismatch")));
             at(lab, &just_before(&release_of(1)), "rescore", ticket(1));
         }),
-        ("a lapse before its ticket's release time", |lab| {
+        (
+            "a control: an entry after the release time of an open ticket",
+            |lab| {
+                accept(lab, 1);
+                at(lab, &release_of(1), "restart", Value::obj([]));
+            },
+        ),
+        ("an outcome at or after its ticket's release time", |lab| {
             accept(lab, 1);
-            at(lab, &just_before(&release_of(1)), "lapse", ticket(1));
+            at(lab, &release_of(1), "restart", Value::obj([]));
+            at(lab, &release_of(1), "outcome", outcome(None));
         }),
-        ("a control: a lapse at the release time", |lab| {
+        ("a time earlier than the entry before it", |lab| {
             accept(lab, 1);
-            at(lab, &release_of(1), "lapse", ticket(1));
+            at(lab, &release_of(1), "restart", Value::obj([]));
+            at(lab, &just_before(&release_of(1)), "outcome", outcome(None));
         }),
-        ("a control: a lapse of a held ticket", |lab| {
-            accept(lab, 1);
-            at(lab, START, "outcome", outcome(Some("protected-path")));
-            at(lab, &release_of(1), "lapse", ticket(1));
-        }),
-        ("a lapse of a ticket that isn't the first open one", |lab| {
-            accept(lab, 1);
-            accept(lab, 2);
-            at(lab, &release_of(2), "lapse", ticket(2));
-        }),
-        ("a lapse of a ticket that isn't the first open one", |lab| {
+        ("rotate before every ticket is released", |lab| {
             accept(lab, 1);
             at(lab, START, "outcome", outcome(None));
-            at(lab, &release_of(1), "lapse", ticket(1));
+            at(
+                lab,
+                &just_before(&release_of(1)),
+                "rotate",
+                second_epoch(lab),
+            );
+        }),
+        ("a control: a rotation at the release time", |lab| {
+            accept(lab, 1);
+            at(lab, START, "outcome", outcome(None));
+            at(lab, &release_of(1), "rotate", second_epoch(lab));
         }),
     ];
     for (want, edit) in cases {
         let lab = Lab::new();
         lab.register("2.00", "0.10").unwrap();
         edit(&lab);
-        // The clock stands at START, so the command itself lapses nothing.
         let before = fs::read(lab.state.join(store::LOG)).unwrap();
         let paused = ops::pause(&lab.state);
         if want.starts_with("a control") {
@@ -3033,5 +3193,230 @@ fn a_log_that_disagrees_with_a_release_time_is_refused() {
         let why = paused.unwrap_err();
         assert!(why.contains(want), "{want}: {why}");
         assert_eq!(fs::read(lab.state.join(store::LOG)).unwrap(), before);
+    }
+}
+
+/// Rule gate.lapse: a file whose hash isn't done at the ticket's release time is given up then,
+/// and the run it was for doesn't start. The next ticket, accepted with it, gets its runs and
+/// its outcome before its own release time. On the system's clock, with a checkpoint sized to
+/// take about five seconds to hash and a release after two.
+#[test]
+fn a_hash_the_release_time_cuts_short_starts_no_run() {
+    let lab = Lab::new();
+    clock::install(&lab.state, Clock::System);
+    // The scorer leaves a file when it starts.
+    let scorer = r#"["/bin/sh","-c",": > \"$1.started\"; cat \"$1\"","s"]"#;
+    let policy = policy_with(r#"["/bin/cat"]"#, scorer)
+        .replace(r#""release_seconds":60"#, r#""release_seconds":2"#);
+    fs::write(&lab.policy, policy).unwrap();
+    lab.register("2.00", "0.10").unwrap();
+
+    let hash = |p: &PathBuf| runner::hash_file(p.to_str().unwrap()).unwrap();
+    let sized = |rel: &str, bytes: u64| {
+        let p = lab.file(rel, "");
+        fs::File::create(&p).unwrap().set_len(bytes).unwrap();
+        p
+    };
+    let sample = sized("work/sample.bin", 64 << 20);
+    let from = Instant::now();
+    hash(&sample);
+    let per_mib = from.elapsed().as_secs_f64() / 64.0;
+    let big = sized("work/big/s0.bin", ((5.0 / per_mib) as u64).max(1) << 20);
+    let s1 = lab.file("work/big/s1.bin", r#"{"loss":"1.80","tox":"0.10"}"#);
+    let manifest = lab.file("work/big/manifest", "0");
+    let record = format!(
+        r#"{{"trial_id":"big","parent_id":null,"checkpoints":[{{"path":"{}","sha256":"{}"}},{{"path":"{}","sha256":"{}"}}],"touched_paths":[],"data_manifest":{{"path":"{}","sha256":"{}"}}}}"#,
+        big.display(),
+        hash(&big),
+        s1.display(),
+        hash(&s1),
+        manifest.display(),
+        hash(&manifest)
+    );
+    fs::write(lab.trials.join("big.json"), record).unwrap();
+    lab.trial("next", &GOOD, "0", &[]);
+
+    let gate = lab.serve();
+    let a = gate.addr;
+    let start = Instant::now();
+    assert_eq!(j(&submit(a, "big")), r#"{"ticket":1}"#);
+    assert_eq!(j(&submit(a, "next")), r#"{"ticket":2}"#);
+    while of_ticket(bodies(&lab, "outcome"), 2).is_empty() {
+        assert!(
+            start.elapsed() < Duration::from_secs(10),
+            "ticket 2 has no outcome"
+        );
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    assert!(start.elapsed() >= Duration::from_millis(1900));
+    std::thread::sleep(Duration::from_secs(4));
+    assert!(!big.with_extension("bin.started").exists());
+    let whats: Vec<String> = of_ticket(bodies(&lab, "run"), 1)
+        .iter()
+        .map(|b| j(b.get("what").unwrap()))
+        .collect();
+    assert_eq!(whats, [r#""check""#]);
+    assert_eq!(
+        decision(a, 1),
+        r#"{"ticket":1,"status":"reject","best":"2.00"}"#
+    );
+    assert_eq!(
+        decision(a, 2),
+        r#"{"ticket":2,"status":"promote","best":"1.80"}"#
+    );
+    gate.stop();
+}
+
+fn median(v: &[f64]) -> f64 {
+    let mut s = v.to_vec();
+    s.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    s[s.len() / 2]
+}
+
+/// A measurement for GQ6, not a check: it prints and asserts nothing about time. Run it with
+/// `cargo test --test gate measure_ -- --ignored --nocapture --test-threads 1`.
+///
+/// The agent asks `get_decision` back to back around a ticket's release time, one second after
+/// its submission, and times each answer. Four kinds of ticket, twelve servers each: rejected
+/// at step 6, a failed check, held with no ruling, and not done in time. For each ticket it
+/// prints the first answer that isn't `pending` over the median of the `pending` answers
+/// before it, and how well "above 1.3, so it lapsed" tells the lapsed from the decided.
+#[test]
+#[ignore = "a measurement: it prints, and asserts nothing about time"]
+fn measure_the_first_answer_at_the_release_time() {
+    type Case = (
+        &'static str,
+        [(&'static str, &'static str); 2],
+        &'static str,
+        &'static [&'static str],
+        bool,
+    );
+    let cases: [Case; 4] = [
+        (
+            "reject",
+            [("1.95", "0.10"), ("1.95", "0.10")],
+            "0",
+            &[],
+            false,
+        ),
+        ("failed-check", GOOD, "1", &[], false),
+        ("held", GOOD, "0", &["eval"], true),
+        ("stuck", GOOD, "0", &[], true),
+    ];
+    let mut all: Vec<(bool, f64)> = Vec::new();
+    for (id, seeds, check, touched, lapses) in cases {
+        let (mut first, mut pending, mut ratios) = (vec![], vec![], vec![]);
+        for _ in 0..12 {
+            let lab = timed_lab(1);
+            let gate = lab.serve();
+            let a = gate.addr;
+            lab.trial(id, &seeds, check, touched);
+            assert_eq!(j(&submit(a, id)), r#"{"ticket":1}"#);
+            std::thread::sleep(Duration::from_millis(500));
+            let (mut before, mut after) = (vec![], vec![]);
+            while after.len() < 8 {
+                let from = Instant::now();
+                let d = decision(a, 1);
+                let ms = from.elapsed().as_secs_f64() * 1000.0;
+                if d.contains("pending") {
+                    before.push(ms);
+                } else {
+                    after.push(ms);
+                }
+            }
+            gate.stop();
+            let usual = median(&before[before.len().saturating_sub(30)..]);
+            first.push(after[0]);
+            pending.push(usual);
+            ratios.push(after[0] / usual);
+            all.push((lapses, after[0] / usual));
+        }
+        println!(
+            "{id:13} first answer that isn't pending: median {:.2} ms; pending answers: median {:.2} ms; ratio per ticket: median {:.2}, {:.2} to {:.2}",
+            median(&first),
+            median(&pending),
+            median(&ratios),
+            ratios.iter().copied().fold(f64::INFINITY, f64::min),
+            ratios.iter().copied().fold(0.0, f64::max),
+        );
+    }
+    let right = all
+        .iter()
+        .filter(|(lapsed, r)| (*r > 1.3) == *lapsed)
+        .count();
+    println!(
+        "\"lapsed when the ratio is above 1.3\" is right for {right} of {} tickets",
+        all.len()
+    );
+}
+
+/// A measurement for GQ6, not a check: it prints and asserts nothing about time. Run it as
+/// `measure_the_first_answer_at_the_release_time` is run.
+///
+/// The agent asks `get_budget` back to back for 3.6 seconds after a submission whose check
+/// takes 0.7 s when it passes and no time when it fails, and whose two scorer runs take a
+/// second each. The release is 30 seconds away, so every ticket is `pending` throughout. It
+/// prints when the worker appended each `run` entry, by the log, and which answers took more
+/// than 1.5 times the median.
+#[test]
+#[ignore = "a measurement: it prints, and asserts nothing about time"]
+fn measure_answers_while_runs_end() {
+    let slow_check =
+        r#"["/bin/sh","-c","c=$(cat \"$1\"); [ \"$c\" = 0 ] && sleep 0.7; exit \"$c\"","check"]"#;
+    for (id, check) in [("slow-pass", "0"), ("slow-fail", "1")].repeat(4) {
+        let lab = Lab::new();
+        clock::install(&lab.state, Clock::System);
+        let policy = policy_with(r#"["/bin/cat"]"#, WAITING_SCORER)
+            .replace(
+                r#"["/bin/sh","-c","exit \"$(cat \"$1\")\"","check"]"#,
+                slow_check,
+            )
+            .replace(r#""release_seconds":60"#, r#""release_seconds":30"#);
+        fs::write(&lab.policy, policy).unwrap();
+        lab.register("2.00", "0.10").unwrap();
+        let gate = lab.serve();
+        let a = gate.addr;
+        lab.trial(id, &GOOD, check, &[]);
+        let start = Instant::now();
+        assert_eq!(j(&submit(a, id)), r#"{"ticket":1}"#);
+        let mut answers: Vec<(f64, f64)> = Vec::new();
+        while start.elapsed() < Duration::from_millis(3600) {
+            let at = start.elapsed().as_secs_f64();
+            let from = Instant::now();
+            tool(a, "get_budget", "{}");
+            answers.push((at, from.elapsed().as_secs_f64() * 1000.0));
+        }
+        gate.stop();
+        let usual = median(&answers.iter().map(|x| x.1).collect::<Vec<_>>());
+        let slow: Vec<f64> = answers
+            .iter()
+            .filter(|x| x.1 > 1.5 * usual)
+            .map(|x| x.0)
+            .collect();
+        let entries = lab.log_entries();
+        let accepted = entries
+            .iter()
+            .find(|e| e.body.get("accepted").is_some())
+            .unwrap();
+        let base = clock::millis(&accepted.time).unwrap();
+        let run_ends: Vec<f64> = entries
+            .iter()
+            .filter(|e| {
+                e.kind == "run" && e.body.get("ticket").and_then(Value::as_integer).is_some()
+            })
+            .map(|e| (clock::millis(&e.time).unwrap() - base) as f64 / 1000.0)
+            .collect();
+        let near = |t: f64, others: &[f64]| others.iter().any(|o| (o - t).abs() < 0.03);
+        println!(
+            "{id}: {} answers, median {usual:.2} ms; run entries at {:?} s; with a slow answer within 30 ms: {} of {}; slow answers elsewhere: {}",
+            answers.len(),
+            run_ends
+                .iter()
+                .map(|t| format!("{t:.2}"))
+                .collect::<Vec<_>>(),
+            run_ends.iter().filter(|t| near(**t, &slow)).count(),
+            run_ends.len(),
+            slow.iter().filter(|s| !near(**s, &run_ends)).count(),
+        );
     }
 }

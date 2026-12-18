@@ -73,6 +73,9 @@ pub struct State {
     pub tickets: Vec<Ticket>,
     /// Accepted submissions per UTC day, across all epochs.
     pub per_day: BTreeMap<String, u64>,
+    /// The time of the last entry applied; empty before the first. No entry is earlier than the
+    /// one before it (rule `gate.log-entry`).
+    pub last: String,
 }
 
 impl State {
@@ -96,6 +99,21 @@ impl State {
     pub fn due(&self, now: &str) -> Option<&Ticket> {
         self.first_open()
             .filter(|t| release::released(now, &t.release))
+    }
+
+    /// Rule gate.lapse: every open ticket whose release time `time` has reached becomes a
+    /// reject, in ticket order, with B as it is. No log entry says so: it follows from the
+    /// release time the log holds and from `time`.
+    pub fn lapse_to(&mut self, time: &str) {
+        while let Some(n) = self.due(time).map(|t| t.number) {
+            let t = &mut self.tickets[n as usize - 1];
+            t.status = Status::Decided {
+                outcome: Outcome::Reject,
+                best: self.epochs[t.epoch as usize - 1].best,
+                ruled: false,
+                lapsed: true,
+            };
+        }
     }
 
     /// How many of an epoch's promotes, ruled ones included, are released at `now` (rule
@@ -130,6 +148,13 @@ impl State {
 
     /// Applies one entry. `Err` says how it contradicts the entries before it.
     pub fn apply(&mut self, entry: &Entry) -> Result<(), String> {
+        // Rule gate.log-entry: no entry is earlier than the one before it. Rule gate.lapse: an
+        // entry finds the tickets as they are at its time.
+        if entry.time < self.last {
+            return Err("a time earlier than the entry before it".into());
+        }
+        self.lapse_to(&entry.time);
+        self.last.clone_from(&entry.time);
         let b = &entry.body;
         match entry.kind.as_str() {
             "register" | "rotate" => {
@@ -140,6 +165,14 @@ impl State {
                 if entry.kind == "rotate" && (self.epochs.is_empty() || self.first_open().is_some())
                 {
                     return Err("rotate with no epoch, or with a ticket open".into());
+                }
+                // Rule gate.release: an epoch ends once every ticket is released.
+                if self
+                    .tickets
+                    .last()
+                    .is_some_and(|t| !release::released(&entry.time, &t.release))
+                {
+                    return Err("rotate before every ticket is released".into());
                 }
                 if number != self.epochs.len() as u64 + 1 {
                     return Err("epochs are numbered 1, 2, 3, …".into());
@@ -219,11 +252,11 @@ impl State {
                 let n = int(b, "ticket")?;
                 let first = self.first_open().map(|t| t.number);
                 let t = ticket_mut(&mut self.tickets, n)?;
-                if t.status != Status::Undecided || first != Some(n) {
-                    return Err("an outcome for a ticket that isn't the first undecided".into());
-                }
                 if release::released(&entry.time, &t.release) {
                     return Err("an outcome at or after its ticket's release time".into());
+                }
+                if t.status != Status::Undecided || first != Some(n) {
+                    return Err("an outcome for a ticket that isn't the first undecided".into());
                 }
                 let results = results_from(b.get("results").ok_or("results")?)?;
                 let best = decimal::parse_written(&string(b, "best")?).ok_or("best")?;
@@ -267,11 +300,11 @@ impl State {
                 let n = int(b, "ticket")?;
                 let best = decimal::parse_written(&string(b, "best")?).ok_or("best")?;
                 let t = ticket_mut(&mut self.tickets, n)?;
-                if !matches!(t.status, Status::Held { .. }) {
-                    return Err("a ruling on a ticket that isn't held".into());
-                }
                 if release::released(&entry.time, &t.release) {
                     return Err("a ruling at or after its ticket's release time".into());
+                }
+                if !matches!(t.status, Status::Held { .. }) {
+                    return Err("a ruling on a ticket that isn't held".into());
                 }
                 let outcome = match string(b, "ruling")?.as_str() {
                     "promote" => Outcome::Promote,
@@ -304,25 +337,6 @@ impl State {
                         return Err("a rescore of a ticket not held for a rerunnable reason".into());
                     }
                 }
-            }
-            // Rule gate.lapse: at its release time the first open ticket is a reject, and B
-            // stays as it is.
-            "lapse" => {
-                let n = int(b, "ticket")?;
-                let first = self.first_open().map(|t| t.number);
-                let t = ticket_mut(&mut self.tickets, n)?;
-                if first != Some(n) {
-                    return Err("a lapse of a ticket that isn't the first open one".into());
-                }
-                if !release::released(&entry.time, &t.release) {
-                    return Err("a lapse before its ticket's release time".into());
-                }
-                t.status = Status::Decided {
-                    outcome: Outcome::Reject,
-                    best: self.epochs[t.epoch as usize - 1].best,
-                    ruled: false,
-                    lapsed: true,
-                };
             }
             "run" | "refusal" | "restart" => {}
             other => return Err(format!("kind {other}")),
@@ -485,18 +499,32 @@ impl Store {
         })
     }
 
-    /// Takes the log's lock, reads what other processes appended, reads the clock once, lapses
-    /// every ticket whose release time has come with no decision (rule `gate.lapse`), runs `f`,
-    /// and lets go. So whatever `f` reads or writes, no open ticket is past its release time.
+    /// Takes the log's lock, reads what other processes appended, takes the transaction's time,
+    /// runs `f`, and lets go. The time is the clock's, or the last entry's when the clock is
+    /// behind it, so the gate's time never goes back. `f` sees every ticket whose release time
+    /// has come with no decision as lapsed (rule `gate.lapse`); nothing is written for that.
     pub fn transact<R>(&mut self, f: impl FnOnce(&mut Txn<'_>) -> R) -> Result<R, String> {
         self.file
             .lock()
             .map_err(|e| format!("locking the log: {e}"))?;
-        let r = self.catch_up().and_then(|()| {
-            let now = self.clock.now();
-            let mut t = Txn { store: self, now };
-            t.lapse_due()?;
-            Ok(f(&mut t))
+        let r = self.catch_up().map(|()| {
+            let clock = self.clock.now();
+            let now = if clock < self.state.last {
+                self.state.last.clone()
+            } else {
+                clock
+            };
+            let view = self.state.due(&now).is_some().then(|| {
+                let mut view = self.state.clone();
+                view.lapse_to(&now);
+                view
+            });
+            let mut t = Txn {
+                store: self,
+                now,
+                view,
+            };
+            f(&mut t)
         });
         let _ = self.file.unlock();
         r
@@ -556,19 +584,22 @@ impl Store {
 pub struct Txn<'a> {
     store: &'a mut Store,
     now: String,
+    /// The state at `now`, when a ticket has lapsed since the last entry (rule `gate.lapse`).
+    view: Option<State>,
 }
 
 impl Txn<'_> {
+    /// The state at the transaction's time.
     pub fn state(&self) -> &State {
-        &self.store.state
+        self.view.as_ref().unwrap_or(&self.store.state)
     }
 
     pub fn dir(&self) -> &Path {
         &self.store.dir
     }
 
-    /// The time of this transaction: the clock, read once when the lock was taken. Every entry
-    /// it appends carries this time, and every release time is compared with it.
+    /// The time of this transaction, taken once when the lock was taken. Every entry it appends
+    /// carries this time, and every release time is compared with it.
     pub fn now(&self) -> &str {
         &self.now
     }
@@ -577,31 +608,6 @@ impl Txn<'_> {
     pub fn append(&mut self, kind: &str, body: Value) -> Result<(), String> {
         let now = self.now.clone();
         self.append_at(&now, kind, body)
-    }
-
-    /// Rule gate.lapse: each open ticket whose release time has come, in ticket order.
-    fn lapse_due(&mut self) -> Result<(), String> {
-        while let Some(t) = self.store.state.due(&self.now) {
-            let e = &self.store.state.epochs[t.epoch as usize - 1];
-            let (was, hold) = match &t.status {
-                Status::Held { hold, .. } => ("held", Value::str(hold.name())),
-                _ => ("undecided", Value::Null),
-            };
-            let body = Value::obj([
-                ("ticket", Value::int(t.number)),
-                ("epoch", Value::int(t.epoch)),
-                ("policy_sha256", Value::str(&e.policy_sha256)),
-                ("was", Value::str(was)),
-                ("hold", hold),
-                ("release", Value::str(&t.release)),
-                (
-                    "best",
-                    Value::str(decimal::write(e.best, e.policy.margin.digits)),
-                ),
-            ]);
-            self.append("lapse", body)?;
-        }
-        Ok(())
     }
 
     /// Appends an entry stamped `time`, applies it, and flushes it to disk.
@@ -630,12 +636,18 @@ impl Txn<'_> {
             .write_all(line.as_bytes())
             .and_then(|()| s.file.sync_data())
             .map_err(|e| format!("appending to the log: {e}"))?;
-        if let Some(next) = next {
-            s.state = next;
+        match next {
+            Some(next) => s.state = next,
+            // An entry that changes nothing else still moves the state's time on.
+            None => s
+                .state
+                .apply(&entry)
+                .expect("an entry at the transaction's time that changes nothing"),
         }
         s.prev = chain::line_hash(line.trim_end_matches('\n').as_bytes());
         s.next_seq += 1;
         s.offset += line.len() as u64;
+        self.view = None;
         Ok(())
     }
 }

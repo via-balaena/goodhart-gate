@@ -77,6 +77,16 @@ impl Clock {
         }
     }
 
+    /// Sets a manual clock to `time`, earlier or later, as a system clock that someone set.
+    pub fn step(&self, time: &str) {
+        if let Clock::Manual(ms) = self {
+            ms.store(
+                millis(time).expect("a time of the log's form"),
+                Ordering::SeqCst,
+            );
+        }
+    }
+
     /// Moves a manual clock forward to `time`. It never moves back.
     pub fn set(&self, time: &str) {
         if let Clock::Manual(ms) = self {

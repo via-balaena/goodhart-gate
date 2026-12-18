@@ -38,7 +38,7 @@ pub fn file_path(s: &str) -> bool {
 }
 
 /// `[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z`, the one form of a log
-/// entry's `time` (rule `gate.log-entry`). Whether the date exists isn't checked.
+/// entry's `time` (rule `gate.log-entry`). The form only: `chain::read_entry` also needs the date and the time of day to exist.
 pub fn log_time(s: &str) -> bool {
     let b = s.as_bytes();
     b.len() == 24

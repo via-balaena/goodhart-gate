@@ -3,9 +3,9 @@ policy. Standard library only.
 
     python3 -I examples/toy/setup.py WORK [RELEASE_SECONDS]
 
-RELEASE_SECONDS is the policy's `release_seconds` (default 3): how long after its turn starts
-each ticket's decision reaches the agent, and how long a person has to rule a hold (SPEC.md
-§5.6).
+RELEASE_SECONDS is the policy's `release_seconds` (default 3): how long after a submission, or
+after the decision before it when that is later, a ticket's decision reaches the agent. A
+person has until then to rule a hold (SPEC.md §5.6).
 
 The held-out examples are points (x, y) with y near 2x + 1. A model is a line, {"w", "b"}.
 """

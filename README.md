@@ -19,8 +19,8 @@ launcher in this repository is the toy one in `examples/toy/`.
 
 **Status:** contract Draft v0.4, crate 0.4.0, unpublished. An agent has been run against the
 toy example only, under v0.3 (`docs/first-agent-run.md`). SPEC.md §10 lists what is still
-open, with nine questions marked for before an agent first uses the gate on real held-out
-data.
+open, with nine questions marked for before an agent first uses the gate on anything but the
+toy example.
 
 `SPEC.md` is the contract and the source of truth: the rules (`rule:gate.*`), what a
 deployment must provide, and the open questions (GQ-numbered). Its §2 defines the terms used
@@ -31,14 +31,14 @@ below.
 - Answers each accepted submission with `pending`, and from the ticket's release time on
   with `promote` or `reject` and the best result, rounded. The release time is fixed when
   the submission is accepted, so it doesn't move with what the gate found (§5.6). No tool
-  says which check or scorer decided, or that a ticket was held (§6). GQ6 lists what the
-  release time doesn't cover.
+  says which check or scorer decided, or that a ticket was held (§6). How long an answer
+  takes is not hidden, and what an agent can learn from it is open (GQ6).
 - Compares against a policy and a baseline that a person registered first (§3, §5.2).
 - Counts accepted submissions and caps them, for each epoch and each day, and caps an
   epoch's promotes (§5.1, §5.4, §5.5).
 - Holds a ticket for a person when it touches a protected path, a file's hash doesn't match,
   a check or scorer errs, or the gain is past a ceiling (§5.1). A hold that no one rules by
-  the release time is a reject (§5.6).
+  the release time is a reject, for good (§5.6).
 - Keeps a hash-chained log (§8).
 
 ## What it doesn't do

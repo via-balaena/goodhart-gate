@@ -11,6 +11,7 @@ use crate::decide::{self, Outcome};
 use crate::decimal::{self, OverK};
 use crate::json::Value;
 use crate::policy::{self, Policy};
+use crate::release;
 use crate::runner;
 use crate::server::ran_fields;
 use crate::store::{self, State, Status, Store, Txn};
@@ -54,12 +55,25 @@ pub fn rotate(state_dir: &Path, policy_path: &Path, baseline: &[PathBuf]) -> Res
     start_epoch(state_dir, "rotate", policy_path, baseline)
 }
 
-fn may_start(s: &State, kind: &str) -> Result<u64, String> {
+fn may_start(s: &State, kind: &str, now: &str) -> Result<u64, String> {
     match kind {
         "register" if !s.epochs.is_empty() => Err("an epoch exists; use rotate".into()),
         "rotate" if s.epochs.is_empty() => Err("no epoch exists; use register".into()),
         "rotate" if s.first_open().is_some() => {
             Err("a ticket is undecided or held; rotate waits until every ticket is decided".into())
+        }
+        // Rule gate.release: an epoch ends once every ticket is released. Release times rise
+        // with the ticket number, so the last ticket's is the latest.
+        "rotate"
+            if s.tickets
+                .last()
+                .is_some_and(|t| !release::released(now, &t.release)) =>
+        {
+            let t = s.tickets.last().expect("checked");
+            Err(format!(
+                "ticket {} is not released until {}; rotate waits until every ticket is released",
+                t.number, t.release
+            ))
         }
         _ => Ok(s.epochs.len() as u64 + 1),
     }
@@ -85,7 +99,7 @@ fn start_epoch(
         Ok(p) => p,
         Err(e) => return fail(&mut store, format!("the policy is refused: {e}")),
     };
-    let epoch = match store.transact(|t| may_start(t.state(), kind))? {
+    let epoch = match store.transact(|t| may_start(t.state(), kind, t.now()))? {
         Ok(n) => n,
         Err(e) => return fail(&mut store, e),
     };
@@ -189,7 +203,7 @@ fn start_epoch(
         ),
         ("guard_baselines", Value::Object(guard_baselines)),
     ]);
-    store.transact(|t| match may_start(t.state(), kind) {
+    store.transact(|t| match may_start(t.state(), kind, t.now()) {
         Ok(n) if n == epoch => {
             if let Err(e) = t.append(kind, body.clone()) {
                 return refuse(t, kind, e);
@@ -356,7 +370,7 @@ pub fn report(state_dir: &Path) -> Result<Value, String> {
                 let epoch = e.body.get("epoch").and_then(Value::as_integer).unwrap_or(0);
                 baseline_runs.insert(epoch, std::mem::take(&mut pending));
             }
-            "outcome" | "ruling" | "rescore" | "lapse" => {
+            "outcome" | "ruling" | "rescore" => {
                 let mut b = e.body.clone();
                 if let Value::Object(m) = &mut b {
                     m.insert(0, ("kind".to_owned(), Value::str(&e.kind)));
@@ -379,6 +393,23 @@ pub fn report(state_dir: &Path) -> Result<Value, String> {
             }
             "call" => calls += 1,
             _ => {}
+        }
+    }
+    // Rule gate.lapse: a ticket open at its release time lapsed then. The log has no entry for
+    // it, so the report reads the clock (or the last entry's time, when the clock is behind).
+    let clock = crate::clock::of(state_dir).now();
+    let now = if clock < state.last {
+        state.last.clone()
+    } else {
+        clock
+    };
+    state.lapse_to(&now);
+    for t in &state.tickets {
+        if matches!(t.status, Status::Decided { lapsed: true, .. }) {
+            decisions.entry(t.number).or_default().push(Value::obj([
+                ("kind", Value::str("lapse")),
+                ("time", Value::str(&t.release)),
+            ]));
         }
     }
     let mut counts = BTreeMap::new();
@@ -485,6 +516,8 @@ pub fn report(state_dir: &Path) -> Result<Value, String> {
         .collect();
     Ok(Value::obj([
         ("head", head(v.head)),
+        // The time the report is of: tickets are lapsed or not as of it.
+        ("now", Value::str(&now)),
         ("paused", Value::Bool(state.paused)),
         ("calls", Value::int(calls)),
         ("epochs", Value::Array(epochs)),

@@ -456,8 +456,8 @@ def op_submit(inp):
         return refused("trial")
     b = {k: integer(x) for k, x in inp["budget"].items()}
     assert exactly(b, ["total", "per_day", "promotions", "in_epoch", "today", "promotes"])
-    # §5.4: the epoch accepts none once it has `promotions` promotes, and at most `total`; the
-    # day accepts at most `per_day`.
+    # §5.4: the epoch accepts none once it has `promotions` released promotes, and at most
+    # `total`; the day accepts at most `per_day`.
     if not (b["promotes"] < b["promotions"] and b["in_epoch"] < b["total"]
             and b["today"] < b["per_day"]):
         return refused("budget")
@@ -603,7 +603,7 @@ def op_path_under(inp):
 
 
 KINDS = {"register", "rotate", "pause", "resume", "call", "run", "outcome", "ruling", "rescore",
-         "refusal", "restart", "lapse"}
+         "refusal", "restart"}
 
 
 def entry_ok(line):
@@ -617,11 +617,11 @@ def entry_ok(line):
     seq = integer(v["seq"])
     if seq is None or not isinstance(v["prev"], str) or SHA256.fullmatch(v["prev"]) is None:
         return None
-    if not isinstance(v["time"], str) or LOG_TIME.fullmatch(v["time"]) is None:
+    if instant(v["time"]) is None:
         return None
     if v["kind"] not in KINDS or not isinstance(v["body"], dict):
         return None
-    return seq, v["prev"]
+    return seq, v["prev"], v["time"]
 
 
 def op_log_verify(inp):
@@ -630,6 +630,7 @@ def op_log_verify(inp):
     pieces = data.split(b"\n")
     lines, tail = pieces[:-1], pieces[-1]
     prev = "0" * 64
+    last = ""
     for i, line in enumerate(lines, start=1):
         e = entry_ok(line)
         if e is None:
@@ -638,6 +639,10 @@ def op_log_verify(inp):
             return {"outcome": "broken", "line": i, "reason": "seq"}
         if e[1] != prev:
             return {"outcome": "broken", "line": i, "reason": "prev"}
+        # Times have one form, so their order as text is their order as times.
+        if e[2] < last:
+            return {"outcome": "broken", "line": i, "reason": "time"}
+        last = e[2]
         prev = hashlib.sha256(line).hexdigest()
     if tail:
         return {"outcome": "broken", "line": len(lines) + 1, "reason": "no-newline"}

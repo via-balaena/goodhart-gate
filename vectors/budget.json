@@ -272,7 +272,7 @@
         "total_left": 8,
         "today_left": 2
       },
-      "note": "promotes is the count of the current epoch's promotes."
+      "note": "promotes holds the release time of each of the current epoch's promotes. The released ones count."
     },
     {
       "id": "promotions-reached",
@@ -305,7 +305,7 @@
         "total_left": 0,
         "today_left": 0
       },
-      "note": "The epoch has its 2 promotes: total_left is 0 though 8 of total are unused, and today_left is the smaller of the two."
+      "note": "The epoch has its 2 promotes, both released: total_left is 0 though 8 of total are unused, and today_left is the smaller of the two."
     },
     {
       "id": "promotions-past",

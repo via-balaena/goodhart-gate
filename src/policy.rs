@@ -68,8 +68,7 @@ pub struct Policy {
     pub checks: Vec<Check>,
     pub env: Vec<String>,
     pub timeout_seconds: u64,
-    /// How long after a ticket's turn starts its decision reaches the agent (rule
-    /// `gate.release`).
+    /// The seconds added to get a ticket's release time (rule `gate.release`).
     pub release_seconds: u64,
 }
 
