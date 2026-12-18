@@ -44,7 +44,7 @@ The agent's tools return only what §6 lists. People get the full record.
   - A ticket is **decided** when its outcome is `promote`, `reject` or `inconclusive`, when a person has ruled it, or when it has lapsed (§5.6).
   - It is **held** while its outcome is a hold that no one has ruled and it hasn't lapsed.
   - Otherwise it is **undecided**.
-  - A ticket is **released** once the gate's clock has reached its release time (§5.6). The agent sees a ticket that isn't released as `pending`, whatever its outcome.
+  - A ticket is **released** once the gate's time has reached its release time (§5.6). The agent sees a ticket that isn't released as `pending`, whatever its outcome.
 - **Best**, written B: the epoch's best target result so far (§5.2).
 - **Token:** the value of the environment variable `GOODHART_GATE_TOKEN` when the server starts. The agent's client sends it with every call (§6.1).
 
@@ -184,7 +184,7 @@ Let k be `seeds`, η be `margin` and B be the best (§5.2).
 
 ### 5.4 Budget
 
-An epoch accepts at most `total` submissions, and none once it has `promotions` released promotes, ruled promotes included (`gate.caps`, `gate.release`). A submission accepted once the epoch has `promotions` promotes, before the last of them is released, is not promoted: step 10 rejects it if it reaches step 9. A UTC day, by the gate's clock when it answers the call, accepts at most `per_day` submissions across all epochs, under the `per_day` of the policy in force at the call. A submission that the epoch or the day doesn't accept is refused (`gate.refusals`). `rule:gate.budget`
+An epoch accepts at most `total` submissions, and none once it has `promotions` released promotes, ruled promotes included (`gate.caps`, `gate.release`). A submission accepted once the epoch has `promotions` promotes, before the last of them is released, is not promoted: step 10 rejects it if it reaches step 9. A UTC day, by the gate's time (§5.6) when it answers the call, accepts at most `per_day` submissions across all epochs, under the `per_day` of the policy in force at the call. A submission that the epoch or the day doesn't accept is refused (`gate.refusals`). `rule:gate.budget`
 
 - `total_left` is 0 when the epoch has `promotions` released promotes. Otherwise it is `total` minus the epoch's accepted submissions.
 - `today_left` is the smaller of `total_left` and (`per_day` minus the day's accepted submissions), and never less than 0.
@@ -198,8 +198,8 @@ Ticket n of an epoch carries two counts in the person's record. `rule:gate.count
 ### 5.6 Release
 
 - **The release time.** Each ticket has a release time. It is the later of the time its submission was accepted and the release time of the ticket before it, plus the `release_seconds` of the ticket's epoch. The first ticket has no ticket before it. The gate works it out when it accepts the submission and logs it with the ticket.
-  - Times are the gate's time, to the millisecond, in the years 0001 to 9999. The gate's time is its clock's, read once for each call and command, or the time of the log's last entry when the clock is behind that. So it never goes back, and a released ticket stays released.
-  - Release times are at least `release_seconds` apart. So the agent gets at most one decision per `release_seconds`, and that same time is all a person has to rule a hold (D11).
+  - Times are the gate's time, to the millisecond, in the years 0001 to 9999. The gate's time is its clock's, or the time of the log's last entry when the clock is behind that. So no entry is earlier than the one before it, and what an answer showed the agent stays so: every answered call has an entry (§8). D12 says what a clock that jumps does.
+  - Release times are at least `release_seconds` apart. So the agent gets at most one decision per `release_seconds` (D11).
   - A submission whose release time would be past the year 9999 is answered `{"refused": "unavailable"}`, after every refusal of `gate.refusals`.
 - **Released.** A ticket is released when the gate's time has reached its release time. Until then:
   - `get_decision` and `get_history` give the ticket as `pending`, whatever outcome or ruling it has;
@@ -212,7 +212,8 @@ Ticket n of an epoch carries two counts in the person's record. `rule:gate.count
   - a person can't rule the ticket or rescore it (§7), and `pause` puts no release time off;
   - its submission stays counted, and its trial can't be submitted again in the epoch (`gate.refusals`);
   - the gate starts no check or scorer of the ticket, and writes no outcome for it;
-  - a file of the ticket's that is being hashed then is given up, and a check or scorer of it that is running is stopped. Neither gets a log entry.
+  - a file of the ticket's that is being hashed then is given up, and a check or scorer of it that is running is stopped;
+  - no run of the ticket's is logged from then on, one that had ended included.
 
   A run gets the time left to the release time, read when it starts, or `timeout_seconds` if that is less.
 
@@ -312,7 +313,7 @@ The operator commands are not agent tools. They write to the same log as the ser
 - **What is logged.** The log records:
   - every agent call (§6.1), with the answer sent;
   - every refusal;
-  - every check and scorer run, with its output, but not one the release time stopped (§5.6);
+  - every check and scorer run, with its output, but none of a ticket's from its release time on (§5.6);
   - every outcome and ruling. A lapse has no entry (§5.6);
   - every operator command except `report` and `verify-log`;
   - every start of the server.
@@ -344,7 +345,7 @@ This crate's code can't check these. Escape tests run from inside the agent's sa
 - **D9. Runs stop with the server.** A scorer or check still running when the server's process is killed keeps running, and after a restart the ticket's runs start again beside it. Run the server where its runs are stopped with it, such as in its own container.
 - **D10. The target is an average, from a scorer that repeats.** For each checkpoint, the target's value is the mean, over the suite's `held_out.items` held-out examples, of one score per example, each within the target's range. For the scorer that prints the target, the same checkpoint and the same data give the same value on every run, and it keeps nothing from one run to the next.
 - **D11. Room before the release time.** `release_seconds` is longer than hashing the files of the slowest honest ticket and running its checks and scorers take together, plus the time a person needs to learn of a hold and rule it, or to rescore it and have it run again. A ticket that gets less is a reject (`gate.lapse`). The same number is the least time between two decisions the agent gets (§5.6).
-- **D12. A steady clock.** The gate's time follows the system's clock on the gate's machine (§5.6). A clock set forward releases and lapses tickets early, and that can't be undone. While a clock that was set back is behind the log's last entry, the gate's time stands still: nothing is released, and nothing lapses.
+- **D12. A steady clock.** The gate's time follows the system's clock on the gate's machine (§5.6). The gate does not check that it is steady. A clock set forward releases and lapses tickets early, and what the gate wrote or answered then can't be undone. One entry written with the clock ahead holds the gate's time at that entry's time until the clock reaches it: the UTC day of `per_day` stands still with it, and no command ends that (`gate::an_entry_written_with_the_clock_ahead_holds_the_gates_time`). A lapse that only `report` showed, or only the worker acted on, is in no entry, and a clock set back after it undoes it (`gate::a_clock_set_back_undoes_a_lapse_no_entry_recorded`).
 
 ## 10. Open questions
 
@@ -365,8 +366,9 @@ Nine entries say "before an agent first uses the gate on anything but the toy ex
   - Settled by: the owner.
   - When: before an agent first uses the gate on anything but the toy example.
 - **GQ6. Timing.** Since version 0.4 an answer's contents change only at a ticket's release time, and a ticket with no promote by then is a reject (`gate.release`, `gate.lapse`). How long an answer takes is not hidden, and not settled:
-  - An answer waits while the worker writes a run's entry or an outcome to the log. `gate::measure_answers_while_runs_end` prints it. In one run on one machine (macOS, loopback, a debug build), 18 of 24 run entries had an answer slower than 1.5 times the median within 30 ms of them, and 16 slow answers, of about 5,500 answers, were near none. So an agent that asks back to back may learn when a ticket's runs end. Whether it can tell from that which check failed, or that the ticket ahead of it was held, is not measured.
-  - A draft of version 0.4 wrote a log entry when a ticket lapsed. `gate::measure_the_first_answer_at_the_release_time` on that draft, on the same machine: the first answer that wasn't `pending` took a median 8.2 ms for a held ticket and 9.0 ms for one not done, against 5.9 ms for a rejected one, and "above 1.3 times the `pending` answers" told lapsed from decided for 47 of 48 tickets. With nothing written (`gate::a_lapse_writes_nothing`), in one run: 5.1 ms and 5.9 ms against 5.9 ms, and no ticket above 1.3. Not measured: another machine, a network, an optimized build.
+  - An answer waits while the worker writes a run's entry or an outcome to the log. `gate::measure_answers_while_runs_end` prints it. In three runs on one machine (macOS, loopback, a debug build), 13, 18 and 21 of 24 run entries had an answer slower than 1.5 times the median within 30 ms of them, and 5, 16 and 15 slow answers, of 5,200 to 5,600 answers, were near none. So an agent that asks back to back may learn when a ticket's runs end. Whether it can tell from that which check failed is not measured.
+  - **A hold shows when a second ticket waits behind it.** The second ticket's runs start when the first has an outcome, or at a held first ticket's release time, and the answers then wait as above. `gate::measure_answers_with_a_ticket_behind_a_hold`, one run, same machine: the second ticket had 3 run entries from the first's release time on for 12 of 12 held tickets and none for 12 of 12 rejected ones, and "the slowest of the ten answers from the release time on is above 1.3 times the `pending` answers" told held from rejected for 22 of 24. Version 0.4 does not change this.
+  - The first answer that isn't `pending`, by `gate::measure_the_first_answer_at_the_release_time`, same machine, one run each. It asks whether "above 1.3 times the `pending` answers" tells a ticket that lapsed from one decided in time, for 48 tickets; 24 is what it gets when no ticket is above 1.3. A draft that wrote a log entry at a lapse: 47 of 48. A draft that wrote nothing, and copied its state only when a ticket had lapsed: 24 of 48 with small trial records, 47 of 48 with records that name 60,000 touched paths. With the state copied in every transaction: 25 and 24 of 48. Not measured: record sizes between those, many tickets, another machine, a network, an optimized build.
   - How long the gate takes to answer while a check or scorer uses its machine's processor or disk is not measured.
   - `pause`, and a server that is down, are both visible to the agent.
   - A deployment whose clock or load breaks D11 or D12 is not covered.
@@ -430,14 +432,15 @@ Nine entries say "before an agent first uses the gate on anything but the toy ex
 ## 11. Changelog
 
 **v0.4**
-- Claude decided these on 2026-12-18. The owner had said on 2026-12-17 that Claude would decide the design questions then in front of them, and on 2026-12-18 declined to make the call on §10's entries marked for the owner. That those words cover this design is Claude's reading.
+- Claude decided these on 2026-12-18. The owner had said on 2026-12-17 that Claude would decide the design questions then in front of them, asking only for an interface the owner can follow, and on 2026-12-18 declined to make the call on §10's entries marked for the owner. That those words cover this design is Claude's reading.
   - The policy gains `release_seconds` (`gate.policy-strict`). New §5.6 and rules `gate.release` and `gate.lapse`: a ticket's decision reaches the agent at its release time, and a ticket that is held or undecided then is a reject, for good.
   - The agent's budget counts released promotes (`gate.budget`). A held ticket can be ruled or rescored only before its release time (`gate.held`, `gate.rescore`), and keeps later tickets waiting only until then (`gate.ticket-order`). `rotate` waits until every ticket is released (`gate.rotate`).
-  - The gate's time never goes back (§5.6). An entry's time must exist and not be earlier than the entry before it, and `verify-log` reports one that is as `time` (`gate.log-entry`, `gate.log-verify`). Each accepted submission's entry carries the ticket's release time. A lapse has no entry, and neither has a run the release time stopped (`gate.log-everything`). `report` shows release times, lapses and the time it is of (§7).
+  - An entry's time must exist and not be earlier than the entry before it (§5.6), and `verify-log` reports one that is as `time` (`gate.log-entry`, `gate.log-verify`). Each accepted submission's entry carries the ticket's release time. A lapse has no entry, and neither has a run of a ticket's from its release time on (`gate.log-everything`). `report` shows release times, lapses and the time it is of (§7).
   - `get_decision`'s description says when it gives the best result (`gate.agent-surface`).
   - D11 and D12.
-- A first draft of this version wrote a `lapse` entry to the log. Two reviewers measured that the answer after it took longer (GQ6), and found that a file's hash could run past the release time and a run start after it. Both are changed, with `gate::a_lapse_writes_nothing` and `gate::a_hash_the_release_time_cuts_short_starts_no_run`.
-- §10: GQ6 rewritten: what answer times show is open, with two measurements; GQ20 settled; GQ21 and GQ22 added; GQ12's costs updated; GQ2, GQ3, GQ9 and GQ18 say "Version 0.4".
+- A first draft of this version wrote a `lapse` entry to the log, and the answer after it took longer (GQ6). A file's hash could run past the release time and a run start after it. Both are changed, with `gate::a_lapse_writes_nothing` and `gate::a_hash_the_release_time_cuts_short_starts_no_run`.
+- A second draft copied the gate's state only when a ticket had lapsed, which showed in the same way with large trial records (GQ6). The state is now copied in every transaction. A review of that draft also measured that a hold shows when a second ticket waits behind it. That is not changed: GQ6 states it.
+- §10: GQ6 rewritten: what answer times show is open, with three measurements; GQ20 settled; GQ21 and GQ22 added; GQ12's costs updated; GQ2, GQ3, GQ9 and GQ18 say "Version 0.4".
 - The owner said on 2026-12-18 that runs on the toy example are fine before §10's nine "before an agent first uses the gate" questions are settled. Those entries now say "on anything but the toy example".
 - A v0.3 policy is refused under v0.4: it lacks `release_seconds` (`gate.policy-strict`). A v0.3 log holds its policy, so it is a broken log (`gate.state-from-log`).
 

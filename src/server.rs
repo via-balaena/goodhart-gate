@@ -548,7 +548,13 @@ fn run_job(gate: &Gate, job: &Job) {
     let ranges = p.ranges();
     let log_run = |body: Value| {
         let mut store = gate.store.lock().unwrap_or_else(|e| e.into_inner());
-        let _ = store.transact(|t| t.append("run", body));
+        let _ = store.transact(|t| {
+            // Rule gate.lapse: no run of a ticket's is logged from its release time on.
+            if release::released(t.now(), &job.release) {
+                return Ok(());
+            }
+            t.append("run", body)
+        });
     };
     let mut results = Results {
         checks: Vec::new(),
@@ -666,27 +672,16 @@ fn check_name(r: CheckResult) -> &'static str {
     }
 }
 
-/// What `run_one` gives: what the process did, or `None` when the hash didn't match, and the
-/// run's part of its log entry.
-pub type OneRun = (Option<runner::Ran>, Vec<(String, Value)>);
+/// What one run of a ticket gives: what the process did, or `None` when the hash didn't match,
+/// and the run's part of its log entry, with the values of `secrets` replaced.
+type OneRun = (Option<runner::Ran>, Vec<(String, Value)>);
 
 /// Hashes the file, then runs `argv` on it with `env` if the hash matches (rule
-/// `gate.hash-before-run`). `None` when it didn't run. The second value is the run's part of its
-/// log entry, with the values of `secrets` replaced.
-pub fn run_one(
-    argv: &[String],
-    file: &FileRef,
-    env: &[(String, String)],
-    secrets: &[(String, String)],
-    timeout: Duration,
-) -> OneRun {
-    run_until(argv, file, env, secrets, &|| Some(timeout)).expect("time is always left")
-}
-
-/// `run_one` for a ticket's run (rule `gate.lapse`). `left` gives the time a run may still take,
-/// or `None` once the ticket's release time has come. `None` here when it came before the hash
-/// was done, before the run could start, or while the run was going: that run is stopped, and
-/// the caller logs nothing for it.
+/// `gate.hash-before-run`). `left` gives the time a run may still take, or `None` once the
+/// ticket's release time has come (rule `gate.lapse`). `None` here when it came before the hash
+/// was done or before the run could start. A run still going then is stopped as one past its
+/// timeout is; the caller's log entry for it is dropped, as every entry of the ticket's is from
+/// its release time on.
 fn run_until(
     argv: &[String],
     file: &FileRef,
@@ -705,7 +700,6 @@ fn run_until(
         return Some((None, body));
     }
     let ran = runner::run(argv, &file.path, env, timeout);
-    left()?;
     body.extend(ran_fields(&ran, secrets));
     Some((Some(ran), body))
 }
@@ -774,4 +768,60 @@ fn run_body(
     ];
     body.extend(fields);
     Value::Object(body)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::cell::Cell;
+    use std::time::Instant;
+
+    fn file(name: &str) -> FileRef {
+        let path =
+            std::env::temp_dir().join(format!("goodhart-gate-{name}-{}", std::process::id()));
+        std::fs::write(&path, "x").unwrap();
+        let path = path.to_str().unwrap().to_owned();
+        FileRef {
+            sha256: runner::hash_file(&path).unwrap(),
+            path,
+        }
+    }
+
+    fn sleep_5() -> Vec<String> {
+        ["/bin/sh", "-c", ": > \"$1.started\"; sleep 5", "s"]
+            .map(str::to_owned)
+            .to_vec()
+    }
+
+    /// Rule gate.lapse: the time a run gets is asked for after its file is hashed, not before.
+    /// A file of one byte is asked about once while it is hashed.
+    #[test]
+    fn a_run_gets_the_time_left_after_the_hash() {
+        let f = file("after-the-hash");
+        let asked = Cell::new(0);
+        let left = || {
+            asked.set(asked.get() + 1);
+            Some(match asked.get() {
+                1 => Duration::from_secs(10),
+                _ => Duration::from_millis(200),
+            })
+        };
+        let start = Instant::now();
+        let (ran, _) = run_until(&sleep_5(), &f, &[], &[], &left).expect("time was left");
+        assert!(
+            start.elapsed() < Duration::from_secs(3),
+            "{:?}",
+            start.elapsed()
+        );
+        assert_eq!(asked.get(), 2);
+        assert!(ran.expect("the hash matches").timed_out);
+    }
+
+    /// Rule gate.lapse: with no time left when the hash is asked about, nothing runs.
+    #[test]
+    fn no_run_starts_with_no_time_left() {
+        let f = file("none-left");
+        assert!(run_until(&sleep_5(), &f, &[], &[], &|| None).is_none());
+        assert!(!std::path::Path::new(&format!("{}.started", f.path)).exists());
+    }
 }

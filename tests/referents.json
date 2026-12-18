@@ -183,7 +183,7 @@
     "gate::a_log_that_disagrees_with_a_release_time_is_refused",
     "gate::a_release_time_past_the_year_9999_is_refused",
     "gate::rotate_waits_until_every_ticket_is_released",
-    "gate::the_gates_time_never_goes_back"
+    "gate::a_clock_set_back_changes_no_answer_and_writes_no_earlier_time"
   ],
   "gate.lapse": [
     "gate::a_held_ticket_lapses_at_its_release_time",
@@ -191,6 +191,7 @@
     "gate::tickets_open_past_their_release_times_lapse_when_the_server_starts",
     "gate::a_run_is_stopped_at_the_release_time",
     "gate::a_log_that_disagrees_with_a_release_time_is_refused",
-    "gate::a_lapse_writes_nothing"
+    "gate::a_lapse_writes_nothing",
+    "gate::a_hash_the_release_time_cuts_short_starts_no_run"
   ]
 }

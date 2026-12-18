@@ -1,4 +1,4 @@
-//! The gate's clock: UTC times in the one form of `syntax::log_time` (rule `gate.log-entry`).
+//! The clock the gate reads: UTC times in the one form of `syntax::log_time` (rule `gate.log-entry`).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

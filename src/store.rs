@@ -501,7 +501,7 @@ impl Store {
 
     /// Takes the log's lock, reads what other processes appended, takes the transaction's time,
     /// runs `f`, and lets go. The time is the clock's, or the last entry's when the clock is
-    /// behind it, so the gate's time never goes back. `f` sees every ticket whose release time
+    /// behind it, so no entry is earlier than the one before it. `f` sees every ticket whose release time
     /// has come with no decision as lapsed (rule `gate.lapse`); nothing is written for that.
     pub fn transact<R>(&mut self, f: impl FnOnce(&mut Txn<'_>) -> R) -> Result<R, String> {
         self.file
@@ -514,11 +514,11 @@ impl Store {
             } else {
                 clock
             };
-            let view = self.state.due(&now).is_some().then(|| {
-                let mut view = self.state.clone();
-                view.lapse_to(&now);
-                view
-            });
+            // Copied in every transaction, a ticket due or not, so that a lapse costs an
+            // answer no more time than no lapse does (GQ6).
+            let mut view = self.state.clone();
+            view.lapse_to(&now);
+            let view = Some(view);
             let mut t = Txn {
                 store: self,
                 now,
@@ -584,7 +584,9 @@ impl Store {
 pub struct Txn<'a> {
     store: &'a mut Store,
     now: String,
-    /// The state at `now`, when a ticket has lapsed since the last entry (rule `gate.lapse`).
+    /// The state at `now`: tickets whose release times have come since the last entry are
+    /// lapsed in it (rule `gate.lapse`). `None` once the transaction has appended an entry,
+    /// which brings the store's own state to `now`.
     view: Option<State>,
 }
 

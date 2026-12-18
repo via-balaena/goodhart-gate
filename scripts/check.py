@@ -514,7 +514,7 @@ def op_release_time(inp):
 
 
 def released(now, release):
-    """The clock has reached the release time."""
+    """The gate's time has reached the release time."""
     a, b = instant(now), instant(release)
     assert a is not None and b is not None, (now, release)
     return a >= b

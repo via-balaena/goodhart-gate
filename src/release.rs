@@ -19,7 +19,7 @@ pub fn time(submitted: &str, previous: Option<&str>, seconds: u64) -> Option<Str
     syntax::log_time(&out).then_some(out)
 }
 
-/// Whether a ticket is released at `now`: the clock has reached its release time. Times of the
+/// Whether a ticket is released at `now`: the gate's time has reached its release time. Times of the
 /// log's one form order as their text does.
 pub fn released(now: &str, release: &str) -> bool {
     now >= release
