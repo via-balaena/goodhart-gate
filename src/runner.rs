@@ -40,18 +40,35 @@ pub fn open_file(path: impl AsRef<Path>) -> Option<File> {
 
 /// The SHA-256 of a file's bytes, or `None` when it can't be read as a file.
 pub fn hash_file(path: &str) -> Option<String> {
-    let mut f = open_file(path)?;
+    hash_file_until(path, &|| false).unwrap_or(None)
+}
+
+/// A hash that was given up before its end.
+#[derive(Debug)]
+pub struct Stopped;
+
+/// `hash_file`, given up when `stop` says so. `stop` is asked before the first byte and once
+/// for each mebibyte read.
+pub fn hash_file_until(path: &str, stop: &dyn Fn() -> bool) -> Result<Option<String>, Stopped> {
+    let Some(mut f) = open_file(path) else {
+        return Ok(None);
+    };
     let mut h = Sha256::new();
     let mut buf = vec![0u8; 1 << 16];
+    let mut chunks = 0u64;
     loop {
+        if chunks.is_multiple_of(16) && stop() {
+            return Err(Stopped);
+        }
+        chunks += 1;
         match f.read(&mut buf) {
             Ok(0) => break,
             Ok(n) => h.update(&buf[..n]),
             Err(e) if e.kind() == ErrorKind::Interrupted => {}
-            Err(_) => return None,
+            Err(_) => return Ok(None),
         }
     }
-    Some(hex(&h.finalize()))
+    Ok(Some(hex(&h.finalize())))
 }
 
 /// What a process did.

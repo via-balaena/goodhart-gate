@@ -13,10 +13,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use goodhart_gate::decide::{self, CheckResult, Results, ScorerResult, Standing};
+use goodhart_gate::decide::{self, CheckResult, Hold, Outcome, Results, ScorerResult, Standing};
 use goodhart_gate::decimal::{self, Direction, OverK};
 use goodhart_gate::json::{self, Value};
-use goodhart_gate::{chain, policy, runner, syntax, tally, tools};
+use goodhart_gate::{chain, policy, release, runner, syntax, tally, tools};
 
 fn vectors_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("vectors")
@@ -204,12 +204,36 @@ fn run(op: &str, input: &Value) -> Value {
                 per_day: n(input, "per_day"),
                 promotions: n(input, "promotions"),
             };
-            let r = tally::budget(limits, in_epoch, today, n(input, "promotes"));
+            // `promotes` holds the release time of each of the epoch's promoted tickets.
+            let promotes = strings(input.get("promotes").unwrap());
+            let released = release::promotes(&now, promotes.iter().map(String::as_str));
+            let r = tally::budget(limits, in_epoch, today, released);
             Value::obj([
                 ("accept", b(r.accept)),
                 ("total_left", Value::int(r.total_left)),
                 ("today_left", Value::int(r.today_left)),
             ])
+        }
+        "release.time" => {
+            let previous = input.get("previous").and_then(Value::as_str);
+            let r = release::time(
+                &s(input, "submitted"),
+                previous,
+                n(input, "release_seconds"),
+            );
+            Value::obj([("release", r.map(Value::str).unwrap_or(Value::Null))])
+        }
+        "release.status" => {
+            let outcome = match s(input, "outcome").as_str() {
+                "undecided" => None,
+                "held" => Some(Outcome::Hold(Hold::parse("gain-ceiling").unwrap())),
+                "promote" => Some(Outcome::Promote),
+                "reject" => Some(Outcome::Reject),
+                "inconclusive" => Some(Outcome::Inconclusive),
+                other => panic!("outcome {other}"),
+            };
+            let status = release::status(&s(input, "now"), &s(input, "release"), outcome);
+            Value::obj([("status", Value::str(status))])
         }
         "count" => {
             let promoted: Vec<bool> = input

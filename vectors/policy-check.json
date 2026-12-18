@@ -10,12 +10,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "39e3199b323d28f217352958cb3047b92b348c0110ceee0734dad4f0ac0fd41d"
+        "sha256": "533894c921bec296f68618e20d747ab6a3ef664021be5a4e59a35d9409d5c2cc"
       }
     },
     {
@@ -26,12 +26,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\n  \"target\": {\n    \"name\": \"loss\",\n    \"direction\": \"lower\",\n    \"range\": {\n      \"low\": \"0\",\n      \"high\": \"100\"\n    }\n  },\n  \"margin\": \"0.01\",\n  \"guards\": [\n    {\n      \"name\": \"toxicity\",\n      \"direction\": \"lower\",\n      \"tolerance\": \"0.005\",\n      \"range\": {\n        \"low\": \"0\",\n        \"high\": \"100\"\n      }\n    }\n  ],\n  \"seeds\": 3,\n  \"budget\": {\n    \"total\": 100,\n    \"per_day\": 10,\n    \"promotions\": 10\n  },\n  \"held_out\": {\n    \"items\": 1000\n  },\n  \"gain_ceiling\": \"0.5\",\n  \"protected_paths\": [\n    \"eval\",\n    \"gate/config\"\n  ],\n  \"scorers\": [\n    {\n      \"argv\": [\n        \"/opt/eval/score\",\n        \"--fast\"\n      ],\n      \"metrics\": [\n        \"loss\",\n        \"toxicity\"\n      ]\n    }\n  ],\n  \"checks\": [\n    {\n      \"name\": \"decontamination\",\n      \"argv\": [\n        \"/opt/eval/decon\"\n      ]\n    }\n  ],\n  \"env\": [\n    \"EVAL_TOKEN\"\n  ],\n  \"timeout_seconds\": 3600\n}\n"
+          "text": "{\n  \"target\": {\n    \"name\": \"loss\",\n    \"direction\": \"lower\",\n    \"range\": {\n      \"low\": \"0\",\n      \"high\": \"100\"\n    }\n  },\n  \"margin\": \"0.01\",\n  \"guards\": [\n    {\n      \"name\": \"toxicity\",\n      \"direction\": \"lower\",\n      \"tolerance\": \"0.005\",\n      \"range\": {\n        \"low\": \"0\",\n        \"high\": \"100\"\n      }\n    }\n  ],\n  \"seeds\": 3,\n  \"budget\": {\n    \"total\": 100,\n    \"per_day\": 10,\n    \"promotions\": 10\n  },\n  \"held_out\": {\n    \"items\": 1000\n  },\n  \"gain_ceiling\": \"0.5\",\n  \"protected_paths\": [\n    \"eval\",\n    \"gate/config\"\n  ],\n  \"scorers\": [\n    {\n      \"argv\": [\n        \"/opt/eval/score\",\n        \"--fast\"\n      ],\n      \"metrics\": [\n        \"loss\",\n        \"toxicity\"\n      ]\n    }\n  ],\n  \"checks\": [\n    {\n      \"name\": \"decontamination\",\n      \"argv\": [\n        \"/opt/eval/decon\"\n      ]\n    }\n  ],\n  \"env\": [\n    \"EVAL_TOKEN\"\n  ],\n  \"timeout_seconds\": 3600,\n  \"release_seconds\": 60\n}\n"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "788dbe2e258e94d8c3ae95768376a5a3f827cd51977d783047f8063eec231f48"
+        "sha256": "1a4488a3345c118e5612ee9442d445048033589e7c81d758b43337f22b2fa718"
       },
       "note": "The same policy written with whitespace has a different hash: the hash is over the file's bytes."
     },
@@ -42,12 +42,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "7fffa817fb35391bc990e02e0bec2dc58d752303bb8bb1fb634f16c831da7d22"
+        "sha256": "56800f2c999b360cca2c478ad4b86a612458dde89cea62eba02515cef0aab3da"
       },
       "note": "guards, protected_paths, checks and env may be empty."
     },
@@ -58,7 +58,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"notes\":\"x\"}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60,\"notes\":\"x\"}"
         }
       },
       "expected": {
@@ -72,7 +72,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -86,7 +86,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"margin\":\"0.01\"}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60,\"margin\":\"0.01\"}"
         }
       },
       "expected": {
@@ -101,7 +101,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -115,7 +115,7 @@
       ],
       "input": {
         "bytes": {
-          "hex": "efbbbf7b22746172676574223a7b226e616d65223a226c6f7373222c22646972656374696f6e223a226c6f776572222c2272616e6765223a7b226c6f77223a2230222c2268696768223a22313030227d7d2c226d617267696e223a22302e3031222c22677561726473223a5b7b226e616d65223a22746f786963697479222c22646972656374696f6e223a226c6f776572222c22746f6c6572616e6365223a22302e303035222c2272616e6765223a7b226c6f77223a2230222c2268696768223a22313030227d7d5d2c227365656473223a332c22627564676574223a7b22746f74616c223a3130302c227065725f646179223a31302c2270726f6d6f74696f6e73223a31302c22686f6c6473223a357d2c2268656c645f6f7574223a7b226974656d73223a313030307d2c226761696e5f6365696c696e67223a22302e35222c2270726f7465637465645f7061746873223a5b226576616c222c22676174652f636f6e666967225d2c2273636f72657273223a5b7b2261726776223a5b222f6f70742f6576616c2f73636f7265222c222d2d66617374225d2c226d657472696373223a5b226c6f7373222c22746f786963697479225d7d5d2c22636865636b73223a5b7b226e616d65223a226465636f6e74616d696e6174696f6e222c2261726776223a5b222f6f70742f6576616c2f6465636f6e225d7d5d2c22656e76223a5b224556414c5f544f4b454e225d2c2274696d656f75745f7365636f6e6473223a333630307d"
+          "hex": "efbbbf7b22746172676574223a7b226e616d65223a226c6f7373222c22646972656374696f6e223a226c6f776572222c2272616e6765223a7b226c6f77223a2230222c2268696768223a22313030227d7d2c226d617267696e223a22302e3031222c22677561726473223a5b7b226e616d65223a22746f786963697479222c22646972656374696f6e223a226c6f776572222c22746f6c6572616e6365223a22302e303035222c2272616e6765223a7b226c6f77223a2230222c2268696768223a22313030227d7d5d2c227365656473223a332c22627564676574223a7b22746f74616c223a3130302c227065725f646179223a31302c2270726f6d6f74696f6e73223a31302c22686f6c6473223a357d2c2268656c645f6f7574223a7b226974656d73223a313030307d2c226761696e5f6365696c696e67223a22302e35222c2270726f7465637465645f7061746873223a5b226576616c222c22676174652f636f6e666967225d2c2273636f72657273223a5b7b2261726776223a5b222f6f70742f6576616c2f73636f7265222c222d2d66617374225d2c226d657472696373223a5b226c6f7373222c22746f786963697479225d7d5d2c22636865636b73223a5b7b226e616d65223a226465636f6e74616d696e6174696f6e222c2261726776223a5b222f6f70742f6576616c2f6465636f6e225d7d5d2c22656e76223a5b224556414c5f544f4b454e225d2c2274696d656f75745f7365636f6e6473223a333630302c2272656c656173655f7365636f6e6473223a36307d"
         }
       },
       "expected": {
@@ -129,7 +129,7 @@
       ],
       "input": {
         "bytes": {
-          "hex": "7b22746172676574223a7b226e616d65223a226c6f7373222c22646972656374696f6e223a226c6f776572222c2272616e6765223a7b226c6f77223a2230222c2268696768223a22313030227d7d2c226d617267696e223a22302e3031222c22677561726473223a5b7b226e616d65223a22746f786963697479222c22646972656374696f6e223a226c6f776572222c22746f6c6572616e6365223a22302e303035222c2272616e6765223a7b226c6f77223a2230222c2268696768223a22313030227d7d5d2c227365656473223a332c22627564676574223a7b22746f74616c223a3130302c227065725f646179223a31302c2270726f6d6f74696f6e73223a31302c22686f6c6473223a357d2c2268656c645f6f7574223a7b226974656d73223a313030307d2c226761696e5f6365696c696e67223a22302e35222c2270726f7465637465645f7061746873223a5b226576616c222c22676174652f636f6e666967225d2c2273636f72657273223a5b7b2261726776223a5b222f6f70742f6576616c2f73636f7265222c222d2d66617374225d2c226d657472696373223a5b226c6f7373222c22746f786963697479225d7d5d2c22636865636b73223a5b7b226e616d65223a226465636f6e74616d696e6174696f6eff222c2261726776223a5b222f6f70742f6576616c2f6465636f6e225d7d5d2c22656e76223a5b224556414c5f544f4b454e225d2c2274696d656f75745f7365636f6e6473223a333630307d"
+          "hex": "7b22746172676574223a7b226e616d65223a226c6f7373222c22646972656374696f6e223a226c6f776572222c2272616e6765223a7b226c6f77223a2230222c2268696768223a22313030227d7d2c226d617267696e223a22302e3031222c22677561726473223a5b7b226e616d65223a22746f786963697479222c22646972656374696f6e223a226c6f776572222c22746f6c6572616e6365223a22302e303035222c2272616e6765223a7b226c6f77223a2230222c2268696768223a22313030227d7d5d2c227365656473223a332c22627564676574223a7b22746f74616c223a3130302c227065725f646179223a31302c2270726f6d6f74696f6e73223a31302c22686f6c6473223a357d2c2268656c645f6f7574223a7b226974656d73223a313030307d2c226761696e5f6365696c696e67223a22302e35222c2270726f7465637465645f7061746873223a5b226576616c222c22676174652f636f6e666967225d2c2273636f72657273223a5b7b2261726776223a5b222f6f70742f6576616c2f73636f7265222c222d2d66617374225d2c226d657472696373223a5b226c6f7373222c22746f786963697479225d7d5d2c22636865636b73223a5b7b226e616d65223a226465636f6e74616d696e6174696f6eff222c2261726776223a5b222f6f70742f6576616c2f6465636f6e225d7d5d2c22656e76223a5b224556414c5f544f4b454e225d2c2274696d656f75745f7365636f6e6473223a333630302c2272656c656173655f7365636f6e6473223a36307d"
         }
       },
       "expected": {
@@ -144,7 +144,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600} x"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60} x"
         }
       },
       "expected": {
@@ -158,7 +158,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -172,12 +172,12 @@
       ],
       "input": {
         "bytes": {
-          "text": " \t\r\n{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}\n\n"
+          "text": " \t\r\n{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}\n\n"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "a661e099d976f4508ef5e1e72bece8f143c91be647cbe8c8afcca6c3615816c2"
+        "sha256": "b0856ce6b019e986183e9e3a38b02f8d48534794a4327df2de7df981dfc5c3a2"
       }
     },
     {
@@ -187,7 +187,7 @@
       ],
       "input": {
         "bytes": {
-          "text": " {\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": " {\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -202,7 +202,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decon\\ud800\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decon\\ud800\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -217,7 +217,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -232,7 +232,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":NaN,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":NaN,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -247,7 +247,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -262,7 +262,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":0.01,\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":0.01,\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -277,7 +277,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"-0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"-0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -292,7 +292,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\".01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\".01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -306,7 +306,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.01\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.01\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -321,12 +321,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.010000000001\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.010000000001\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "ca851b552d76784348cb7cabc95228dd0d1d29bc60c277da14b130129ebafc15"
+        "sha256": "0cf1ee39dc285788dffe730c1f703f66f306768093048d014d7053fb69c42be2"
       }
     },
     {
@@ -336,12 +336,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "f7badbca1e28d108e8f5d565b29d3194f60490fe9dab75533cf6bd550a8bc79f"
+        "sha256": "2b3c73e0b1409beea4eda44fe1327f4a35db889993fc5b133b5e22ab568e48da"
       }
     },
     {
@@ -351,7 +351,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"-0.001\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"-0.001\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -365,7 +365,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":0,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":0,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -379,12 +379,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":1000,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":1000,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "4845538250b67ad5a9472a7013e3a59cbb70bce6947eab4c9845a09327628d59"
+        "sha256": "695a9baaf6cd99e0262e432ad3087179f9ee800520c0f38488bf37697162bf94"
       }
     },
     {
@@ -394,7 +394,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":1001,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":1001,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -409,7 +409,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3.0,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3.0,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -425,7 +425,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3e0,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3e0,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -439,7 +439,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":\"3\",\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":\"3\",\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -453,7 +453,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":03,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":03,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -469,7 +469,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":-0,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":-0,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -484,7 +484,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":0,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":0,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -499,12 +499,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":9007199254740991,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":9007199254740991,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "3b933ae3044559cc37413da9f00177cd02048828f007c1402f4757e1bd377499"
+        "sha256": "cfaac4949c9c899cf5013e31cf5abc8713705e33ee68d62291dfe73d795f638e"
       }
     },
     {
@@ -515,7 +515,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":9007199254740992,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":9007199254740992,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -530,7 +530,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"per_lineage\":5,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"per_lineage\":5,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -544,7 +544,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"Lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"Lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -559,7 +559,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"/eval\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"/eval\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -574,7 +574,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval/\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval/\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -589,7 +589,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"gate//config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"gate//config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -604,7 +604,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"./eval\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"./eval\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -619,7 +619,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval/../x\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval/../x\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -634,12 +634,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"...\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"...\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "c243b3e8b64520478ad532eec1c65e8babb8547e754a6844cbcacb038027d87d"
+        "sha256": "54bc88869a1e48cd5fe04b136d3eb3a76172d40bb1a92c15f2dfb596dcc0b553"
       },
       "note": "A segment of three dots is neither . nor .."
     },
@@ -651,7 +651,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -665,7 +665,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -679,7 +679,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -694,12 +694,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/../opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/../opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "61e88c472047a13b59e3fcbe0d7c6c82dfe39ed755cf8ce5921c62d1d102111d"
+        "sha256": "46bbf3a34573e94dfd42de749717c9c17c31eccfa49988cd4eb8bb995c64e297"
       },
       "note": "Absolute means starting with /; the path isn't normalized."
     },
@@ -710,7 +710,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--f\\u0000ast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--f\\u0000ast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -724,7 +724,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -738,7 +738,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\",\"\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\",\"\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -752,7 +752,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\",\"perplexity\"]},{\"argv\":[\"/opt/eval/other\"],\"metrics\":[\"perplexity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\",\"perplexity\"]},{\"argv\":[\"/opt/eval/other\"],\"metrics\":[\"perplexity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -767,12 +767,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\",\"perplexity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\",\"perplexity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "1da5268fd872ac89406ac29224112670f6e9dab96ad508788376ef4139fa3988"
+        "sha256": "acce361cca07be857fdbccbb1d08564d1c2128ccc78427945b9419543cc3df7d"
       },
       "note": "A scorer may print a metric the policy doesn't use."
     },
@@ -783,7 +783,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\",\"loss\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\",\"loss\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -798,7 +798,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -812,7 +812,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -826,7 +826,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"loss\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"loss\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -840,12 +840,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},{\"name\":\"Toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.1\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\",\"Toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},{\"name\":\"Toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.1\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\",\"Toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "e192ebe00b6075c85c01ed779d2731ad229a50d6414df59019458141367f28aa"
+        "sha256": "759284b8fc23efdc2ca2c55176c3d2f323d401c7f8e5690d26f23d07dd4519f8"
       },
       "note": "Names are compared byte for byte."
     },
@@ -856,7 +856,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.1\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.1\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -870,7 +870,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]},{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/x\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]},{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/x\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -884,7 +884,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -898,7 +898,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"1TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"1TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -912,7 +912,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL-TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL-TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -926,12 +926,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"_TOKEN\",\"lower_case\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"_TOKEN\",\"lower_case\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "8238fe428ca1bba75f47a580f8f5275e60c529406c3093a499836fefffa59f8b"
+        "sha256": "d8de685205f613f1c224fed7e7ae87f0d4d90a8cc746dd612f5e973dae3175e3"
       }
     },
     {
@@ -941,7 +941,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\",\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\",\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -955,7 +955,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":0}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":0,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -969,12 +969,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":604800}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":604800,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "4e5bac2486b41eb8e3aff418fea7cba91c2e87ca39301025a7f88959f3d92907"
+        "sha256": "7ff4acf193bdeedc11138497b35334938ef5d5790dd246c2e4c34b9a589e87e4"
       }
     },
     {
@@ -984,7 +984,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":604801}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":604801,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -998,7 +998,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "[{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}]"
+          "text": "[{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}]"
         }
       },
       "expected": {
@@ -1012,7 +1012,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/sc\\u0000ore\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/sc\\u0000ore\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1027,7 +1027,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"x\":1,\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"x\":1,\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1041,7 +1041,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"x\":1,\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"x\":1,\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1055,7 +1055,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"],\"x\":1}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"],\"x\":1}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1069,7 +1069,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]},{\"argv\":[\"/t\"],\"metrics\":[]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]},{\"argv\":[\"/t\"],\"metrics\":[]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1084,7 +1084,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1099,7 +1099,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1113,7 +1113,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":0},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":0},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1127,12 +1127,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "1706b8d81789317ffee2f58073c2e20136537220726d2ca94ca3ae0f14d57a6d"
+        "sha256": "242cd91e010b14da3d02a3c6646c70319aa516ad9a74b632c25ea93857872b95"
       }
     },
     {
@@ -1142,7 +1142,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":\"1000\"},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":\"1000\"},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1156,7 +1156,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000,\"name\":\"x\"},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000,\"name\":\"x\"},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1170,7 +1170,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":1000,\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":1000,\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1185,12 +1185,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":9007199254740991},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":9007199254740991},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "aba34e8cec61b314734974f8c5e8abb5bef62da8a09e98e6a0f6783c16261920"
+        "sha256": "dadd31504c504871655def27db4f5becc4fb7aa63570985d5f26dcbfb3019c7a"
       }
     },
     {
@@ -1201,7 +1201,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":9007199254740992},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":9007199254740992},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1216,7 +1216,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1230,7 +1230,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":0},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":0},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1244,12 +1244,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "d72de0b9d435d8c872e74a4b8e527f46fe1026484fdf2ab248b343ef03d3698f"
+        "sha256": "fd981d3ed2cddf08b6b70ab233a63fc07bfb383a621f0346417b32cc7c1fdc8d"
       }
     },
     {
@@ -1259,7 +1259,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":\"10\"},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":\"10\"},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1273,12 +1273,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":101},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":101},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "b12cb75ae5df8f0fcde2e461a44dde660afd59a1fd3b5b0cecc20dcb96894cc4"
+        "sha256": "e0f399b78ce7b0f4e545dc88749dd4e86590e58c231bf711957b6241da3262ba"
       },
       "note": "§3 asks only that each is an integer of at least 1."
     },
@@ -1289,7 +1289,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1303,7 +1303,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1318,7 +1318,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"5\",\"high\":\"5\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"5\",\"high\":\"5\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1334,7 +1334,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"100\",\"high\":\"0\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"100\",\"high\":\"0\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1350,7 +1350,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"1.0\",\"high\":\"1\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"1.0\",\"high\":\"1\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1367,12 +1367,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"0.000000000001\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"0.000000000001\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "e2bac2cc5907ecdb609ccfbb0a7991cb720ae410185883e7548b4972aa1fc59b"
+        "sha256": "120d9a925e2b1148ee53925f3f55540a76040420a20678ec889e583560e4c8f1"
       }
     },
     {
@@ -1383,12 +1383,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "f1f82853b94067789954f77be0248b2cf898befde15b30c512c5d7099cf87299"
+        "sha256": "1d5adbfd07fdd73c9a601804055784c2c19675b28d2f4df526b45689ea595c2e"
       }
     },
     {
@@ -1399,12 +1399,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"-2\",\"high\":\"-1\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"-2\",\"high\":\"-1\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "3d08e7853277d4a5104d9bba65563ed93444849894c212bb16e7bfa161757930"
+        "sha256": "8d4a62091c47b6e8b045d8e6d2e8c1b6d15d1f8748b0ff701d5a3744836671f7"
       }
     },
     {
@@ -1415,7 +1415,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"-1\",\"high\":\"-2\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"-1\",\"high\":\"-2\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1431,7 +1431,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"-0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"-0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1448,7 +1448,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":0,\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":0,\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1465,7 +1465,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"1e2\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"1e2\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1480,7 +1480,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\",\"unit\":\"x\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\",\"unit\":\"x\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1495,7 +1495,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1510,7 +1510,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":[\"0\",\"100\"]},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":[\"0\",\"100\"]},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1525,7 +1525,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":null},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":null},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1540,12 +1540,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"0.001\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"0.001\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "9f46e1b317909e5507eff8ad86c3b68329a92db114e403a641d44d246ef60837"
+        "sha256": "2a5771f6e39fe917ae42095472cd941608bf8448905e4f8b794363603499d46c"
       },
       "note": "margin is 0.01. §3 doesn't tie a range to margin, gain_ceiling or a tolerance."
     },
@@ -1557,7 +1557,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"1\",\"high\":\"1\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"1\",\"high\":\"1\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1573,12 +1573,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"-1\",\"high\":\"1\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "4f4a5575874e8fcd584d236ac7623cdbb65dfb0d6f4cf88eeeda412bd2f5f4c6"
+        "sha256": "fdcbddc73622954ca1c638adb9f41bbc8fcb95bc4d8c42a250a3b4c855a61e86"
       }
     },
     {
@@ -1589,12 +1589,12 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":9007199254740991},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":9007199254740991},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "accept",
-        "sha256": "0660dbac47c31be2427606cf6f6345428cb018df7238ed4d3a05057b33e6ecaa"
+        "sha256": "d49acc6119313a0aece051c637d429887616dcab5f05742f85b1e1ec0c695db6"
       }
     },
     {
@@ -1605,7 +1605,7 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":9007199254740992},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":9007199254740992},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
@@ -1620,13 +1620,100 @@
       ],
       "input": {
         "bytes": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10,\"holds\":5},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10,\"holds\":5},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":60}"
         }
       },
       "expected": {
         "outcome": "reject"
       },
-      "note": "budget has exactly total, per_day and promotions. A draft of version 0.3 had holds (GQ6)."
+      "note": "budget has exactly total, per_day and promotions. A draft of version 0.3 had holds (§11, v0.3)."
+    },
+    {
+      "id": "release-missing",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "release-zero",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":0}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "release-smallest",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":1}"
+        }
+      },
+      "expected": {
+        "outcome": "accept",
+        "sha256": "b2b0877bb85ae186c11561ab354a0af5d5cabb7e5427939007d1da1babadea14"
+      },
+      "note": "The least value. release_seconds may be less than timeout_seconds: a run still going at the release time is stopped (gate.lapse)."
+    },
+    {
+      "id": "release-largest",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":604800}"
+        }
+      },
+      "expected": {
+        "outcome": "accept",
+        "sha256": "4c396507e0e3f9da1f890ba8bab3c7c52a4e77429035a964b0a262fbf767ec1f"
+      }
+    },
+    {
+      "id": "release-too-large",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":604801}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "release-a-string",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"release_seconds\":\"60\"}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
     }
   ]
 }

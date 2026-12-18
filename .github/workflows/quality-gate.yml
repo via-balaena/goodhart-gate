@@ -28,6 +28,8 @@ jobs:
     # 40 s from job start to end (`gh run view <id> --json jobs`). 5 minutes is 7.5 times that.
     # Run 50250917044, the first with the toy example, took 45 s (`gh pr checks`). The example
     # stops at its first wrong answer; one that never comes takes it up to 60 s more.
+    # Contract v0.4's release times make the example wait 3 s for each of its six tickets: it
+    # took 19 s on a laptop. Its time here has not been measured since.
     # Measure again when a change adds dependencies or slow tests.
     timeout-minutes: 5
     steps:

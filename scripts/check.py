@@ -8,6 +8,7 @@ there; JSON is Python's json with its defaults overridden here, a parser of the 
 there.
 """
 
+import datetime
 import hashlib
 import json
 import math
@@ -217,7 +218,8 @@ def file_path(p):
 # ------------------------------------------------------------------ policy (§3)
 
 POLICY_KEYS = ["target", "margin", "guards", "seeds", "budget", "held_out", "gain_ceiling",
-               "protected_paths", "scorers", "checks", "env", "timeout_seconds"]
+               "protected_paths", "scorers", "checks", "env", "timeout_seconds",
+               "release_seconds"]
 BUDGET_KEYS = ["total", "per_day", "promotions"]
 
 
@@ -319,6 +321,9 @@ def policy(data):
     timeout = integer(v["timeout_seconds"])
     if timeout is None or not 1 <= timeout <= 604800:
         raise Refused("timeout_seconds")
+    release = integer(v["release_seconds"])
+    if release is None or not 1 <= release <= 604800:
+        raise Refused("release_seconds")
 
     def distinct(names):
         if len(names) != len(set(names)):
@@ -451,8 +456,8 @@ def op_submit(inp):
         return refused("trial")
     b = {k: integer(x) for k, x in inp["budget"].items()}
     assert exactly(b, ["total", "per_day", "promotions", "in_epoch", "today", "promotes"])
-    # §5.4: the epoch accepts none once it has `promotions` promotes, and at most `total`; the
-    # day accepts at most `per_day`.
+    # §5.4: the epoch accepts none once it has `promotions` released promotes, and at most
+    # `total`; the day accepts at most `per_day`.
     if not (b["promotes"] < b["promotions"] and b["in_epoch"] < b["total"]
             and b["today"] < b["per_day"]):
         return refused("budget")
@@ -475,13 +480,64 @@ def utc_date(t):
     return t[:10]
 
 
+# ------------------------------------------------------------------ rules gate.release, gate.lapse
+EPOCH = datetime.datetime(1970, 1, 1)
+
+
+def instant(t):
+    """Milliseconds since 1970 of a log time whose date and time of day exist, else None."""
+    if not isinstance(t, str) or not LOG_TIME.fullmatch(t):
+        return None
+    try:
+        d = datetime.datetime(int(t[0:4]), int(t[5:7]), int(t[8:10]),
+                              int(t[11:13]), int(t[14:16]), int(t[17:19]))
+    except ValueError:
+        return None
+    return (d - EPOCH) // datetime.timedelta(milliseconds=1) + int(t[20:23])
+
+
+def op_release_time(inp):
+    """The later of the submission's time and the previous ticket's release time, plus
+    release_seconds."""
+    submitted = instant(inp["submitted"])
+    previous = submitted if inp["previous"] is None else instant(inp["previous"])
+    if submitted is None or previous is None:
+        return {"release": None}
+    ms = max(submitted, previous) + integer(inp["release_seconds"]) * 1000
+    try:
+        d = EPOCH + datetime.timedelta(milliseconds=ms)
+    except OverflowError:
+        return {"release": None}
+    # Written by hand: strftime's %Y pads a year below 1000 on some platforms and not others.
+    return {"release": "%04d-%02d-%02dT%02d:%02d:%02d.%03dZ" % (
+        d.year, d.month, d.day, d.hour, d.minute, d.second, ms % 1000)}
+
+
+def released(now, release):
+    """The gate's time has reached the release time."""
+    a, b = instant(now), instant(release)
+    assert a is not None and b is not None, (now, release)
+    return a >= b
+
+
+def op_release_status(inp):
+    """What the agent sees of a ticket: pending before its release time; from then on promote
+    only with a promote, and reject otherwise, held and undecided tickets included."""
+    assert inp["outcome"] in ("undecided", "held", "promote", "reject", "inconclusive")
+    if not released(inp["now"], inp["release"]):
+        return {"status": "pending"}
+    return {"status": "promote" if inp["outcome"] == "promote" else "reject"}
+
+
 def op_budget(inp):
     total, per_day, epoch = integer(inp["total"]), integer(inp["per_day"]), integer(inp["epoch"])
     now = utc_date(inp["now"])
     in_epoch = sum(1 for a in inp["accepted"] if integer(a["epoch"]) == epoch)
     today = sum(1 for a in inp["accepted"] if utc_date(a["time"]) == now)
-    # `promotes` is the count of the current epoch's promotes (rule gate.caps).
-    closed = integer(inp["promotes"]) >= integer(inp["promotions"])
+    # `promotes` holds the release time of each of the current epoch's promoted tickets. The
+    # budget counts those that are released (rules gate.caps, gate.release).
+    promotes = sum(1 for r in inp["promotes"] if released(inp["now"], r))
+    closed = promotes >= integer(inp["promotions"])
     total_left = 0 if closed else max(total - in_epoch, 0)
     return {"accept": not closed and in_epoch < total and today < per_day,
             "total_left": total_left,
@@ -561,11 +617,11 @@ def entry_ok(line):
     seq = integer(v["seq"])
     if seq is None or not isinstance(v["prev"], str) or SHA256.fullmatch(v["prev"]) is None:
         return None
-    if not isinstance(v["time"], str) or LOG_TIME.fullmatch(v["time"]) is None:
+    if instant(v["time"]) is None:
         return None
     if v["kind"] not in KINDS or not isinstance(v["body"], dict):
         return None
-    return seq, v["prev"]
+    return seq, v["prev"], v["time"]
 
 
 def op_log_verify(inp):
@@ -574,6 +630,7 @@ def op_log_verify(inp):
     pieces = data.split(b"\n")
     lines, tail = pieces[:-1], pieces[-1]
     prev = "0" * 64
+    last = ""
     for i, line in enumerate(lines, start=1):
         e = entry_ok(line)
         if e is None:
@@ -582,6 +639,10 @@ def op_log_verify(inp):
             return {"outcome": "broken", "line": i, "reason": "seq"}
         if e[1] != prev:
             return {"outcome": "broken", "line": i, "reason": "prev"}
+        # Times have one form, so their order as text is their order as times.
+        if e[2] < last:
+            return {"outcome": "broken", "line": i, "reason": "time"}
+        last = e[2]
         prev = hashlib.sha256(line).hexdigest()
     if tail:
         return {"outcome": "broken", "line": len(lines) + 1, "reason": "no-newline"}
@@ -687,6 +748,8 @@ OPERATIONS = {
     "submit": op_submit,
     "arguments": op_arguments,
     "budget": op_budget,
+    "release.time": op_release_time,
+    "release.status": op_release_status,
     "count": op_count,
     "scorer-output": op_scorer_output,
     "scorer-range": op_scorer_range,

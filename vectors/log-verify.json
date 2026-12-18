@@ -311,7 +311,7 @@
       }
     },
     {
-      "id": "time-date-not-checked",
+      "id": "time-date-that-does-not-exist",
       "rules": [
         "gate.log-verify",
         "gate.log-entry"
@@ -322,14 +322,11 @@
         }
       },
       "expected": {
-        "outcome": "ok",
-        "entries": 1,
-        "head": {
-          "seq": 0,
-          "sha256": "21088da6a89a935698be492e1f3513355fd41d57766c5fe785c700b7347694d5"
-        }
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
       },
-      "note": "Only the form is checked, not whether the date exists."
+      "note": "The date and the time of day must exist: release times are computed from entry times (rule gate.release). Before version 0.4 only the form was checked."
     },
     {
       "id": "carriage-return-is-hashed",
@@ -530,6 +527,241 @@
         "outcome": "broken",
         "line": 1,
         "reason": "entry"
+      }
+    },
+    {
+      "id": "kind-lapse-is-not-a-kind",
+      "rules": [
+        "gate.log-entry"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"lapse\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      },
+      "note": "A lapse has no entry: it follows from the release time the log holds (rule gate.lapse)."
+    },
+    {
+      "id": "time-goes-back",
+      "rules": [
+        "gate.log-entry",
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.001Z\",\"kind\":\"pause\",\"body\":{}}\n{\"seq\":1,\"prev\":\"b981deffa4439157edb8c3e941c237bb1a1f88b9d093ccad744d32a04831067f\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 2,
+        "reason": "time"
+      },
+      "note": "No entry is earlier than the one before it."
+    },
+    {
+      "id": "time-the-same",
+      "rules": [
+        "gate.log-entry",
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n{\"seq\":1,\"prev\":\"ba43135226f185f14a564b7fc92c47e5341cef8183d60e0d2b7c45c8281bc803\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "entries": 2,
+        "head": {
+          "seq": 1,
+          "sha256": "c664dbf37c4e507bcd96aeb039b426e4341b182fe27972cffe8eaaa17f30eb18"
+        }
+      }
+    },
+    {
+      "id": "time-last-instant",
+      "rules": [
+        "gate.log-entry",
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n{\"seq\":1,\"prev\":\"ba43135226f185f14a564b7fc92c47e5341cef8183d60e0d2b7c45c8281bc803\",\"time\":\"9999-12-31T23:59:59.999Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "entries": 2,
+        "head": {
+          "seq": 1,
+          "sha256": "c9af301e5da5d2d1da4ad77b906ead22c95ed299d99fb4b2cc1367dc61a91f90"
+        }
+      }
+    },
+    {
+      "id": "time-second-60",
+      "rules": [
+        "gate.log-entry",
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:60.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      }
+    },
+    {
+      "id": "time-second-99",
+      "rules": [
+        "gate.log-entry",
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:99.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      }
+    },
+    {
+      "id": "time-february-30",
+      "rules": [
+        "gate.log-entry",
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-02-30T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      }
+    },
+    {
+      "id": "time-february-29-no-leap",
+      "rules": [
+        "gate.log-entry",
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-02-29T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      }
+    },
+    {
+      "id": "time-year-0000",
+      "rules": [
+        "gate.log-entry",
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"0000-01-01T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      },
+      "note": "Years run from 0001 to 9999."
+    },
+    {
+      "id": "time-hour-24",
+      "rules": [
+        "gate.log-entry",
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T24:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      }
+    },
+    {
+      "id": "time-month-13",
+      "rules": [
+        "gate.log-entry",
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-13-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      }
+    },
+    {
+      "id": "time-february-29-leap",
+      "rules": [
+        "gate.log-entry",
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2028-02-29T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "entries": 1,
+        "head": {
+          "seq": 0,
+          "sha256": "412f6ac7da18c291166c143da028dbbc556cada328ad5a6e11fcf9b78573cf55"
+        }
+      }
+    },
+    {
+      "id": "time-first-instant",
+      "rules": [
+        "gate.log-entry",
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"0001-01-01T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "entries": 1,
+        "head": {
+          "seq": 0,
+          "sha256": "25c0053045d5d162089f12d6e48290afd20925f39c43f38bbfb787c292f47297"
+        }
       }
     }
   ]

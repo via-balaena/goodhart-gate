@@ -106,9 +106,10 @@ impl Outcome {
         }
     }
 
-    /// The status the agent's tools show for a decided ticket (rule `gate.reasons-private`): an
-    /// inconclusive outcome shows as `reject` (owner, 2026-12-11, GQ7), and a hold no one has
-    /// ruled as `pending`.
+    /// The status this outcome gives a ticket, as its log entry records it (rule
+    /// `gate.reasons-private`): an inconclusive outcome is a `reject` (owner, 2026-12-11, GQ7).
+    /// A hold gives none yet, written `pending`: a ruling or a lapse decides it (rules
+    /// `gate.held`, `gate.lapse`). What the agent sees, and when, is `release::status`.
     pub fn agent_status(self) -> &'static str {
         match self {
             Outcome::Promote => "promote",

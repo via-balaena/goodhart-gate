@@ -7,7 +7,7 @@
     "gate::the_policy_path_is_resolved_when_it_is_registered"
   ],
   "gate.decision-records-policy": [
-    "gate::tickets_are_decided_in_order_and_holds_wait_for_a_person"
+    "gate::tickets_are_decided_in_order_behind_a_hold"
   ],
   "gate.hash-before-run": [
     "gate::rescore_rule_and_rotate",
@@ -59,10 +59,10 @@
     "gate::a_named_pipe_for_a_record_is_refused_at_once"
   ],
   "gate.run-all": [
-    "gate::tickets_are_decided_in_order_and_holds_wait_for_a_person"
+    "gate::tickets_are_decided_in_order_behind_a_hold"
   ],
   "gate.held": [
-    "gate::tickets_are_decided_in_order_and_holds_wait_for_a_person",
+    "gate::tickets_are_decided_in_order_behind_a_hold",
     "gate::rescore_rule_and_rotate",
     "gate::a_ruled_promote_needs_what_a_promote_needs",
     "gate::a_ruled_promote_counts_toward_the_promote_cap",
@@ -80,10 +80,10 @@
     "gate::guards_are_measured_against_the_epoch_baseline"
   ],
   "gate.ticket-order": [
-    "gate::tickets_are_decided_in_order_and_holds_wait_for_a_person"
+    "gate::tickets_are_decided_in_order_behind_a_hold"
   ],
   "gate.state-from-log": [
-    "gate::tickets_are_decided_in_order_and_holds_wait_for_a_person",
+    "gate::tickets_are_decided_in_order_behind_a_hold",
     "gate::a_broken_log_stops_the_gate",
     "gate::one_server_per_state_directory",
     "cli::report_and_verify_log_only_read",
@@ -101,7 +101,7 @@
     "gate::the_promote_count_starts_again_at_rotation"
   ],
   "gate.count": [
-    "gate::tickets_are_decided_in_order_and_holds_wait_for_a_person",
+    "gate::tickets_are_decided_in_order_behind_a_hold",
     "gate::rescore_rule_and_rotate"
   ],
   "gate.agent-surface": [
@@ -115,7 +115,7 @@
     "mcp::descriptions_are_the_contracts_text"
   ],
   "gate.reasons-private": [
-    "gate::tickets_are_decided_in_order_and_holds_wait_for_a_person"
+    "gate::tickets_are_decided_in_order_behind_a_hold"
   ],
   "gate.transport": [
     "mcp::protocol_errors",
@@ -130,11 +130,13 @@
   "gate.rotate": [
     "gate::rescore_rule_and_rotate",
     "gate::rotate_waits_for_an_undecided_ticket",
-    "gate::the_promote_count_starts_again_at_rotation"
+    "gate::the_promote_count_starts_again_at_rotation",
+    "gate::rotate_waits_until_every_ticket_is_released"
   ],
   "gate.pause": [
     "gate::availability_pause_and_a_changed_policy",
-    "cli::a_refused_command_exits_1_says_why_and_is_logged"
+    "cli::a_refused_command_exits_1_says_why_and_is_logged",
+    "gate::a_held_ticket_lapses_at_its_release_time"
   ],
   "gate.rescore": [
     "gate::rescore_rule_and_rotate",
@@ -147,15 +149,16 @@
     "cli::usage_errors_exit_2_and_write_nothing"
   ],
   "gate.log-append": [
-    "gate::tickets_are_decided_in_order_and_holds_wait_for_a_person"
+    "gate::tickets_are_decided_in_order_behind_a_hold"
   ],
   "gate.log-everything": [
     "gate::every_authenticated_request_is_logged_with_its_answer",
-    "gate::tickets_are_decided_in_order_and_holds_wait_for_a_person",
+    "gate::tickets_are_decided_in_order_behind_a_hold",
     "gate::a_scorer_error_on_a_baseline_refuses_register",
     "cli::report_and_verify_log_only_read",
     "runner::output_held_open_keeps_what_was_read",
-    "gate::what_the_log_keeps_of_runs_outcomes_and_calls"
+    "gate::what_the_log_keeps_of_runs_outcomes_and_calls",
+    "gate::a_lapse_writes_nothing"
   ],
   "gate.log-redact": [
     "runner::logged_output_has_secret_values_replaced",
@@ -172,5 +175,23 @@
   "gate.trial-record": [
     "gate::a_trial_record_is_at_most_1_mib",
     "gate::two_seeds_may_be_one_file"
+  ],
+  "gate.release": [
+    "gate::a_decision_reaches_the_agent_at_its_release_time",
+    "gate::a_ruling_reaches_the_agent_at_the_release_time",
+    "gate::answers_change_only_at_the_release_time",
+    "gate::a_log_that_disagrees_with_a_release_time_is_refused",
+    "gate::a_release_time_past_the_year_9999_is_refused",
+    "gate::rotate_waits_until_every_ticket_is_released",
+    "gate::a_clock_set_back_changes_no_answer_and_writes_no_earlier_time"
+  ],
+  "gate.lapse": [
+    "gate::a_held_ticket_lapses_at_its_release_time",
+    "gate::an_undecided_ticket_lapses_at_its_release_time",
+    "gate::tickets_open_past_their_release_times_lapse_when_the_server_starts",
+    "gate::a_run_is_stopped_at_the_release_time",
+    "gate::a_log_that_disagrees_with_a_release_time_is_refused",
+    "gate::a_lapse_writes_nothing",
+    "gate::a_hash_the_release_time_cuts_short_starts_no_run"
   ]
 }

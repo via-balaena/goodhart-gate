@@ -12,7 +12,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use crate::chain;
-use crate::clock;
+use crate::clock::{self, Clock};
 use crate::decide::{self, CheckResult, Results, ScorerResult};
 use crate::decimal;
 use crate::http::{self, Body, Request, Response};
@@ -20,6 +20,7 @@ use crate::json::Value;
 use crate::mcp::{self, Tools};
 use crate::policy;
 use crate::record::FileRef;
+use crate::release;
 use crate::runner;
 use crate::store::{self, Epoch, Status, Store, Txn};
 use crate::tally;
@@ -39,6 +40,8 @@ const POLL: Duration = Duration::from_millis(500);
 
 pub struct Gate {
     store: Mutex<Store>,
+    /// The store's clock, for the worker (rule `gate.lapse`).
+    clock: Clock,
     trials: PathBuf,
     token: String,
     wake: Condvar,
@@ -126,8 +129,10 @@ pub fn start(state: &Path, trials: &Path, listen: &str, token: String) -> Result
             ]),
         )
     })??;
+    let clock = store.clock();
     let gate = Arc::new(Gate {
         store: Mutex::new(store),
+        clock,
         trials,
         token,
         wake: Condvar::new(),
@@ -259,8 +264,8 @@ impl Gate {
             return Response::empty(401).with_header("WWW-Authenticate", "Bearer");
         }
         let mut store = self.store.lock().unwrap_or_else(|p| p.into_inner());
-        let now = clock::now();
         let result = store.transact(|t| {
+            let now = t.now().to_owned();
             let mut host = Host {
                 txn: t,
                 trials: &self.trials,
@@ -293,7 +298,7 @@ impl Gate {
             if let Some(a) = accepted {
                 body.push(("accepted".to_owned(), a));
             }
-            host.txn.append_at(&now, "call", Value::Object(body))?;
+            host.txn.append("call", Value::Object(body))?;
             Ok::<_, String>(response)
         });
         drop(store);
@@ -357,7 +362,7 @@ impl Tools for Host<'_, '_> {
                     available: unchanged && !state.paused,
                     accepted: &e.accepted_ids,
                     seeds: e.policy.seeds,
-                    budget: budget(e, today),
+                    budget: budget(state, e, today, self.now),
                     token: self.token,
                 };
                 let trials = self.trials;
@@ -370,10 +375,18 @@ impl Tools for Host<'_, '_> {
                         record_bytes,
                     } => {
                         let ticket = state.tickets.len() as u64 + 1;
+                        // Rule gate.release. A time past the year 9999 has no log form.
+                        let previous = state.tickets.last().map(|t| t.release.as_str());
+                        let Some(release) =
+                            release::time(self.now, previous, e.policy.release_seconds)
+                        else {
+                            return tools::refused("unavailable");
+                        };
                         self.accepted = Some(Value::obj([
                             ("ticket", Value::int(ticket)),
                             ("epoch", Value::int(e.number)),
                             ("trial_id", Value::str(&record.trial_id)),
+                            ("release", Value::str(release)),
                             (
                                 "record",
                                 Value::str(String::from_utf8(record_bytes).expect("gate.json")),
@@ -388,7 +401,7 @@ impl Tools for Host<'_, '_> {
                     return tools::refused("input");
                 };
                 match state.ticket(n) {
-                    Some(t) => ticket_view(state, t, false),
+                    Some(t) => ticket_view(state, t, false, self.now),
                     None => tools::refused("ticket"),
                 }
             }
@@ -402,7 +415,7 @@ impl Tools for Host<'_, '_> {
                     .get(tally::utc_day(self.now))
                     .copied()
                     .unwrap_or(0);
-                let b = budget(e, today);
+                let b = budget(state, e, today, self.now);
                 Value::obj([
                     ("total_left", Value::int(b.total_left)),
                     ("today_left", Value::int(b.today_left)),
@@ -418,7 +431,7 @@ impl Tools for Host<'_, '_> {
                         state
                             .tickets
                             .iter()
-                            .map(|t| ticket_view(state, t, true))
+                            .map(|t| ticket_view(state, t, true, self.now))
                             .collect(),
                     ),
                 )])
@@ -428,33 +441,41 @@ impl Tools for Host<'_, '_> {
     }
 }
 
-/// The current epoch's budget (rule `gate.budget`), when `today` submissions have been accepted
-/// this UTC day.
-fn budget(e: &Epoch, today: u64) -> tally::Budget {
+/// The current epoch's budget (rule `gate.budget`) at `now`, when `today` submissions have been
+/// accepted this UTC day. It counts the promotes that are released (rule `gate.release`).
+fn budget(state: &store::State, e: &Epoch, today: u64, now: &str) -> tally::Budget {
     let limits = tally::Limits {
         total: e.policy.total,
         per_day: e.policy.per_day,
         promotions: e.policy.promotions,
     };
-    tally::budget(limits, e.accepted, today, e.promotes)
+    tally::budget(
+        limits,
+        e.accepted,
+        today,
+        state.released_promotes(e.number, now),
+    )
 }
 
-/// A ticket as the agent sees it (rules `gate.agent-surface`, `gate.reasons-private`).
-fn ticket_view(state: &store::State, t: &store::Ticket, history: bool) -> Value {
+/// A ticket as the agent sees it at `now` (rules `gate.agent-surface`, `gate.reasons-private`,
+/// `gate.release`). A transaction sees every ticket that is due as lapsed, so a released
+/// ticket is decided.
+fn ticket_view(state: &store::State, t: &store::Ticket, history: bool, now: &str) -> Value {
     let mut out = vec![("ticket".to_owned(), Value::int(t.number))];
     if history {
         out.push(("epoch".to_owned(), Value::int(t.epoch)));
         out.push(("trial_id".to_owned(), Value::str(&t.trial_id)));
     }
-    match &t.status {
-        Status::Decided { outcome, best, .. } => {
-            let digits = state.epochs[t.epoch as usize - 1].policy.margin.digits;
-            out.push(("status".to_owned(), Value::str(outcome.agent_status())));
-            out.push(("best".to_owned(), Value::str(decimal::write(*best, digits))));
-        }
-        Status::Undecided | Status::Held { .. } => {
-            out.push(("status".to_owned(), Value::str("pending")));
-        }
+    let outcome = match &t.status {
+        Status::Decided { outcome, .. } => Some(*outcome),
+        Status::Held { hold, .. } => Some(decide::Outcome::Hold(*hold)),
+        Status::Undecided => None,
+    };
+    let status = release::status(now, &t.release, outcome);
+    out.push(("status".to_owned(), Value::str(status)));
+    if let (true, Status::Decided { best, .. }) = (status != "pending", &t.status) {
+        let digits = state.epochs[t.epoch as usize - 1].policy.margin.digits;
+        out.push(("best".to_owned(), Value::str(decimal::write(*best, digits))));
     }
     Value::Object(out)
 }
@@ -463,6 +484,8 @@ fn ticket_view(state: &store::State, t: &store::Ticket, history: bool) -> Value 
 struct Job {
     ticket: u64,
     epoch: u64,
+    /// The ticket's release time: no run of it starts or goes on from then (rule `gate.lapse`).
+    release: String,
     policy: policy::Policy,
     checkpoints: Vec<FileRef>,
     manifest: FileRef,
@@ -482,6 +505,7 @@ fn worker(gate: &Gate) {
                     Some(Job {
                         ticket: ticket.number,
                         epoch: ticket.epoch,
+                        release: ticket.release.clone(),
                         policy: s.epochs[ticket.epoch as usize - 1].policy.clone(),
                         checkpoints: ticket.record.checkpoints.clone(),
                         manifest: ticket.record.data_manifest.clone(),
@@ -510,17 +534,37 @@ fn run_job(gate: &Gate, job: &Job) {
     let mut secrets = env.clone();
     secrets.push((TOKEN_VAR.to_owned(), gate.token.clone()));
     let timeout = Duration::from_secs(p.timeout_seconds);
+    // Rule gate.lapse: a run gets the time left to the ticket's release time, when that is
+    // less than `timeout_seconds`. With none left the ticket's runs end here, and a hash or
+    // run the release time cut short gets no log entry.
+    let release = clock::millis(&job.release).expect("a logged release time");
+    let left = || {
+        let now = clock::millis(&gate.clock.now()).expect("a time the clock wrote");
+        u64::try_from(release - now)
+            .ok()
+            .filter(|ms| *ms > 0)
+            .map(|ms| timeout.min(Duration::from_millis(ms)))
+    };
     let ranges = p.ranges();
     let log_run = |body: Value| {
         let mut store = gate.store.lock().unwrap_or_else(|e| e.into_inner());
-        let _ = store.transact(|t| t.append("run", body));
+        let _ = store.transact(|t| {
+            // Rule gate.lapse: no run of a ticket's is logged from its release time on.
+            if release::released(t.now(), &job.release) {
+                return Ok(());
+            }
+            t.append("run", body)
+        });
     };
     let mut results = Results {
         checks: Vec::new(),
         scorers: vec![Vec::new(); p.scorers.len()],
     };
     for (i, check) in p.checks.iter().enumerate() {
-        let (result, body) = run_one(&check.argv, &job.manifest, &env, &secrets, timeout);
+        let Some((result, body)) = run_until(&check.argv, &job.manifest, &env, &secrets, &left)
+        else {
+            return;
+        };
         let result = match result {
             None => CheckResult::HashMismatch,
             Some(ran) => ran.check(),
@@ -539,7 +583,9 @@ fn run_job(gate: &Gate, job: &Job) {
     }
     for (i, scorer) in p.scorers.iter().enumerate() {
         for (seed, ck) in job.checkpoints.iter().enumerate() {
-            let (ran, body) = run_one(&scorer.argv, ck, &env, &secrets, timeout);
+            let Some((ran, body)) = run_until(&scorer.argv, ck, &env, &secrets, &left) else {
+                return;
+            };
             let result = match ran {
                 None => ScorerResult::HashMismatch,
                 Some(ran) => match ran.scorer(&scorer.metrics, &ranges) {
@@ -626,27 +672,36 @@ fn check_name(r: CheckResult) -> &'static str {
     }
 }
 
+/// What one run of a ticket gives: what the process did, or `None` when the hash didn't match,
+/// and the run's part of its log entry, with the values of `secrets` replaced.
+type OneRun = (Option<runner::Ran>, Vec<(String, Value)>);
+
 /// Hashes the file, then runs `argv` on it with `env` if the hash matches (rule
-/// `gate.hash-before-run`). `None` when it didn't run. The second value is the run's part of its
-/// log entry, with the values of `secrets` replaced.
-pub fn run_one(
+/// `gate.hash-before-run`). `left` gives the time a run may still take, or `None` once the
+/// ticket's release time has come (rule `gate.lapse`). `None` here when it came before the hash
+/// was done or before the run could start. A run still going then is stopped as one past its
+/// timeout is; the caller's log entry for it is dropped, as every entry of the ticket's is from
+/// its release time on.
+fn run_until(
     argv: &[String],
     file: &FileRef,
     env: &[(String, String)],
     secrets: &[(String, String)],
-    timeout: Duration,
-) -> (Option<runner::Ran>, Vec<(String, Value)>) {
-    let actual = runner::hash_file(&file.path);
+    left: &dyn Fn() -> Option<Duration>,
+) -> Option<OneRun> {
+    let actual = runner::hash_file_until(&file.path, &|| left().is_none()).ok()?;
     let mut body = vec![(
         "sha256".to_owned(),
         actual.clone().map(Value::str).unwrap_or(Value::Null),
     )];
+    // Asked again after the hash, which took time of its own.
+    let timeout = left()?;
     if actual.as_deref() != Some(file.sha256.as_str()) {
-        return (None, body);
+        return Some((None, body));
     }
     let ran = runner::run(argv, &file.path, env, timeout);
     body.extend(ran_fields(&ran, secrets));
-    (Some(ran), body)
+    Some((Some(ran), body))
 }
 
 /// A run's fields in its log entry, its output with secret values replaced (rule
@@ -713,4 +768,60 @@ fn run_body(
     ];
     body.extend(fields);
     Value::Object(body)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::cell::Cell;
+    use std::time::Instant;
+
+    fn file(name: &str) -> FileRef {
+        let path =
+            std::env::temp_dir().join(format!("goodhart-gate-{name}-{}", std::process::id()));
+        std::fs::write(&path, "x").unwrap();
+        let path = path.to_str().unwrap().to_owned();
+        FileRef {
+            sha256: runner::hash_file(&path).unwrap(),
+            path,
+        }
+    }
+
+    fn sleep_5() -> Vec<String> {
+        ["/bin/sh", "-c", ": > \"$1.started\"; sleep 5", "s"]
+            .map(str::to_owned)
+            .to_vec()
+    }
+
+    /// Rule gate.lapse: the time a run gets is asked for after its file is hashed, not before.
+    /// A file of one byte is asked about once while it is hashed.
+    #[test]
+    fn a_run_gets_the_time_left_after_the_hash() {
+        let f = file("after-the-hash");
+        let asked = Cell::new(0);
+        let left = || {
+            asked.set(asked.get() + 1);
+            Some(match asked.get() {
+                1 => Duration::from_secs(10),
+                _ => Duration::from_millis(200),
+            })
+        };
+        let start = Instant::now();
+        let (ran, _) = run_until(&sleep_5(), &f, &[], &[], &left).expect("time was left");
+        assert!(
+            start.elapsed() < Duration::from_secs(3),
+            "{:?}",
+            start.elapsed()
+        );
+        assert_eq!(asked.get(), 2);
+        assert!(ran.expect("the hash matches").timed_out);
+    }
+
+    /// Rule gate.lapse: with no time left when the hash is asked about, nothing runs.
+    #[test]
+    fn no_run_starts_with_no_time_left() {
+        let f = file("none-left");
+        assert!(run_until(&sleep_5(), &f, &[], &[], &|| None).is_none());
+        assert!(!std::path::Path::new(&format!("{}.started", f.path)).exists());
+    }
 }

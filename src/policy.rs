@@ -68,9 +68,11 @@ pub struct Policy {
     pub checks: Vec<Check>,
     pub env: Vec<String>,
     pub timeout_seconds: u64,
+    /// The seconds added to get a ticket's release time (rule `gate.release`).
+    pub release_seconds: u64,
 }
 
-const KEYS: [&str; 12] = [
+const KEYS: [&str; 13] = [
     "target",
     "margin",
     "guards",
@@ -83,6 +85,7 @@ const KEYS: [&str; 12] = [
     "checks",
     "env",
     "timeout_seconds",
+    "release_seconds",
 ];
 
 /// The largest `seeds` (§3).
@@ -203,6 +206,10 @@ pub fn parse(bytes: &[u8]) -> Result<Policy, String> {
         .as_integer()
         .filter(|n| (1..=MAX_TIMEOUT).contains(n))
         .ok_or("timeout_seconds is an integer from 1 to 604800")?;
+    let release_seconds = field("release_seconds")
+        .as_integer()
+        .filter(|n| (1..=MAX_TIMEOUT).contains(n))
+        .ok_or("release_seconds is an integer from 1 to 604800")?;
 
     let policy = Policy {
         target,
@@ -219,6 +226,7 @@ pub fn parse(bytes: &[u8]) -> Result<Policy, String> {
         checks,
         env,
         timeout_seconds,
+        release_seconds,
     };
     distinct(policy.checks.iter().map(|c| c.name.as_str()), "check names")?;
     distinct(policy.env.iter().map(String::as_str), "env entries")?;

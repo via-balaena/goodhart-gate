@@ -17,8 +17,8 @@ pub struct Limits {
 }
 
 /// `in_epoch` is how many submissions the current epoch has accepted; `today` how many the
-/// current UTC day has accepted, across all epochs; `promotes` how many promotes the current
-/// epoch has, ruled ones included.
+/// current UTC day has accepted, across all epochs; `promotes` how many of the current
+/// epoch's promotes are released (rule `gate.release`), ruled ones included.
 pub fn budget(limits: Limits, in_epoch: u64, today: u64, promotes: u64) -> Budget {
     let open = promotes < limits.promotions;
     let total_left = if open {

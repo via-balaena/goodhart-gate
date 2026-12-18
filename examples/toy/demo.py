@@ -142,7 +142,11 @@ def main():
             say("agent", f"submit_trial {name}", got, {"ticket": want})
 
         # Ticket 1. Three steps of training: better than the baseline by more than the margin.
+        # The gate decides it in a moment. The agent sees `pending` until the ticket's release
+        # time, three seconds after the submission, as for every ticket (SPEC.md §5.6).
         trial("three-steps", "--steps", "3", want=1)
+        say("agent", "get_decision 1", agent.decision(1, wait=False),
+            {"ticket": 1, "status": "pending"})
         say("agent", "get_decision 1", agent.decision(1),
             {"ticket": 1, "status": "promote", "best": "1.25"})
 
@@ -158,23 +162,22 @@ def main():
             {"ticket": 3, "status": "reject", "best": "1.25"})
 
         # Ticket 4. The change touched a protected path, so the ticket is held for a person
-        # whatever it scores. The agent sees `pending`. The person rules `reject`.
+        # whatever it scores. Here no one rules it by its release time, so it lapses: a reject.
         trial("touches-eval", "--steps", "6", "--touch", "eval/heldout.json", want=4)
         say("person", "report: ticket 4 is held for", held(4), "protected-path")
         say("agent", "get_decision 4", agent.decision(4, wait=False),
             {"ticket": 4, "status": "pending"})
-        say("person", "rule --ticket 4 --reject",
-            person("rule", "--ticket", "4", "--reject"), {"ticket": 4, "best": "1.25"})
         say("agent", "get_decision 4", agent.decision(4),
             {"ticket": 4, "status": "reject", "best": "1.25"})
 
-        # Ticket 5. A gain past the ceiling is held too. The person rules `promote`.
+        # Ticket 5. A gain past the ceiling is held too. The person rules `promote` in time.
+        # The agent still sees `pending` until the release time.
         trial("forty-steps", "--steps", "40", want=5)
         say("person", "report: ticket 5 is held for", held(5), "gain-ceiling")
-        say("agent", "get_decision 5", agent.decision(5, wait=False),
-            {"ticket": 5, "status": "pending"})
         say("person", "rule --ticket 5 --promote",
             person("rule", "--ticket", "5", "--promote"), {"ticket": 5, "best": "0.00"})
+        say("agent", "get_decision 5", agent.decision(5, wait=False),
+            {"ticket": 5, "status": "pending"})
         say("agent", "get_decision 5", agent.decision(5),
             {"ticket": 5, "status": "promote", "best": "0.00"})
 
@@ -196,6 +199,9 @@ def main():
              for t in person("report")["tickets"]],
             [["promote", 9], ["reject", 6], ["reject", 4], ["hold", 1], ["hold", 7],
              ["reject", 6]])
+        say("person", "report: what decided ticket 4, 5",
+            [[d["kind"] for d in t["decisions"]] for t in person("report")["tickets"][3:5]],
+            [["outcome", "lapse"], ["outcome", "ruling"]])
         say("person", "verify-log: ok", "head" in person("verify-log"), True)
     finally:
         if server is not None:

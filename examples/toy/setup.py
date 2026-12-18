@@ -1,7 +1,11 @@
 """Makes a working directory for the toy example: the held-out data, the training data and the
 policy. Standard library only.
 
-    python3 -I examples/toy/setup.py WORK
+    python3 -I examples/toy/setup.py WORK [RELEASE_SECONDS]
+
+RELEASE_SECONDS is the policy's `release_seconds` (default 3): how long after a submission, or
+after the decision before it when that is later, a ticket's decision reaches the agent. A
+person has until then to rule a hold (SPEC.md §5.6).
 
 The held-out examples are points (x, y) with y near 2x + 1. A model is a line, {"w", "b"}.
 """
@@ -29,9 +33,10 @@ def write(path, value):
 
 
 def main():
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3) or not (sys.argv[2:] or ["3"])[0].isdecimal():
         sys.exit(__doc__)
     work = os.path.realpath(sys.argv[1])
+    release_seconds = int((sys.argv[2:] or ["3"])[0])
     held_out = os.path.join(work, "gate", "heldout.json")
     write(held_out, points(1, 200))
     write(os.path.join(work, "train.json"), points(2, 200))
@@ -56,6 +61,7 @@ def main():
                     "argv": [python, "-I", os.path.join(HERE, "check.py"), held_out]}],
         "env": [],
         "timeout_seconds": 30,
+        "release_seconds": release_seconds,
     }
     write(os.path.join(work, "gate", "policy.json"), policy)
 

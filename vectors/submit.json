@@ -1782,7 +1782,7 @@
           "refused": "budget"
         }
       },
-      "note": "The epoch has its 3 promotes; total and per_day aren't reached."
+      "note": "The epoch has its 3 released promotes; total and per_day aren't reached."
     },
     {
       "id": "budget-promotions-last-one",
@@ -1878,7 +1878,7 @@
           "refused": "unavailable"
         }
       },
-      "note": "The epoch has its 3 promotes and the gate is unavailable: unavailable is first."
+      "note": "The epoch has its 3 released promotes and the gate is unavailable: unavailable is first."
     },
     {
       "id": "input-before-promotions",
@@ -1912,7 +1912,7 @@
           "refused": "input"
         }
       },
-      "note": "The epoch has its 3 promotes and the arguments have an extra key: input is first."
+      "note": "The epoch has its 3 released promotes and the arguments have an extra key: input is first."
     },
     {
       "id": "budget-promotions-and-total",
@@ -1946,7 +1946,7 @@
           "refused": "budget"
         }
       },
-      "note": "The epoch has its 3 promotes and its 10 submissions."
+      "note": "The epoch has its 3 released promotes and its 10 submissions."
     },
     {
       "id": "checkpoint-count-before-promotions",
@@ -1979,7 +1979,7 @@
           "refused": "trial"
         }
       },
-      "note": "The epoch has its 3 promotes and the record has too few checkpoints for the policy's seeds: trial is first."
+      "note": "The epoch has its 3 released promotes and the record has too few checkpoints for the policy's seeds: trial is first."
     }
   ]
 }

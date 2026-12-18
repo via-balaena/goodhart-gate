@@ -50,7 +50,8 @@ pub struct Verified {
 }
 
 /// The first line that breaks the chain, counted from 1, and why: `no-newline` (a last line
-/// with no `\n`), `entry` (not an entry of rule `gate.log-entry`), `seq` or `prev`.
+/// with no `\n`), `entry` (not an entry of rule `gate.log-entry`), `seq`, `prev`, or `time` (earlier
+/// than the entry before it).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Broken {
     pub line: usize,
@@ -61,6 +62,7 @@ pub struct Broken {
 pub fn verify(bytes: &[u8]) -> Result<Verified, Broken> {
     let mut entries = Vec::new();
     let mut prev = ZERO.to_owned();
+    let mut last = String::new();
     let mut rest = bytes;
     let mut n = 0;
     while !rest.is_empty() {
@@ -89,6 +91,13 @@ pub fn verify(bytes: &[u8]) -> Result<Verified, Broken> {
                 reason: "prev",
             });
         }
+        if entry.0.time < last {
+            return Err(Broken {
+                line: n,
+                reason: "time",
+            });
+        }
+        last.clone_from(&entry.0.time);
         prev = line_hash(text);
         entries.push(entry.0);
     }
@@ -97,7 +106,7 @@ pub fn verify(bytes: &[u8]) -> Result<Verified, Broken> {
 }
 
 /// A line that is an entry: a JSON object (rule `gate.json`) with exactly `seq`, an integer;
-/// `prev`, 64 lowercase hex digits; `time`, of `syntax::log_time`; `kind`, one of `KINDS`; and
+/// `prev`, 64 lowercase hex digits; `time`, of `syntax::log_time` and a time that exists; `kind`, one of `KINDS`; and
 /// `body`, an object. Returns it with its `prev`.
 pub fn read_entry(text: &[u8]) -> Option<(Entry, String)> {
     let v = json::parse(text).ok()?;
@@ -106,7 +115,10 @@ pub fn read_entry(text: &[u8]) -> Option<(Entry, String)> {
     }
     let seq = v.get("seq")?.as_integer()?;
     let prev = v.get("prev")?.as_str().filter(|p| syntax::sha256_hex(p))?;
-    let time = v.get("time")?.as_str().filter(|t| syntax::log_time(t))?;
+    let time = v
+        .get("time")?
+        .as_str()
+        .filter(|t| syntax::log_time(t) && crate::clock::millis(t).is_some())?;
     let kind = v.get("kind")?.as_str().filter(|k| KINDS.contains(k))?;
     let body = v.get("body")?;
     body.as_object()?;

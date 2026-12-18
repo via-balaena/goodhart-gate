@@ -18,7 +18,7 @@ pub const TOOLS: [(&str, &str, &str); 4] = [
     ),
     (
         "get_decision",
-        "The decision on a ticket: pending, promote or reject. Once a ticket is decided, it also gives the best result as it stood after that decision, rounded.",
+        "The decision on a ticket: pending, promote or reject. With promote or reject, it also gives the best result as it stood after that decision, rounded.",
         r#"{"type":"object","properties":{"ticket":{"type":"integer"}},"required":["ticket"],"additionalProperties":false}"#,
     ),
     (

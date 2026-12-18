@@ -11,6 +11,7 @@ pub mod mcp;
 pub mod ops;
 pub mod policy;
 pub mod record;
+pub mod release;
 pub mod runner;
 pub mod server;
 pub mod store;
