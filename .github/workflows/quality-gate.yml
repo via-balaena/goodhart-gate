@@ -24,10 +24,9 @@ jobs:
   gate:
     name: Quality Gate
     runs-on: ubuntu-24.04
-    # Not measured in this repository yet. Brightfield's gate, which ran these steps and its
-    # own, took 49, 105 and 92 s from a run's creation to its last update in runs 49047048955,
-    # 49066493701 and 49082538517 (`gh run list --json createdAt,updatedAt`). Measure here and
-    # replace this comment.
+    # Run 50202723445, the first here (the import, a2fd399), found no cache to restore and took
+    # 40 s from job start to end (`gh run view <id> --json jobs`). 5 minutes is 7.5 times that.
+    # Measure again when a change adds dependencies or slow tests.
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
