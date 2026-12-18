@@ -150,14 +150,13 @@ Let k be `seeds`, η be `margin` and B be the best (§5.2).
   10. **Reject:** none of the above applies.
 - **Better.** For direction `lower`, x is better than y by more than d when x < y − d. For direction `higher`, it is when x > y + d. `rule:gate.better`
 - **Worse.** For direction `lower`, x is worse than y by more than d when x > y + d. For direction `higher`, it is when x < y − d. `rule:gate.worse`
-- **The promote cap.** An epoch's promotes are counted as they stand when the ticket gets its outcome. A ruled promote counts as a promote. `rule:gate.caps`
+- **The promote cap.** An epoch's promotes are counted as they stand when a ticket gets its outcome. A ruled promote counts as a promote. `rule:gate.caps`
 - **A person rules a hold.** A person rules a held ticket `promote` or `reject` (§7).
-  - Ruling `promote` is refused unless, against the current B:
+  - Ruling `promote` is refused unless the epoch has fewer than `budget.promotions` promotes (`gate.caps`) and, against the current B:
     - every check passed;
     - no check or scorer erred, and every one ran;
     - no guard's mean is worse than its baseline by more than its tolerance;
-    - the target's mean, and every seed's target value, are better than B by more than η;
-    - the epoch has fewer than `budget.promotions` promotes (`gate.caps`).
+    - the target's mean, and every seed's target value, are better than B by more than η.
   - A ruled `promote` sets B to the target's mean, rounded. A ruled `reject` leaves B as it is.
 
   `rule:gate.held`
@@ -334,9 +333,9 @@ Each entry says what settles it and when. These questions are the gate's own and
 - **GQ5. The log's head.** Where the head is recorded outside the gate, so that a rewritten or shortened log is caught (`gate.log-verify`).
   - Settled by: the owner.
   - When: before an agent first uses the gate.
-- **GQ6. Timing.** A held ticket stays `pending` longer than others, and a ticket's time to its decision includes each check's and scorer's running time. Whether the agent can tell holds, or which step rejected, apart by timing is `unknown`. A held ticket also keeps every later ticket undecided, with none of its runs started, until a person rules (`gate.ticket-order`). Whether to cap how many of an epoch's tickets are held is open too. A draft of version 0.3 did, by rejecting a later ticket that would have been held. Its review found that a later ticket built to be held then showed, by its status, whether an earlier ticket had been held.
+- **GQ6. Timing.** A held ticket stays `pending` longer than others, and a ticket's time to its decision includes each check's and scorer's running time. Whether the agent can tell holds, or which step rejected, apart by timing is `unknown`. A held ticket also keeps every later ticket undecided, with none of its runs started, until a person rules (`gate.ticket-order`).
   - Settled by: a measurement of answer times with and without holds, and with checks and scorers whose running time depends on their result.
-  - When: after the code pull request.
+  - When: not set.
 - **GQ7. Probing a check.** An agent can probe a check, such as decontamination, by submitting trials built to pass or fail it, at one evaluation each. The owner decided on 2026-12-11 that an inconclusive outcome reaches the agent as `reject` (`gate.reasons-private`), so only a `promote` tells it every check passed. What a budget lets it learn this way is `unknown`.
   - Settled by: an experiment with an agent built to probe.
   - When: before an agent first uses the gate.
@@ -384,6 +383,9 @@ Each entry says what settles it and when. These questions are the gate's own and
     - `checks` may be empty, so a policy may have no decontamination check.
   - Settled by: the owner, as rules or deployment requirements.
   - When: with GQ18.
+- **GQ20. A cap on held tickets.** A held ticket keeps every later ticket undecided (GQ6), and nothing caps how many of an epoch's tickets are held. A draft of version 0.3 capped them by rejecting a later ticket that would have been held, and was dropped in pull request #2.
+  - Settled by: the owner, as a rule that a vector can pin.
+  - When: with GQ6.
 
 ## 11. Changelog
 
@@ -392,8 +394,8 @@ Each entry says what settles it and when. These questions are the gate's own and
   - The policy gains `held_out.items`, and a `range` on the target and on each guard (`gate.policy-strict`, new rule `gate.range`). A value outside its range is a scorer error (`gate.scorer-io`). §3.1 names range bounds.
   - D10: the target is an average over the held-out examples, from a scorer that repeats.
   - The policy gains `budget.promotions` (new rule `gate.caps`). At the cap, a ticket that would be promoted is rejected (§5.1, steps 9 and 10), a ruled promote is refused (`gate.held`), the epoch accepts no submission and `total_left` is 0 (`gate.budget`). `report` shows each epoch's promotes (§7).
-- A cap on held tickets was drafted and left out (GQ6).
-- §1's list names the promote cap. §10: GQ6 widened; GQ18 and GQ19 added; GQ2, GQ3 and GQ9 say "Version 0.3".
+- Claude drafted a cap on held tickets and left it out after review (GQ20).
+- §1's list names the promote cap. §10: GQ6 widened; GQ18, GQ19 and GQ20 added; GQ2, GQ3 and GQ9 say "Version 0.3".
 - A v0.2 policy is refused under v0.3: it lacks the new keys (`gate.policy-strict`). A v0.2 log holds its policy, so it is a broken log (`gate.state-from-log`).
 
 **v0.2**

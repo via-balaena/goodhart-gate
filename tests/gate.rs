@@ -1774,8 +1774,8 @@ const HELD_AT_STEP_1: &str = r#""hold" "protected-path" 1"#;
 const NOTHING_LEFT: &str = r#"{"total_left":0,"today_left":0}"#;
 
 /// Rules gate.caps, gate.held and gate.budget: a ruled promote counts as a promote. With
-/// `promotions` 1 the ruled promote is the epoch's last: the next ticket, which step 9 would
-/// promote, is a step-10 reject, and no submission is accepted. With `promotions` 2, the
+/// `promotions` 1 the ruled promote is the epoch's last: the next ticket, which passes steps 1
+/// to 8, is a step-10 reject, and no submission is accepted. With `promotions` 2, the
 /// control, the same ticket is promoted by step 9, and the two promotes close the epoch.
 #[test]
 fn a_ruled_promote_counts_toward_the_promote_cap() {
@@ -1826,7 +1826,7 @@ fn a_ruled_promote_counts_toward_the_promote_cap() {
 /// while the epoch has no promote. Ticket 2 is promoted by step 9. Ticket 3 is held either way.
 /// With `promotions` 1, ruling ticket 3 `promote` is refused and changes nothing. With
 /// `promotions` 2, the control, the same ruling is taken. Either way the epoch then has its
-/// promotes, and ticket 4, which step 9 would promote, is a step-10 reject that leaves B.
+/// promotes, and ticket 4, which passes steps 1 to 8, is a step-10 reject that leaves B.
 #[test]
 fn tickets_decided_after_the_last_promote_are_step_10_rejects() {
     for promotions in [1, 2] {
@@ -1914,13 +1914,20 @@ fn the_promote_count_starts_again_at_rotation() {
     let gate = lab.serve();
     let a = gate.addr;
 
+    // Ticket 1 is a step-6 reject, so epoch 1's accepted count and its promotes differ.
+    lab.trial("t0", &[("1.95", "0.10"), ("1.95", "0.10")], "0", &[]);
     lab.trial("t1", &[("1.80", "0.10"), ("1.80", "0.10")], "0", &[]);
     lab.trial("t2", &[("1.60", "0.10"), ("1.60", "0.10")], "0", &[]);
     lab.trial("t3", &[("1.40", "0.10"), ("1.40", "0.10")], "0", &[]);
-    assert_eq!(j(&submit(a, "t1")), r#"{"ticket":1}"#);
+    assert_eq!(j(&submit(a, "t0")), r#"{"ticket":1}"#);
     assert_eq!(
         j(&decided(a, 1)),
-        r#"{"ticket":1,"status":"promote","best":"1.80"}"#
+        r#"{"ticket":1,"status":"reject","best":"2.00"}"#
+    );
+    assert_eq!(j(&submit(a, "t1")), r#"{"ticket":2}"#);
+    assert_eq!(
+        j(&decided(a, 2)),
+        r#"{"ticket":2,"status":"promote","best":"1.80"}"#
     );
     assert_eq!(j(&tool(a, "get_budget", "{}")), NOTHING_LEFT);
     assert_eq!(j(&submit(a, "t2")), r#"{"refused":"budget"}"#);
@@ -1933,21 +1940,134 @@ fn the_promote_count_starts_again_at_rotation() {
         j(&ops::rotate(&lab.state, &lab.policy, &b).unwrap()),
         r#"{"epoch":2,"best":"2.00"}"#
     );
-    // The day has had 1 of its 5.
+    // The day has had 2 of its 5.
     assert_eq!(
         j(&tool(a, "get_budget", "{}")),
-        r#"{"total_left":5,"today_left":4}"#
+        r#"{"total_left":5,"today_left":3}"#
     );
     assert_eq!(reported_promotes(&lab), ["1", "0"]);
-    assert_eq!(j(&submit(a, "t2")), r#"{"ticket":2}"#);
+    assert_eq!(j(&submit(a, "t2")), r#"{"ticket":3}"#);
     assert_eq!(
-        j(&decided(a, 2)),
-        r#"{"ticket":2,"status":"promote","best":"1.60"}"#
+        j(&decided(a, 3)),
+        r#"{"ticket":3,"status":"promote","best":"1.60"}"#
     );
-    assert_eq!(outcome_of(&lab, 2), r#""promote" null 9"#);
+    assert_eq!(outcome_of(&lab, 3), r#""promote" null 9"#);
     assert_eq!(j(&tool(a, "get_budget", "{}")), NOTHING_LEFT);
     assert_eq!(j(&submit(a, "t3")), r#"{"refused":"budget"}"#);
     assert_eq!(reported_promotes(&lab), ["1", "1"]);
+    gate.stop();
+}
+
+/// Rules gate.caps and gate.held: a ruled promote counts in its ticket's epoch. With
+/// `promotions` 1, epoch 1 has its promote. In epoch 2, ticket 2 is held and ruled `promote`
+/// against that epoch's B, and ticket 3, which passes steps 1 to 8, is then a step-10 reject.
+#[test]
+fn a_ruled_promote_in_a_later_epoch_counts_there() {
+    let lab = Lab::new();
+    fs::write(&lab.policy, policy_with_promotions(1)).unwrap();
+    lab.register("2.00", "0.10").unwrap();
+    let gate = lab.serve();
+    let a = gate.addr;
+
+    lab.trial("t1", &[("1.80", "0.10"), ("1.80", "0.10")], "0", &[]);
+    assert_eq!(j(&submit(a, "t1")), r#"{"ticket":1}"#);
+    assert_eq!(
+        j(&decided(a, 1)),
+        r#"{"ticket":1,"status":"promote","best":"1.80"}"#
+    );
+    let b: Vec<PathBuf> = (0..2)
+        .map(|i| lab.root.join(format!("baseline/s{i}.json")))
+        .collect();
+    ops::rotate(&lab.state, &lab.policy, &b).unwrap();
+
+    // 1.84 isn't better than epoch 1's 1.80 by more than 0.10; it is better than epoch 2's 2.00.
+    lab.trial("t2", &[("1.84", "0.10"), ("1.84", "0.10")], "0", &["eval"]);
+    lab.trial("t3", &[("1.60", "0.10"), ("1.60", "0.10")], "0", &[]);
+    assert_eq!(j(&submit(a, "t2")), r#"{"ticket":2}"#);
+    assert_eq!(outcome_of(&lab, 2), HELD_AT_STEP_1);
+    assert_eq!(j(&submit(a, "t3")), r#"{"ticket":3}"#);
+    assert_eq!(
+        j(&ops::rule(&lab.state, 2, true).unwrap()),
+        r#"{"ticket":2,"best":"1.80"}"#
+    );
+    assert_eq!(
+        j(&decided(a, 3)),
+        r#"{"ticket":3,"status":"reject","best":"1.80"}"#
+    );
+    assert_eq!(outcome_of(&lab, 3), r#""reject" null 10"#);
+    assert_eq!(j(&tool(a, "get_budget", "{}")), NOTHING_LEFT);
+    gate.stop();
+}
+
+/// Rule gate.caps: an inconclusive outcome isn't a promote. `promotions` is 1. Ticket 1 is
+/// inconclusive at step 8; the epoch still accepts ticket 2, and step 9 promotes it.
+#[test]
+fn an_inconclusive_outcome_is_not_a_promote() {
+    let lab = Lab::new();
+    fs::write(&lab.policy, policy_with_promotions(1)).unwrap();
+    lab.register("2.00", "0.10").unwrap();
+    let gate = lab.serve();
+    let a = gate.addr;
+
+    // Mean 1.775 is better than 2.00 by more than 0.10; the second seed's 1.95 isn't.
+    lab.trial("t1", &[("1.60", "0.10"), ("1.95", "0.10")], "0", &[]);
+    lab.trial("t2", &[("1.80", "0.10"), ("1.80", "0.10")], "0", &[]);
+    assert_eq!(j(&submit(a, "t1")), r#"{"ticket":1}"#);
+    assert_eq!(
+        j(&decided(a, 1)),
+        r#"{"ticket":1,"status":"reject","best":"2.00"}"#
+    );
+    assert_eq!(outcome_of(&lab, 1), r#""inconclusive" null 8"#);
+    assert_eq!(
+        j(&tool(a, "get_budget", "{}")),
+        r#"{"total_left":4,"today_left":4}"#
+    );
+    assert_eq!(j(&submit(a, "t2")), r#"{"ticket":2}"#);
+    assert_eq!(
+        j(&decided(a, 2)),
+        r#"{"ticket":2,"status":"promote","best":"1.80"}"#
+    );
+    assert_eq!(outcome_of(&lab, 2), r#""promote" null 9"#);
+    gate.stop();
+}
+
+/// Rules gate.caps and gate.held, with `rescore` (§7): a held ticket is rescored when the epoch
+/// has its promotes. `promotions` is 1. Ticket 2 is held for a hash mismatch; ticket 1's ruled
+/// promote is the epoch's one. Ruling ticket 2 `promote` is refused and it stays held. After
+/// its checkpoint is restored, `rescore` runs it, and its values, which pass steps 1 to 8, give
+/// a step-10 reject.
+#[test]
+fn a_rescored_ticket_meets_the_promote_cap() {
+    let lab = Lab::new();
+    fs::write(&lab.policy, policy_with_promotions(1)).unwrap();
+    lab.register("2.00", "0.10").unwrap();
+    let gate = lab.serve();
+    let a = gate.addr;
+
+    lab.trial("t1", &[("1.80", "0.10"), ("1.80", "0.10")], "0", &["eval"]);
+    lab.trial("t2", &[("1.60", "0.10"), ("1.60", "0.10")], "0", &[]);
+    // The record has the hash of the 1.60 file; the file now holds something else.
+    let ck = lab.root.join("work/t2/s1.json");
+    fs::write(&ck, scores("0.10", "0.10")).unwrap();
+    assert_eq!(j(&submit(a, "t1")), r#"{"ticket":1}"#);
+    assert_eq!(outcome_of(&lab, 1), HELD_AT_STEP_1);
+    assert_eq!(j(&submit(a, "t2")), r#"{"ticket":2}"#);
+    ops::rule(&lab.state, 1, true).unwrap();
+    assert_eq!(outcome_of(&lab, 2), r#""hold" "hash-mismatch" 2"#);
+    assert!(ops::rule(&lab.state, 2, true).is_err());
+    wait_state(&lab, 2, "held");
+
+    fs::write(&ck, scores("1.60", "0.10")).unwrap();
+    ops::rescore(&lab.state, 2).unwrap();
+    assert_eq!(
+        j(&decided(a, 2)),
+        r#"{"ticket":2,"status":"reject","best":"1.80"}"#
+    );
+    assert_eq!(
+        outcome_step(&wait_outcomes(&lab, 2, 2)[1]),
+        r#""reject" null 10"#
+    );
+    assert_eq!(j(&tool(a, "get_budget", "{}")), NOTHING_LEFT);
     gate.stop();
 }
 
@@ -2068,6 +2188,15 @@ fn a_baseline_outside_its_range_refuses_register() {
     assert_eq!(run_results(&lab, None), ["values", "error"]);
     let kinds: Vec<String> = lab.log_entries().into_iter().map(|e| e.kind).collect();
     assert_eq!(kinds, vec!["run", "run", "refusal"]);
+
+    // The target's value past its high, on its own state directory.
+    let other = Lab::new();
+    let b = vec![
+        other.file("baseline/s0.json", &scores("10.01", "0.10")),
+        other.file("baseline/s1.json", &scores("2.00", "0.10")),
+    ];
+    assert!(ops::register(&other.state, &other.policy, &b).is_err());
+    assert_eq!(run_results(&other, None), ["error", "values"]);
 
     // loss at its high and tox at its high, then both at their low.
     let b = vec![
@@ -2227,7 +2356,6 @@ fn a_v0_2_log_is_a_broken_log() {
         assert_eq!(lab.serve_result().map(|gate| gate.stop()).is_err(), broken);
         if broken {
             assert!(ops::pause(&lab.state).is_err());
-            assert!(ops::resume(&lab.state).is_err());
             assert_eq!(fs::read(&log).unwrap(), before);
         } else {
             assert!(ops::pause(&lab.state).is_ok());

@@ -238,9 +238,12 @@ pub fn rule(state_dir: &Path, ticket: u64, promote: bool) -> Result<Value, Strin
         let e = &s.epochs[tk.epoch as usize - 1];
         let standing = s.standing(tk.epoch).expect("its epoch");
         let best = if promote {
+            if standing.promotes >= e.policy.promotions {
+                return Err("the epoch has its budget.promotions promotes".into());
+            }
             if !decide::may_rule_promote(&e.policy, &standing, results) {
                 return Err(
-                    "a ruled promote needs every check passed, no error, no guard regression, the mean and every seed better than B by more than the margin, and an epoch with fewer than budget.promotions promotes".into(),
+                    "a ruled promote needs every check passed, no error, no guard regression, and the mean and every seed better than B by more than the margin".into(),
                 );
             }
             decide::ruled_best(&e.policy, results).expect("values exist")

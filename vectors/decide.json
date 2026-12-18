@@ -2268,6 +2268,94 @@
         "may_rule_promote": false
       },
       "note": "higher-promote in an epoch with its 4 promotes: step 10, and B stays 10.0."
+    },
+    {
+      "id": "promotions-one-reached-bare",
+      "rules": [
+        "gate.caps",
+        "gate.held"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[],\"seeds\":1,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {},
+        "promotes": 1,
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [],
+        "scorers": [
+          [
+            {
+              "loss": "1.80"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "reject",
+        "hold": null,
+        "step": 10,
+        "best": "2.00",
+        "status": "reject",
+        "may_rule_promote": false
+      },
+      "note": "One seed, no guards, no checks, promotions 1 and one promote: 1.80 is better than 2.00 by more than 0.10 and within the ceiling, so steps 1 to 8 pass; step 9 doesn't apply and step 10 rejects."
+    },
+    {
+      "id": "promotions-reached-two-scorers",
+      "rules": [
+        "gate.caps",
+        "gate.held"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":2},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\"]},{\"argv\":[\"/t\"],\"metrics\":[\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "promotes": 2,
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.80"
+            },
+            {
+              "loss": "1.80"
+            }
+          ],
+          [
+            {
+              "tox": "0.10"
+            },
+            {
+              "tox": "0.10"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "reject",
+        "hold": null,
+        "step": 10,
+        "best": "2.00",
+        "status": "reject",
+        "may_rule_promote": false
+      },
+      "note": "The input of two-scorers-promote, with promotions 2 and two promotes: step 10 rejects and B stays."
     }
   ]
 }

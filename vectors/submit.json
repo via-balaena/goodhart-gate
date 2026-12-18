@@ -1947,6 +1947,39 @@
         }
       },
       "note": "The epoch has its 3 promotes and its 10 submissions."
+    },
+    {
+      "id": "checkpoint-count-before-promotions",
+      "rules": [
+        "gate.refusals"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "promotions": 3,
+          "in_epoch": 3,
+          "today": 1,
+          "promotes": 3
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      },
+      "note": "The epoch has its 3 promotes and the record has too few checkpoints for the policy's seeds: trial is first."
     }
   ]
 }
