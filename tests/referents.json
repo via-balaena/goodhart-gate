@@ -172,5 +172,19 @@
   "gate.trial-record": [
     "gate::a_trial_record_is_at_most_1_mib",
     "gate::two_seeds_may_be_one_file"
+  ],
+  "gate.release": [
+    "gate::a_decision_reaches_the_agent_at_its_release_time",
+    "gate::a_ruling_reaches_the_agent_at_the_release_time",
+    "gate::what_the_agent_sees_does_not_depend_on_what_the_runs_took",
+    "gate::a_log_that_disagrees_with_a_release_time_is_refused",
+    "gate::a_release_time_past_the_year_9999_is_refused"
+  ],
+  "gate.lapse": [
+    "gate::a_held_ticket_lapses_at_its_release_time",
+    "gate::an_undecided_ticket_lapses_at_its_release_time",
+    "gate::tickets_open_past_their_release_times_lapse_when_the_server_starts",
+    "gate::a_run_is_stopped_at_the_release_time",
+    "gate::a_log_that_disagrees_with_a_release_time_is_refused"
   ]
 }

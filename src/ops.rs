@@ -227,13 +227,24 @@ pub fn resume(state_dir: &Path) -> Result<Value, String> {
     })
 }
 
+/// Why a ticket can't be ruled or rescored: it lapsed (rule `gate.lapse`), or `otherwise`.
+fn not_held(tk: &store::Ticket, otherwise: &str) -> String {
+    match tk.status {
+        Status::Decided { lapsed: true, .. } => format!(
+            "ticket {} lapsed at its release time, {}",
+            tk.number, tk.release
+        ),
+        _ => format!("ticket {} {otherwise}", tk.number),
+    }
+}
+
 /// `rule`: rules a held ticket `promote` or `reject` (rule `gate.held`).
 pub fn rule(state_dir: &Path, ticket: u64, promote: bool) -> Result<Value, String> {
     command(state_dir, "rule", |t| {
         let s = t.state();
         let tk = s.ticket(ticket).ok_or(format!("no ticket {ticket}"))?;
         let Status::Held { hold, results } = &tk.status else {
-            return Err(format!("ticket {ticket} isn't held"));
+            return Err(not_held(tk, "isn't held"));
         };
         let e = &s.epochs[tk.epoch as usize - 1];
         let standing = s.standing(tk.epoch).expect("its epoch");
@@ -281,8 +292,9 @@ pub fn rescore(state_dir: &Path, ticket: u64) -> Result<Value, String> {
         match tk.status {
             Status::Held { hold, .. } if hold.rescorable() => {}
             _ => {
-                return Err(format!(
-                    "ticket {ticket} isn't held for hash-mismatch, check-error or scorer-error"
+                return Err(not_held(
+                    tk,
+                    "isn't held for hash-mismatch, check-error or scorer-error",
                 ));
             }
         }
@@ -344,7 +356,7 @@ pub fn report(state_dir: &Path) -> Result<Value, String> {
                 let epoch = e.body.get("epoch").and_then(Value::as_integer).unwrap_or(0);
                 baseline_runs.insert(epoch, std::mem::take(&mut pending));
             }
-            "outcome" | "ruling" | "rescore" => {
+            "outcome" | "ruling" | "rescore" | "lapse" => {
                 let mut b = e.body.clone();
                 if let Value::Object(m) = &mut b {
                     m.insert(0, ("kind".to_owned(), Value::str(&e.kind)));
@@ -454,6 +466,9 @@ pub fn report(state_dir: &Path) -> Result<Value, String> {
                     Value::Array(t.record.touched_paths.iter().map(Value::str).collect()),
                 ),
                 ("state", Value::str(status)),
+                // Rule gate.release: when the agent sees its decision, and until when a
+                // person may rule it.
+                ("release", Value::str(&t.release)),
                 ("best", best),
                 ("screened", Value::int(screened)),
                 ("since_promote", Value::int(since)),

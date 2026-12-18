@@ -1,0 +1,290 @@
+{
+  "op": "release.time",
+  "vectors": [
+    {
+      "id": "first-ticket",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "submitted": "2026-12-18T12:00:00.000Z",
+        "previous": null,
+        "release_seconds": 60
+      },
+      "expected": {
+        "release": "2026-12-18T12:01:00.000Z"
+      }
+    },
+    {
+      "id": "previous-earlier",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "submitted": "2026-12-18T12:00:00.000Z",
+        "previous": "2026-12-18T11:00:00.000Z",
+        "release_seconds": 60
+      },
+      "expected": {
+        "release": "2026-12-18T12:01:00.000Z"
+      },
+      "note": "The ticket before was released an hour ago: the time runs from the submission."
+    },
+    {
+      "id": "previous-later",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "submitted": "2026-12-18T12:00:00.000Z",
+        "previous": "2026-12-18T12:00:30.000Z",
+        "release_seconds": 60
+      },
+      "expected": {
+        "release": "2026-12-18T12:01:30.000Z"
+      },
+      "note": "The ticket before is released in 30 seconds: the time runs from then."
+    },
+    {
+      "id": "previous-equal",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "submitted": "2026-12-18T12:00:00.000Z",
+        "previous": "2026-12-18T12:00:00.000Z",
+        "release_seconds": 60
+      },
+      "expected": {
+        "release": "2026-12-18T12:01:00.000Z"
+      }
+    },
+    {
+      "id": "previous-one-millisecond-later",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "submitted": "2026-12-18T12:00:00.000Z",
+        "previous": "2026-12-18T12:00:00.001Z",
+        "release_seconds": 60
+      },
+      "expected": {
+        "release": "2026-12-18T12:01:00.001Z"
+      }
+    },
+    {
+      "id": "previous-one-millisecond-earlier",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "submitted": "2026-12-18T12:00:00.001Z",
+        "previous": "2026-12-18T12:00:00.000Z",
+        "release_seconds": 60
+      },
+      "expected": {
+        "release": "2026-12-18T12:01:00.001Z"
+      }
+    },
+    {
+      "id": "one-second",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "submitted": "2026-12-18T12:00:00.999Z",
+        "previous": null,
+        "release_seconds": 1
+      },
+      "expected": {
+        "release": "2026-12-18T12:00:01.999Z"
+      },
+      "note": "Seconds, and the milliseconds are kept."
+    },
+    {
+      "id": "seven-days",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "submitted": "2026-12-18T12:00:00.000Z",
+        "previous": null,
+        "release_seconds": 604800
+      },
+      "expected": {
+        "release": "2026-12-25T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "over-midnight",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "submitted": "2026-12-18T23:59:30.000Z",
+        "previous": null,
+        "release_seconds": 60
+      },
+      "expected": {
+        "release": "2026-12-19T00:00:30.000Z"
+      }
+    },
+    {
+      "id": "over-new-year",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "submitted": "2026-12-31T23:59:59.500Z",
+        "previous": null,
+        "release_seconds": 1
+      },
+      "expected": {
+        "release": "2027-01-01T00:00:00.500Z"
+      }
+    },
+    {
+      "id": "into-a-leap-day",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "submitted": "2028-02-28T23:59:30.000Z",
+        "previous": null,
+        "release_seconds": 60
+      },
+      "expected": {
+        "release": "2028-02-29T00:00:30.000Z"
+      }
+    },
+    {
+      "id": "past-february-in-a-common-year",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "submitted": "2026-02-28T23:59:30.000Z",
+        "previous": null,
+        "release_seconds": 60
+      },
+      "expected": {
+        "release": "2026-03-01T00:00:30.000Z"
+      }
+    },
+    {
+      "id": "a-century-year-that-is-not-a-leap-year",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "submitted": "2100-02-28T23:59:30.000Z",
+        "previous": null,
+        "release_seconds": 60
+      },
+      "expected": {
+        "release": "2100-03-01T00:00:30.000Z"
+      }
+    },
+    {
+      "id": "queue-of-a-day",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "submitted": "2026-12-18T12:00:00.000Z",
+        "previous": "2026-12-19T12:00:00.000Z",
+        "release_seconds": 3600
+      },
+      "expected": {
+        "release": "2026-12-19T13:00:00.000Z"
+      }
+    },
+    {
+      "id": "past-the-year-9999",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "submitted": "9999-12-31T23:59:30.000Z",
+        "previous": null,
+        "release_seconds": 60
+      },
+      "expected": {
+        "release": null
+      },
+      "note": "The result has no time of the log's form."
+    },
+    {
+      "id": "last-instant",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "submitted": "9999-12-31T23:59:58.999Z",
+        "previous": null,
+        "release_seconds": 1
+      },
+      "expected": {
+        "release": "9999-12-31T23:59:59.999Z"
+      }
+    },
+    {
+      "id": "submitted-on-a-date-that-does-not-exist",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "submitted": "2026-02-30T12:00:00.000Z",
+        "previous": null,
+        "release_seconds": 60
+      },
+      "expected": {
+        "release": null
+      }
+    },
+    {
+      "id": "previous-at-an-hour-that-does-not-exist",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "submitted": "2026-12-18T12:00:00.000Z",
+        "previous": "2026-12-18T24:00:00.000Z",
+        "release_seconds": 60
+      },
+      "expected": {
+        "release": null
+      }
+    },
+    {
+      "id": "submitted-in-the-year-0000",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "submitted": "0000-06-01T12:00:00.000Z",
+        "previous": null,
+        "release_seconds": 60
+      },
+      "expected": {
+        "release": null
+      },
+      "note": "Times are of the years 0001 to 9999."
+    },
+    {
+      "id": "first-instant",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "submitted": "0001-01-01T00:00:00.000Z",
+        "previous": null,
+        "release_seconds": 1
+      },
+      "expected": {
+        "release": "0001-01-01T00:00:01.000Z"
+      }
+    }
+  ]
+}

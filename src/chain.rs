@@ -7,9 +7,9 @@ use crate::policy::hex;
 use crate::syntax;
 
 /// The kinds of entry (rule `gate.log-entry`).
-pub const KINDS: [&str; 11] = [
+pub const KINDS: [&str; 12] = [
     "register", "rotate", "pause", "resume", "call", "run", "outcome", "ruling", "rescore",
-    "refusal", "restart",
+    "refusal", "restart", "lapse",
 ];
 
 /// `prev` of the entry with `seq` 0.

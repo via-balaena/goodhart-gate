@@ -531,6 +531,26 @@
         "line": 1,
         "reason": "entry"
       }
+    },
+    {
+      "id": "kind-lapse",
+      "rules": [
+        "gate.log-entry"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"lapse\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "entries": 1,
+        "head": {
+          "seq": 0,
+          "sha256": "a227a6ab4d9f534229d35d66d0e258216663f89642cd2ea06c927c999ceb0c54"
+        }
+      },
+      "note": "lapse is a kind of entry since version 0.4."
     }
   ]
 }

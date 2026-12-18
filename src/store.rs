@@ -13,12 +13,13 @@ use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
 use crate::chain::{self, Entry, ZERO};
-use crate::clock;
+use crate::clock::Clock;
 use crate::decide::{CheckResult, Hold, Outcome, Results, ScorerResult, Standing};
 use crate::decimal::{self, OverK, SCALE};
 use crate::json::Value;
 use crate::policy::{self, Policy};
 use crate::record::{self, TrialRecord};
+use crate::release;
 
 /// The log's file name in the state directory.
 pub const LOG: &str = "log.jsonl";
@@ -49,6 +50,8 @@ pub enum Status {
         outcome: Outcome,
         best: i128,
         ruled: bool,
+        /// It had no promote at its release time (rule `gate.lapse`).
+        lapsed: bool,
     },
 }
 
@@ -58,6 +61,8 @@ pub struct Ticket {
     pub epoch: u64,
     pub trial_id: String,
     pub record: TrialRecord,
+    /// When its decision reaches the agent (rule `gate.release`).
+    pub release: String,
     pub status: Status,
 }
 
@@ -85,6 +90,33 @@ impl State {
         self.tickets
             .iter()
             .find(|t| !matches!(t.status, Status::Decided { .. }))
+    }
+
+    /// The first open ticket, when `now` has reached its release time (rule `gate.lapse`).
+    pub fn due(&self, now: &str) -> Option<&Ticket> {
+        self.first_open()
+            .filter(|t| release::released(now, &t.release))
+    }
+
+    /// How many of an epoch's promotes, ruled ones included, are released at `now` (rule
+    /// `gate.release`).
+    pub fn released_promotes(&self, epoch: u64, now: &str) -> u64 {
+        release::promotes(
+            now,
+            self.tickets
+                .iter()
+                .filter(|t| {
+                    t.epoch == epoch
+                        && matches!(
+                            t.status,
+                            Status::Decided {
+                                outcome: Outcome::Promote,
+                                ..
+                            }
+                        )
+                })
+                .map(|t| t.release.as_str()),
+        )
     }
 
     pub fn standing(&self, epoch: u64) -> Option<Standing> {
@@ -161,6 +193,15 @@ impl State {
                 }
                 epoch.accepted += 1;
                 let record = record::parse(string(a, "record")?.as_bytes(), &trial_id)?;
+                // Rule gate.release: the release time comes from the entry's own time, the
+                // ticket before it and the policy.
+                let release = string(a, "release")?;
+                let previous = self.tickets.last().map(|t| t.release.as_str());
+                if release::time(&entry.time, previous, epoch.policy.release_seconds).as_deref()
+                    != Some(release.as_str())
+                {
+                    return Err("a ticket's release time".into());
+                }
                 *self
                     .per_day
                     .entry(crate::tally::utc_day(&entry.time).to_owned())
@@ -170,6 +211,7 @@ impl State {
                     epoch: epoch.number,
                     trial_id,
                     record,
+                    release,
                     status: Status::Undecided,
                 });
             }
@@ -179,6 +221,9 @@ impl State {
                 let t = ticket_mut(&mut self.tickets, n)?;
                 if t.status != Status::Undecided || first != Some(n) {
                     return Err("an outcome for a ticket that isn't the first undecided".into());
+                }
+                if release::released(&entry.time, &t.release) {
+                    return Err("an outcome at or after its ticket's release time".into());
                 }
                 let results = results_from(b.get("results").ok_or("results")?)?;
                 let best = decimal::parse_written(&string(b, "best")?).ok_or("best")?;
@@ -199,17 +244,20 @@ impl State {
                             outcome: Outcome::Promote,
                             best,
                             ruled: false,
+                            lapsed: false,
                         }
                     }
                     "reject" => Status::Decided {
                         outcome: Outcome::Reject,
                         best,
                         ruled: false,
+                        lapsed: false,
                     },
                     "inconclusive" => Status::Decided {
                         outcome: Outcome::Inconclusive,
                         best,
                         ruled: false,
+                        lapsed: false,
                     },
                     _ => return Err("outcome".into()),
                 };
@@ -221,6 +269,9 @@ impl State {
                 let t = ticket_mut(&mut self.tickets, n)?;
                 if !matches!(t.status, Status::Held { .. }) {
                     return Err("a ruling on a ticket that isn't held".into());
+                }
+                if release::released(&entry.time, &t.release) {
+                    return Err("a ruling at or after its ticket's release time".into());
                 }
                 let outcome = match string(b, "ruling")?.as_str() {
                     "promote" => Outcome::Promote,
@@ -238,17 +289,40 @@ impl State {
                     outcome,
                     best,
                     ruled: true,
+                    lapsed: false,
                 };
                 e.best = best;
             }
             "rescore" => {
                 let t = ticket_mut(&mut self.tickets, int(b, "ticket")?)?;
+                if release::released(&entry.time, &t.release) {
+                    return Err("a rescore at or after its ticket's release time".into());
+                }
                 match t.status {
                     Status::Held { hold, .. } if hold.rescorable() => t.status = Status::Undecided,
                     _ => {
                         return Err("a rescore of a ticket not held for a rerunnable reason".into());
                     }
                 }
+            }
+            // Rule gate.lapse: at its release time the first open ticket is a reject, and B
+            // stays as it is.
+            "lapse" => {
+                let n = int(b, "ticket")?;
+                let first = self.first_open().map(|t| t.number);
+                let t = ticket_mut(&mut self.tickets, n)?;
+                if first != Some(n) {
+                    return Err("a lapse of a ticket that isn't the first open one".into());
+                }
+                if !release::released(&entry.time, &t.release) {
+                    return Err("a lapse before its ticket's release time".into());
+                }
+                t.status = Status::Decided {
+                    outcome: Outcome::Reject,
+                    best: self.epochs[t.epoch as usize - 1].best,
+                    ruled: false,
+                    lapsed: true,
+                };
             }
             "run" | "refusal" | "restart" => {}
             other => return Err(format!("kind {other}")),
@@ -376,6 +450,7 @@ pub struct Store {
     next_seq: u64,
     pub state: State,
     broken: Option<String>,
+    clock: Clock,
 }
 
 /// The log's bytes, read under its lock (rule `gate.state-from-log`), for `report` and
@@ -406,17 +481,30 @@ impl Store {
             next_seq: 0,
             state: State::default(),
             broken: None,
+            clock: crate::clock::of(dir),
         })
     }
 
-    /// Takes the log's lock, reads what other processes appended, runs `f`, and lets go.
+    /// Takes the log's lock, reads what other processes appended, reads the clock once, lapses
+    /// every ticket whose release time has come with no decision (rule `gate.lapse`), runs `f`,
+    /// and lets go. So whatever `f` reads or writes, no open ticket is past its release time.
     pub fn transact<R>(&mut self, f: impl FnOnce(&mut Txn<'_>) -> R) -> Result<R, String> {
         self.file
             .lock()
             .map_err(|e| format!("locking the log: {e}"))?;
-        let r = self.catch_up().map(|()| f(&mut Txn { store: self }));
+        let r = self.catch_up().and_then(|()| {
+            let now = self.clock.now();
+            let mut t = Txn { store: self, now };
+            t.lapse_due()?;
+            Ok(f(&mut t))
+        });
         let _ = self.file.unlock();
         r
+    }
+
+    /// This store's clock (the system's, outside tests).
+    pub fn clock(&self) -> Clock {
+        self.clock.clone()
     }
 
     /// The seq and hash of the last line read.
@@ -467,6 +555,7 @@ impl Store {
 /// A store whose lock is held.
 pub struct Txn<'a> {
     store: &'a mut Store,
+    now: String,
 }
 
 impl Txn<'_> {
@@ -478,13 +567,45 @@ impl Txn<'_> {
         &self.store.dir
     }
 
-    /// Appends an entry stamped now.
+    /// The time of this transaction: the clock, read once when the lock was taken. Every entry
+    /// it appends carries this time, and every release time is compared with it.
+    pub fn now(&self) -> &str {
+        &self.now
+    }
+
+    /// Appends an entry stamped with the transaction's time.
     pub fn append(&mut self, kind: &str, body: Value) -> Result<(), String> {
-        self.append_at(&clock::now(), kind, body)
+        let now = self.now.clone();
+        self.append_at(&now, kind, body)
+    }
+
+    /// Rule gate.lapse: each open ticket whose release time has come, in ticket order.
+    fn lapse_due(&mut self) -> Result<(), String> {
+        while let Some(t) = self.store.state.due(&self.now) {
+            let e = &self.store.state.epochs[t.epoch as usize - 1];
+            let (was, hold) = match &t.status {
+                Status::Held { hold, .. } => ("held", Value::str(hold.name())),
+                _ => ("undecided", Value::Null),
+            };
+            let body = Value::obj([
+                ("ticket", Value::int(t.number)),
+                ("epoch", Value::int(t.epoch)),
+                ("policy_sha256", Value::str(&e.policy_sha256)),
+                ("was", Value::str(was)),
+                ("hold", hold),
+                ("release", Value::str(&t.release)),
+                (
+                    "best",
+                    Value::str(decimal::write(e.best, e.policy.margin.digits)),
+                ),
+            ]);
+            self.append("lapse", body)?;
+        }
+        Ok(())
     }
 
     /// Appends an entry stamped `time`, applies it, and flushes it to disk.
-    pub fn append_at(&mut self, time: &str, kind: &str, body: Value) -> Result<(), String> {
+    fn append_at(&mut self, time: &str, kind: &str, body: Value) -> Result<(), String> {
         let s = &mut *self.store;
         let line = chain::line(s.next_seq, &s.prev, time, kind, body.clone());
         let entry = Entry {

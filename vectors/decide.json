@@ -11,7 +11,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -58,7 +58,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -105,7 +105,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -152,7 +152,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -199,7 +199,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -245,7 +245,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -291,7 +291,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -337,7 +337,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -382,7 +382,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -424,7 +424,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -464,7 +464,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -508,7 +508,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -555,7 +555,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -601,7 +601,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -641,7 +641,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -687,7 +687,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -733,7 +733,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -780,7 +780,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -826,7 +826,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"-100\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"-100\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"-100\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"-100\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "-1.00",
         "guard_baselines": {
@@ -872,7 +872,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"acc\",\"direction\":\"higher\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.5\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"acc\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"acc\",\"direction\":\"higher\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.5\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"acc\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "10.0",
         "guard_baselines": {
@@ -919,7 +919,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"acc\",\"direction\":\"higher\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.5\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"acc\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"acc\",\"direction\":\"higher\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.5\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"acc\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "10.0",
         "guard_baselines": {
@@ -966,7 +966,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"acc\",\"direction\":\"higher\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.5\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"acc\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"acc\",\"direction\":\"higher\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.5\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"acc\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "10.0",
         "guard_baselines": {
@@ -1013,7 +1013,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -1059,7 +1059,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"higher\",\"tolerance\":\"0\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -1106,7 +1106,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -1152,7 +1152,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -1197,7 +1197,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -1243,7 +1243,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\"]},{\"argv\":[\"/t\"],\"metrics\":[\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\"]},{\"argv\":[\"/t\"],\"metrics\":[\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -1292,7 +1292,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\"]},{\"argv\":[\"/t\"],\"metrics\":[\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\"]},{\"argv\":[\"/t\"],\"metrics\":[\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -1343,7 +1343,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -1387,7 +1387,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"999999999999.99\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"999999999999.99\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "1000000000000.00",
         "guard_baselines": {
@@ -1436,7 +1436,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]},{\"name\":\"dup\",\"argv\":[\"/d\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]},{\"name\":\"dup\",\"argv\":[\"/d\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -1486,7 +1486,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -1532,7 +1532,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -1578,7 +1578,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":5,\"per_day\":5,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":10}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":5,\"per_day\":5,\"promotions\":10},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":10,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -1620,7 +1620,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":2},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":2},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -1667,7 +1667,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":2},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":2},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -1714,7 +1714,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":2},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":2},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -1760,7 +1760,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -1806,7 +1806,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -1853,7 +1853,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -1900,7 +1900,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":2},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":2},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -1948,7 +1948,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -1993,7 +1993,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -2038,7 +2038,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -2086,7 +2086,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -2134,7 +2134,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -2182,7 +2182,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {
@@ -2230,7 +2230,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"acc\",\"direction\":\"higher\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.5\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":4},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"acc\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"acc\",\"direction\":\"higher\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.5\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":4},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"acc\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "10.0",
         "guard_baselines": {
@@ -2277,7 +2277,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[],\"seeds\":1,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[],\"seeds\":1,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":1},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {},
@@ -2312,7 +2312,7 @@
       ],
       "input": {
         "policy": {
-          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":2},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\"]},{\"argv\":[\"/t\"],\"metrics\":[\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"range\":{\"low\":\"0\",\"high\":\"100\"}},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\",\"range\":{\"low\":\"0\",\"high\":\"100\"}}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10,\"promotions\":2},\"held_out\":{\"items\":1000},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\"]},{\"argv\":[\"/t\"],\"metrics\":[\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60,\"release_seconds\":60}"
         },
         "best": "2.00",
         "guard_baselines": {

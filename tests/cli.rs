@@ -177,7 +177,7 @@ fn a_value_that_is_not_utf8_is_left_out() {
 "budget":{"total":5,"per_day":5,"promotions":5},"held_out":{"items":1000},
 "gain_ceiling":"10","protected_paths":[],
 "scorers":[{"argv":["/bin/sh","-c","if [ -n \"${GATE_X+set}\" ]; then echo '{\"loss\":\"9\"}'; else cat \"$1\"; fi","s"],"metrics":["loss"]}],
-"checks":[],"env":["GATE_X"],"timeout_seconds":10}"#,
+"checks":[],"env":["GATE_X"],"timeout_seconds":10,"release_seconds":60}"#,
     )
     .unwrap();
     let baseline = d.join("b.json");

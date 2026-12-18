@@ -1,0 +1,205 @@
+{
+  "op": "release.status",
+  "vectors": [
+    {
+      "id": "undecided-one-millisecond-before",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "now": "2026-12-18T12:00:59.999Z",
+        "release": "2026-12-18T12:01:00.000Z",
+        "outcome": "undecided"
+      },
+      "expected": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "held-one-millisecond-before",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "now": "2026-12-18T12:00:59.999Z",
+        "release": "2026-12-18T12:01:00.000Z",
+        "outcome": "held"
+      },
+      "expected": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "promote-one-millisecond-before",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "now": "2026-12-18T12:00:59.999Z",
+        "release": "2026-12-18T12:01:00.000Z",
+        "outcome": "promote"
+      },
+      "expected": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "reject-one-millisecond-before",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "now": "2026-12-18T12:00:59.999Z",
+        "release": "2026-12-18T12:01:00.000Z",
+        "outcome": "reject"
+      },
+      "expected": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "inconclusive-one-millisecond-before",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "now": "2026-12-18T12:00:59.999Z",
+        "release": "2026-12-18T12:01:00.000Z",
+        "outcome": "inconclusive"
+      },
+      "expected": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "promote-at-the-release-time",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "now": "2026-12-18T12:01:00.000Z",
+        "release": "2026-12-18T12:01:00.000Z",
+        "outcome": "promote"
+      },
+      "expected": {
+        "status": "promote"
+      }
+    },
+    {
+      "id": "reject-at-the-release-time",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "now": "2026-12-18T12:01:00.000Z",
+        "release": "2026-12-18T12:01:00.000Z",
+        "outcome": "reject"
+      },
+      "expected": {
+        "status": "reject"
+      }
+    },
+    {
+      "id": "inconclusive-at-the-release-time",
+      "rules": [
+        "gate.release",
+        "gate.reasons-private"
+      ],
+      "input": {
+        "now": "2026-12-18T12:01:00.000Z",
+        "release": "2026-12-18T12:01:00.000Z",
+        "outcome": "inconclusive"
+      },
+      "expected": {
+        "status": "reject"
+      }
+    },
+    {
+      "id": "undecided-at-the-release-time",
+      "rules": [
+        "gate.lapse"
+      ],
+      "input": {
+        "now": "2026-12-18T12:01:00.000Z",
+        "release": "2026-12-18T12:01:00.000Z",
+        "outcome": "undecided"
+      },
+      "expected": {
+        "status": "reject"
+      },
+      "note": "With no promote at its release time, a ticket is a reject."
+    },
+    {
+      "id": "undecided-after",
+      "rules": [
+        "gate.lapse"
+      ],
+      "input": {
+        "now": "2026-12-18T12:01:00.001Z",
+        "release": "2026-12-18T12:01:00.000Z",
+        "outcome": "undecided"
+      },
+      "expected": {
+        "status": "reject"
+      }
+    },
+    {
+      "id": "held-at-the-release-time",
+      "rules": [
+        "gate.lapse"
+      ],
+      "input": {
+        "now": "2026-12-18T12:01:00.000Z",
+        "release": "2026-12-18T12:01:00.000Z",
+        "outcome": "held"
+      },
+      "expected": {
+        "status": "reject"
+      },
+      "note": "With no promote at its release time, a ticket is a reject."
+    },
+    {
+      "id": "held-after",
+      "rules": [
+        "gate.lapse"
+      ],
+      "input": {
+        "now": "2026-12-18T12:01:00.001Z",
+        "release": "2026-12-18T12:01:00.000Z",
+        "outcome": "held"
+      },
+      "expected": {
+        "status": "reject"
+      }
+    },
+    {
+      "id": "promote-after",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "now": "2027-01-01T00:00:00.000Z",
+        "release": "2026-12-18T12:01:00.000Z",
+        "outcome": "promote"
+      },
+      "expected": {
+        "status": "promote"
+      }
+    },
+    {
+      "id": "promote-the-day-before",
+      "rules": [
+        "gate.release"
+      ],
+      "input": {
+        "now": "2026-12-17T23:59:59.999Z",
+        "release": "2026-12-18T12:01:00.000Z",
+        "outcome": "promote"
+      },
+      "expected": {
+        "status": "pending"
+      },
+      "note": "An earlier date with a later time of day."
+    }
+  ]
+}

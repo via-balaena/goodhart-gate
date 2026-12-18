@@ -12,7 +12,7 @@
         "promotions": 3,
         "epoch": 1,
         "accepted": [],
-        "promotes": 0,
+        "promotes": [],
         "now": "2026-12-11T12:00:00.000Z"
       },
       "expected": {
@@ -32,7 +32,7 @@
         "promotions": 3,
         "epoch": 1,
         "accepted": [],
-        "promotes": 0,
+        "promotes": [],
         "now": "2026-12-11T12:00:00.000Z"
       },
       "expected": {
@@ -61,7 +61,7 @@
             "time": "2026-12-11T02:00:00.000Z"
           }
         ],
-        "promotes": 0,
+        "promotes": [],
         "now": "2026-12-11T23:00:00.000Z"
       },
       "expected": {
@@ -90,7 +90,7 @@
             "time": "2026-12-11T23:59:59.999Z"
           }
         ],
-        "promotes": 0,
+        "promotes": [],
         "now": "2026-12-12T00:00:00.000Z"
       },
       "expected": {
@@ -132,7 +132,7 @@
             "time": "2026-12-10T01:00:00.000Z"
           }
         ],
-        "promotes": 0,
+        "promotes": [],
         "now": "2026-12-11T00:00:00.000Z"
       },
       "expected": {
@@ -165,7 +165,7 @@
             "time": "2026-12-11T03:00:00.000Z"
           }
         ],
-        "promotes": 0,
+        "promotes": [],
         "now": "2026-12-11T04:00:00.000Z"
       },
       "expected": {
@@ -203,7 +203,7 @@
             "time": "2026-12-11T01:00:00.000Z"
           }
         ],
-        "promotes": 0,
+        "promotes": [],
         "now": "2026-12-11T05:00:00.000Z"
       },
       "expected": {
@@ -233,7 +233,7 @@
             "time": "2026-12-10T00:00:00.000Z"
           }
         ],
-        "promotes": 0,
+        "promotes": [],
         "now": "2026-12-11T00:00:00.000Z"
       },
       "expected": {
@@ -262,7 +262,9 @@
             "time": "2026-12-11T01:00:00.000Z"
           }
         ],
-        "promotes": 1,
+        "promotes": [
+          "2026-01-01T00:00:00.000Z"
+        ],
         "now": "2026-12-11T12:00:00.000Z"
       },
       "expected": {
@@ -292,7 +294,10 @@
             "time": "2026-12-11T01:00:00.000Z"
           }
         ],
-        "promotes": 2,
+        "promotes": [
+          "2026-01-01T00:00:00.000Z",
+          "2026-01-01T00:00:00.000Z"
+        ],
         "now": "2026-12-11T12:00:00.000Z"
       },
       "expected": {
@@ -313,7 +318,11 @@
         "promotions": 2,
         "epoch": 1,
         "accepted": [],
-        "promotes": 3,
+        "promotes": [
+          "2026-01-01T00:00:00.000Z",
+          "2026-01-01T00:00:00.000Z",
+          "2026-01-01T00:00:00.000Z"
+        ],
         "now": "2026-12-11T12:00:00.000Z"
       },
       "expected": {
@@ -339,7 +348,9 @@
             "time": "2026-12-10T01:00:00.000Z"
           }
         ],
-        "promotes": 1,
+        "promotes": [
+          "2026-01-01T00:00:00.000Z"
+        ],
         "now": "2026-12-11T12:00:00.000Z"
       },
       "expected": {
@@ -348,6 +359,124 @@
         "today_left": 0
       },
       "note": "One accepted submission, promoted the day before: total_left is 0 with 9 of total unused, and today_left is 0 with all 3 of per_day unused."
+    },
+    {
+      "id": "promote-not-released",
+      "rules": [
+        "gate.budget",
+        "gate.release"
+      ],
+      "input": {
+        "total": 10,
+        "per_day": 5,
+        "promotions": 1,
+        "epoch": 1,
+        "accepted": [
+          {
+            "epoch": 1,
+            "time": "2026-12-11T11:00:00.000Z"
+          }
+        ],
+        "promotes": [
+          "2026-12-11T12:00:00.001Z"
+        ],
+        "now": "2026-12-11T12:00:00.000Z"
+      },
+      "expected": {
+        "accept": true,
+        "total_left": 9,
+        "today_left": 4
+      },
+      "note": "The capping promote is released one millisecond after now: the agent's budget doesn't show it yet."
+    },
+    {
+      "id": "promote-released-now",
+      "rules": [
+        "gate.budget",
+        "gate.release"
+      ],
+      "input": {
+        "total": 10,
+        "per_day": 5,
+        "promotions": 1,
+        "epoch": 1,
+        "accepted": [
+          {
+            "epoch": 1,
+            "time": "2026-12-11T11:00:00.000Z"
+          }
+        ],
+        "promotes": [
+          "2026-12-11T12:00:00.000Z"
+        ],
+        "now": "2026-12-11T12:00:00.000Z"
+      },
+      "expected": {
+        "accept": false,
+        "total_left": 0,
+        "today_left": 0
+      },
+      "note": "Its release time is now: released."
+    },
+    {
+      "id": "one-released-one-not",
+      "rules": [
+        "gate.budget",
+        "gate.release"
+      ],
+      "input": {
+        "total": 10,
+        "per_day": 5,
+        "promotions": 2,
+        "epoch": 1,
+        "accepted": [
+          {
+            "epoch": 1,
+            "time": "2026-12-11T11:00:00.000Z"
+          }
+        ],
+        "promotes": [
+          "2026-12-11T11:59:00.000Z",
+          "2026-12-11T12:01:00.000Z"
+        ],
+        "now": "2026-12-11T12:00:00.000Z"
+      },
+      "expected": {
+        "accept": true,
+        "total_left": 9,
+        "today_left": 4
+      },
+      "note": "Two promotes, one released: below a cap of two."
+    },
+    {
+      "id": "both-released",
+      "rules": [
+        "gate.budget",
+        "gate.release"
+      ],
+      "input": {
+        "total": 10,
+        "per_day": 5,
+        "promotions": 2,
+        "epoch": 1,
+        "accepted": [
+          {
+            "epoch": 1,
+            "time": "2026-12-11T11:00:00.000Z"
+          }
+        ],
+        "promotes": [
+          "2026-12-11T11:59:00.000Z",
+          "2026-12-11T12:00:00.000Z"
+        ],
+        "now": "2026-12-11T12:00:00.000Z"
+      },
+      "expected": {
+        "accept": false,
+        "total_left": 0,
+        "today_left": 0
+      },
+      "note": "Two promotes, both released."
     }
   ]
 }
