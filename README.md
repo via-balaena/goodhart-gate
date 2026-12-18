@@ -17,7 +17,7 @@ The agent names a trial. It doesn't hand over the model: a launcher that the age
 control trains each trial and writes its record where the gate reads it (§2, §4). The only
 launcher in this repository is the toy one in `examples/toy/`.
 
-**Status:** contract Draft v0.4, crate 0.4.0, unpublished. An agent has been run against the
+**Status:** contract Draft v0.5, crate 0.5.0, unpublished. An agent has been run against the
 toy example only, under v0.3 (`docs/first-agent-run.md`). SPEC.md §10 lists what is still
 open, with nine questions marked for before an agent first uses the gate on anything but the
 toy example.
@@ -31,9 +31,9 @@ below.
 - Answers each accepted submission with `pending`, and from the ticket's release time on
   with `promote` or `reject` and the best result, rounded. The release time is fixed when
   the submission is accepted, so it doesn't move with what the gate found (§5.6). No tool
-  says which check or scorer decided, or that a ticket was held (§6). How long an answer
-  takes is not hidden: an agent with a second submission waiting can tell a hold from a
-  reject by it, and what else it can learn is open (GQ6).
+  says which check or scorer decided, or that a ticket was held (§6). A ticket's work starts
+  at the release time of the ticket before it, whatever became of that ticket (§5.3). How
+  long an answer takes is not hidden, and what an agent can learn from it is open (GQ6).
 - Compares against a policy and a baseline that a person registered first (§3, §5.2).
 - Counts accepted submissions and caps them, for each epoch and each day, and caps an
   epoch's promotes (§5.1, §5.4, §5.5).

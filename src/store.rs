@@ -88,7 +88,7 @@ impl State {
     }
 
     /// The first ticket that isn't decided: undecided or held. Tickets get their outcomes in
-    /// ticket order (rule `gate.ticket-order`), so every later ticket waits for it.
+    /// ticket order (rule `gate.ticket-order`).
     pub fn first_open(&self) -> Option<&Ticket> {
         self.tickets
             .iter()
@@ -251,12 +251,21 @@ impl State {
             "outcome" => {
                 let n = int(b, "ticket")?;
                 let first = self.first_open().map(|t| t.number);
+                // Rule gate.ticket-order: a ticket's outcome comes no sooner than the release
+                // time of the ticket before it. Its run entries are not checked.
+                let before = (n as usize)
+                    .checked_sub(2)
+                    .and_then(|i| self.tickets.get(i));
+                let early = before.is_some_and(|t| !release::released(&entry.time, &t.release));
                 let t = ticket_mut(&mut self.tickets, n)?;
                 if release::released(&entry.time, &t.release) {
                     return Err("an outcome at or after its ticket's release time".into());
                 }
                 if t.status != Status::Undecided || first != Some(n) {
                     return Err("an outcome for a ticket that isn't the first undecided".into());
+                }
+                if early {
+                    return Err("an outcome before the release time of the ticket before it".into());
                 }
                 let results = results_from(b.get("results").ok_or("results")?)?;
                 let best = decimal::parse_written(&string(b, "best")?).ok_or("best")?;

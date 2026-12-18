@@ -37,6 +37,9 @@ pub const IO_TIMEOUT: Duration = Duration::from_secs(10);
 /// The most the server reads from a connection after its answer.
 const MAX_DRAIN: u64 = 1 << 20;
 const POLL: Duration = Duration::from_millis(500);
+/// The least the worker waits, in milliseconds, before it asks again whether a release time
+/// has come: the gate's time can stand still just short of one (D12).
+const SOONEST: i64 = 10;
 
 pub struct Gate {
     store: Mutex<Store>,
@@ -112,8 +115,9 @@ pub fn start(state: &Path, trials: &Path, listen: &str, token: String) -> Result
         .write(true)
         .open(&lock_path)
         .map_err(|e| format!("opening {}: {e}", lock_path.display()))?;
-    server_lock
-        .try_lock()
+    // Asked for while no child is being started: a child holds a copy of a stopped server's
+    // lock from when it is made until it runs its program.
+    runner::while_no_child_starts(|| server_lock.try_lock())
         .map_err(|_| "another server is running on this state directory".to_owned())?;
     let mut store = Store::open(state)?;
     let listener = TcpListener::bind(listen).map_err(|e| format!("listening on {listen}: {e}"))?;
@@ -491,17 +495,56 @@ struct Job {
     manifest: FileRef,
 }
 
+/// What the worker does next.
+#[derive(Debug, PartialEq)]
+enum Next {
+    /// Starts the work of the ticket at this place in the list.
+    Run(usize),
+    Wait(Duration),
+}
+
+/// Rule gate.ticket-order. `tickets` are every ticket's release time and whether it is
+/// undecided, in ticket order, as they stand at `now`: one whose release time has come is
+/// decided (rule `gate.lapse`). The worker looks at the first ticket not yet released. If it is
+/// undecided, every ticket before it is released, and its work starts. If not, the worker
+/// looks again at that ticket's release time, whatever became of the ticket and whether or not
+/// one waits behind it, or at its next poll if that is sooner.
+fn next<'a>(tickets: impl Iterator<Item = (&'a str, bool)>, now: &str) -> Next {
+    let mut tickets = tickets.enumerate();
+    let Some((i, (release, undecided))) = tickets.find(|(_, t)| !release::released(now, t.0))
+    else {
+        return Next::Wait(POLL);
+    };
+    if undecided {
+        return Next::Run(i);
+    }
+    let until = clock::millis(release)
+        .zip(clock::millis(now))
+        .map_or(POLL, |(r, now)| {
+            Duration::from_millis((r - now).max(SOONEST) as u64)
+        });
+    Next::Wait(until.min(POLL))
+}
+
 fn worker(gate: &Gate) {
     while !gate.stop.load(Ordering::SeqCst) {
         let job = {
             let mut store = gate.store.lock().unwrap_or_else(|p| p.into_inner());
+            let mut wait = POLL;
             let job = store
                 .transact(|t| {
                     let s = t.state();
-                    let ticket = s.first_open()?;
-                    if ticket.status != Status::Undecided {
-                        return None;
-                    }
+                    let tickets = s
+                        .tickets
+                        .iter()
+                        .map(|k| (k.release.as_str(), k.status == Status::Undecided));
+                    let ticket = match next(tickets, t.now()) {
+                        Next::Run(i) => &s.tickets[i],
+                        Next::Wait(until) => {
+                            wait = until;
+                            return None;
+                        }
+                    };
                     Some(Job {
                         ticket: ticket.number,
                         epoch: ticket.epoch,
@@ -514,7 +557,7 @@ fn worker(gate: &Gate) {
                 .ok()
                 .flatten();
             if job.is_none() {
-                let _ = gate.wake.wait_timeout(store, POLL);
+                let _ = gate.wake.wait_timeout(store, wait);
             }
             job
         };
@@ -791,6 +834,59 @@ mod tests {
         ["/bin/sh", "-c", ": > \"$1.started\"; sleep 5", "s"]
             .map(str::to_owned)
             .to_vec()
+    }
+
+    /// Rule gate.ticket-order: what the worker does next, by the tickets' release times alone.
+    #[test]
+    fn the_worker_waits_for_the_first_ticket_not_released() {
+        const R1: &str = "2026-01-01T00:00:10.000Z";
+        const R2: &str = "2026-01-01T00:00:20.000Z";
+        const R3: &str = "2026-01-01T00:00:30.000Z";
+        let ms = Duration::from_millis;
+        let at = |tickets: &[(&'static str, bool)], now: &str| next(tickets.iter().copied(), now);
+        assert_eq!(at(&[], R1), Next::Wait(POLL));
+        // A ticket with every ticket before it released starts, the first ticket too.
+        assert_eq!(at(&[(R1, true)], "2026-01-01T00:00:00.000Z"), Next::Run(0));
+        assert_eq!(at(&[(R1, false), (R2, true)], R1), Next::Run(1));
+        assert_eq!(
+            at(&[(R1, false), (R2, false), (R3, true)], R2),
+            Next::Run(2)
+        );
+        // Behind a ticket not yet released, the worker waits for that ticket's release time:
+        // behind the first, and behind the second. Whether a ticket waits behind makes no
+        // difference, and nothing but the release time is asked of the ticket ahead.
+        for tickets in [
+            &[(R1, false), (R2, true)][..],
+            &[(R1, false)],
+            &[(R1, false), (R2, false), (R3, true)],
+        ] {
+            assert_eq!(at(tickets, "2026-01-01T00:00:09.700Z"), Next::Wait(ms(300)));
+            assert_eq!(at(tickets, "2026-01-01T00:00:09.999Z"), Next::Wait(ms(10)));
+            assert_eq!(at(tickets, "2026-01-01T00:00:09.500Z"), Next::Wait(POLL));
+            assert_eq!(at(tickets, "2026-01-01T00:00:08.000Z"), Next::Wait(POLL));
+        }
+        assert_eq!(
+            at(
+                &[(R1, false), (R2, false), (R3, true)],
+                "2026-01-01T00:00:19.900Z"
+            ),
+            Next::Wait(ms(100))
+        );
+        // The fifth ticket waits for the fourth as the second does for the first.
+        const R4: &str = "2026-01-01T00:00:40.000Z";
+        const R5: &str = "2026-01-01T00:00:50.000Z";
+        let five = [
+            (R1, false),
+            (R2, false),
+            (R3, false),
+            (R4, false),
+            (R5, true),
+        ];
+        assert_eq!(at(&five, "2026-01-01T00:00:39.900Z"), Next::Wait(ms(100)));
+        assert_eq!(at(&five, R4), Next::Run(4));
+        // Every ticket released: the poll.
+        assert_eq!(at(&[(R1, false), (R2, false)], R2), Next::Wait(POLL));
+        assert_eq!(POLL, ms(500));
     }
 
     /// Rule gate.lapse: the time a run gets is asked for after its file is hashed, not before.

@@ -7,7 +7,7 @@
     "gate::the_policy_path_is_resolved_when_it_is_registered"
   ],
   "gate.decision-records-policy": [
-    "gate::tickets_are_decided_in_order_behind_a_hold"
+    "gate::tickets_are_decided_in_order"
   ],
   "gate.hash-before-run": [
     "gate::rescore_rule_and_rotate",
@@ -59,10 +59,10 @@
     "gate::a_named_pipe_for_a_record_is_refused_at_once"
   ],
   "gate.run-all": [
-    "gate::tickets_are_decided_in_order_behind_a_hold"
+    "gate::tickets_are_decided_in_order"
   ],
   "gate.held": [
-    "gate::tickets_are_decided_in_order_behind_a_hold",
+    "gate::tickets_are_decided_in_order",
     "gate::rescore_rule_and_rotate",
     "gate::a_ruled_promote_needs_what_a_promote_needs",
     "gate::a_ruled_promote_counts_toward_the_promote_cap",
@@ -80,10 +80,13 @@
     "gate::guards_are_measured_against_the_epoch_baseline"
   ],
   "gate.ticket-order": [
-    "gate::tickets_are_decided_in_order_behind_a_hold"
+    "gate::tickets_are_decided_in_order",
+    "gate::a_ticket_starts_at_the_release_time_of_the_one_before",
+    "gate::a_ticket_behind_a_hold_starts_as_soon_as_one_behind_a_reject",
+    "gate::a_log_that_disagrees_with_a_release_time_is_refused"
   ],
   "gate.state-from-log": [
-    "gate::tickets_are_decided_in_order_behind_a_hold",
+    "gate::tickets_are_decided_in_order",
     "gate::a_broken_log_stops_the_gate",
     "gate::one_server_per_state_directory",
     "cli::report_and_verify_log_only_read",
@@ -101,7 +104,7 @@
     "gate::the_promote_count_starts_again_at_rotation"
   ],
   "gate.count": [
-    "gate::tickets_are_decided_in_order_behind_a_hold",
+    "gate::tickets_are_decided_in_order",
     "gate::rescore_rule_and_rotate"
   ],
   "gate.agent-surface": [
@@ -115,7 +118,7 @@
     "mcp::descriptions_are_the_contracts_text"
   ],
   "gate.reasons-private": [
-    "gate::tickets_are_decided_in_order_behind_a_hold"
+    "gate::tickets_are_decided_in_order"
   ],
   "gate.transport": [
     "mcp::protocol_errors",
@@ -149,11 +152,11 @@
     "cli::usage_errors_exit_2_and_write_nothing"
   ],
   "gate.log-append": [
-    "gate::tickets_are_decided_in_order_behind_a_hold"
+    "gate::tickets_are_decided_in_order"
   ],
   "gate.log-everything": [
     "gate::every_authenticated_request_is_logged_with_its_answer",
-    "gate::tickets_are_decided_in_order_behind_a_hold",
+    "gate::tickets_are_decided_in_order",
     "gate::a_scorer_error_on_a_baseline_refuses_register",
     "cli::report_and_verify_log_only_read",
     "runner::output_held_open_keeps_what_was_read",
