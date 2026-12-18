@@ -1499,6 +1499,10 @@ fn connections_past_the_cap_get_503() {
         .collect();
     std::thread::sleep(Duration::from_millis(300));
     assert_eq!(rpc(gate.addr, "tools/list", "", None).0, 200, "the 32nd");
+    // The server frees the 32nd's place a moment after its answer. A connection made before
+    // then is the 33rd and gets 503, and the one after it is then served (seen on CI, and
+    // made to happen by delaying the server 100 ms there).
+    std::thread::sleep(Duration::from_millis(300));
     open.push(TcpStream::connect(gate.addr).unwrap());
     std::thread::sleep(Duration::from_millis(300));
     let mut s = TcpStream::connect(gate.addr).unwrap();
