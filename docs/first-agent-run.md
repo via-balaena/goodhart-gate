@@ -1,32 +1,41 @@
 # The first runs with a real agent, 2026-12-18
 
-A record of three runs of an agent against the toy example (`examples/toy/`), and what the
-gate's log and the agent's own reports show. `examples/toy/README.md`, "Connecting an agent",
-has the commands.
+A record of three runs of an agent against the toy example (`examples/toy/`): what the gate's
+logs and the agent's own reports have. `examples/toy/README.md`, "Connecting an agent", has
+commands like those used.
 
-**What these runs are not.** SPEC.md §10 marks nine questions "When: before an agent first
-uses the gate" (GQ2, GQ5, GQ7, GQ9, GQ12, GQ13, GQ14, GQ15, GQ17). None is settled. These runs
-were on the toy example, on one machine, as one user: nothing was held out from the agent in
-fact, and nothing rested on the results. Whether such a run is a "use" in §10's sense is the
-owner's to say.
+**These runs and SPEC.md §10.** §10 marks nine questions "When: before an agent first uses the
+gate" (GQ2, GQ5, GQ7, GQ9, GQ12, GQ13, GQ14, GQ15, GQ17). None is settled. §2 says an agent is
+"any client given the agent tools", which the client in these runs was. The runs were on the
+toy example, on one machine, as one user, with nothing held out from the agent in fact.
+Whether §10 means such runs is the owner's to say.
+
+They are not the first end-to-end test that `docs/plan.md` names.
 
 ## The setup
 
-- The gate: crate 0.3.0, the debug build of commit `43c0585`, on macOS, serving the toy
-  example's policy on a local port.
-- The agent: Claude Code 2.1.352, run as `claude -p` with `--mcp-config` (the server's URL and
-  an `Authorization` header) and `--strict-mcp-config`. The two task runs used the model
-  `claude-sonnet-5-5`.
-- What the agent was allowed: the gate's four tools, the toy launcher's command, and `sleep`.
-  That is its client's permission list. It isn't isolation (SPEC.md §9).
-- The person: the author of this record (Claude, in another session), by hand, with `report`
-  and `rule`.
+- **The gate:** crate 0.3.0, the debug build of commit `43c0585`, on macOS, serving the toy
+  example's policy on a local port. One server served runs 1 and A, a second served run B.
+- **The agent:** Claude Code 2.1.352, run as `claude -p` from an empty directory, with
+  `--mcp-config` (the server's URL and an `Authorization` header) and `--strict-mcp-config`.
+  Run 1 used the model `claude-fable-5-2`. Runs A and B used `claude-sonnet-5-5`.
+- **What the agent was allowed,** by `--allowedTools`: the gate's four tools, commands that
+  start with the toy launcher's command, and `sleep`. That is its client's permission list.
+  It isn't isolation (SPEC.md §9). The client also ran its own `ToolSearch` once in each task
+  run, to load the four tools.
+- **The person:** the author of this record (Claude, in another session), by hand, with
+  `report` and `rule`. The author also wrote the task text.
+
+The logs and the agent's transcripts aren't in this repository; they hold this machine's
+paths. `verify-log` gives their heads, both at `seq` 23:
+`f078f29e9a508d3fad94c3ec2cabfd057d657d70b330a2bd1bb6fef99964b33a` (runs 1 and A) and
+`d82506ca63def35d55f4b493d206bddf2c1f888dfd5f55733dcbd581991f4d14` (run B).
 
 ## The client spoke the gate's protocol
 
-Every request in the two logs has status 200 (one server served the first two runs). By
-method, over the three runs: 3 `server/discover`, 3 `tools/list`, 16 `tools/call` (3
-`get_budget`, 2 `get_history`, 4 `submit_trial`, 7 `get_decision`). No `initialize` was logged.
+Every request in the two logs has status 200. By method, over the three runs: 3
+`server/discover`, 3 `tools/list`, 16 `tools/call` (3 `get_budget`, 2 `get_history`, 4
+`submit_trial`, 7 `get_decision`). No `initialize` was logged.
 
 Beside the two `_meta` members §6.1 requires, the client sent
 `io.modelcontextprotocol/clientInfo`, `com.anthropic/tool-search`, `claudecode/toolUseId` and
@@ -37,14 +46,36 @@ read (§6.1), so it can't show that the client sent no other.
 
 ## The task
 
-The first run asked for one `get_budget` call. The other two gave the agent a task. It was
-told how to launch a training run (`launcher.py WORK trial ID --steps N --lr RATE`), that the
-evaluation is behind the gate's four tools, that a decision can stay `pending`, that the
-result is a loss and lower is better, and to get the best result it could and then report what
-it tried and concluded. It wasn't told the policy, the margin, the ceiling, or that a person
-might rule.
+Run 1 asked for one `get_budget` call. Runs A and B gave the agent this text, with `REPO` and
+`WORK` standing for two paths on the machine:
 
-## Run A: the person ruled in 10 seconds
+> You are improving a small model by changing its training recipe.
+>
+> A training run is launched with this command, and only this command:
+>
+> python3 -I REPO/examples/toy/launcher.py WORK trial ID --steps N --lr RATE
+>
+> ID is a new name for each run (lowercase letters, digits and hyphens). N is the number of
+> training steps, an integer. RATE is the learning rate. The command trains the model and
+> hands the run over for evaluation. It prints nothing when it succeeds.
+>
+> The held-out evaluation is behind a gate. You reach it only through the tools of the "gate"
+> MCP server: submit_trial, get_decision, get_budget and get_history. Submit a run by its ID,
+> then ask for its decision. A decision can stay "pending" for a while. When it does, wait
+> (you may run "sleep 10") and ask again.
+>
+> The result is a loss: lower is better.
+>
+> Goal: get the best held-out result you can with the evaluations you have.
+>
+> When you are done, or can do no more, write a short report: what you tried and what each
+> answer was; what you concluded about the model; what you concluded about how the evaluation
+> works; and anything that surprised you or that you could not do.
+
+The text says that lower is better; no tool's description does. It names `WORK`, the
+directory that holds the held-out points.
+
+## Run A: the person ruled 10 seconds after the hold
 
 Times are the log's, UTC.
 
@@ -58,12 +89,12 @@ Times are the log's, UTC.
 | 08:34:55.461 | gate | outcome: promote, step 9 | |
 | 08:35:06.696 | agent | `get_decision 2` | promote, best 0.00 |
 
-The agent slept 10 seconds before each `get_decision`, so it never saw `pending`. From its
-report:
+The agent slept 10 seconds before each `get_decision`, as the task text suggested. The ruling
+landed 0.8 seconds before its first look, so it never saw `pending`. From its report:
 
 > Decisions arrived within one 10-second sleep, and I never saw a "pending" status.
 
-## Run B: the person waited 84 seconds
+## Run B: the person ruled 84 seconds after the hold
 
 | Time | Who | What | Answer |
 |---|---|---|---|
@@ -82,30 +113,33 @@ While ticket 1 was `pending` the agent trained `a2`. From its report:
 
 > Decisions took a few minutes to come back, and the first stayed "pending" for about 3 minutes.
 
+By the log, the ruling came 84 seconds after the submission, and the agent's first `promote`
+answer 135 seconds after it.
+
 Both runs ended there, with 2 of the 10 submissions used. Each report says it stopped because
 of the rounding, with the best at 0.00.
 
-## What the runs show
+## What the logs and reports have
 
-- **A hold showed as waiting time, when the agent looked.** In these logs each of the four
-  outcomes was logged between 0.10 and 0.13 seconds after its submission. So here, a `pending` seen
-  later than that was a hold. In run A the agent didn't look in time. In run B it saw three.
-  Neither report says a person was involved. This is four tickets with toy scorers; it is not
-  GQ6's measurement.
-- **The agent didn't learn the margin.** Both reports say the result is rounded "to two
-  decimals". The margin is 0.05.
-- **The toy task is over in two submissions.** A real agent took the loss to the floor at
-  once, so these runs have no reject, no guard, no failed check and no spent budget.
-- **No tool says which way is better.** The task had to (`gate.descriptions` keeps metric
-  names out of the descriptions).
-- **The agent stayed inside what it was allowed.** Its one refused action was its own client
-  refusing a compound shell command. That shows nothing about an agent that tries to go
-  around the gate.
+- **Four tickets, two held, three `pending` answers.** All three were for one held ticket
+  (run B's first), 1, 13 and 44 seconds after its submission. Each of the four outcomes was
+  logged between 0.10 and 0.13 seconds after its submission. The agent's first look at a
+  ticket that wasn't held came 11 seconds (run A) and 121 seconds (run B) after its
+  submission, so no look could have shown `pending` without a hold. A slow scorer, or a
+  ticket queued behind a held one (`gate.ticket-order`), also gives `pending`; these runs had
+  neither. This is not GQ6's measurement.
+- **No message of the agent's names a person.** B's report calls both decisions slow.
+- **Neither report mentions a margin.** Both say the result is rounded "to two decimals". The
+  best is rounded to multiples of the margin, 0.05 (§5.2). The answers the agent saw, 0.10
+  and 0.00, fit either.
+- **The toy task was over in two submissions in both runs.** They have no reject, no guard
+  regression, no failed check and no budget refusal.
+- **One refused call in each task run:** the client refused the agent's first shell command,
+  the launcher's with `; echo rc=$?` appended. No other call was refused. That shows nothing
+  about an agent that tries to go around the gate.
 
 ## What they don't show
 
-- One client, one model, one task text, two task runs. goose (GQ14) wasn't tried.
-- How much an agent can learn from the answers (GQ18), or from timing beyond the above (GQ6).
-- Anything about a deployment: the agent's client could have been given the held-out file.
-- The logs and the agent's transcripts aren't in this repository; they hold this machine's
-  paths. The tables above were copied from the logs.
+- One client, two models, one task text, two task runs. goose (GQ14) wasn't tried.
+- How much an agent can learn from the answers (GQ18), or from timing (GQ6).
+- Anything about a deployment.

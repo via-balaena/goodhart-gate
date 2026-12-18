@@ -111,7 +111,8 @@ target/debug/goodhart-gate serve --state "$W/gate/state" --trials "$W/trials" \
 
 The agent's client needs the URL `http://127.0.0.1:47613/mcp`, the header `Authorization:
 Bearer` with the token, and MCP version 2026-07-28 over Streamable HTTP (SPEC.md §6.1). With
-Claude Code, in a second terminal, with `TOKEN` set to the token printed above:
+Claude Code, in a second terminal, in an empty directory, with `W` and `TOKEN` set to the two
+values printed above:
 
 ```sh
 cat > mcp.json <<EOF
@@ -122,10 +123,13 @@ claude -p "Call the gate's get_budget tool and print what it returns." \
     --mcp-config mcp.json --strict-mcp-config --allowedTools mcp__gate__get_budget
 ```
 
-`mcp.json` holds the token; remove it afterwards.
+`mcp.json` holds the token. Afterwards, stop the server and remove `mcp.json` and `$W`.
+
+Nothing here keeps the agent from `$W`, which holds the held-out points, the policy and the
+log.
 
 The agent trains a trial with `python3 -I examples/toy/launcher.py "$W" trial ID --steps N
 --lr RATE` and then submits `ID`. You are the person: `goodhart-gate report --state
 "$W/gate/state"` shows a held ticket, and `rule` decides it.
 
-`docs/first-agent-run.md` is the record of the first such runs.
+`docs/first-agent-run.md` is the record of the first runs of this kind.
