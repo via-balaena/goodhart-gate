@@ -14,8 +14,8 @@ person ─────────┘ command line
 ```
 
 The agent names a trial. It doesn't hand over the model: a launcher that the agent doesn't
-control trains each trial and writes its record where the gate reads it (§2, §4). This
-repository has no launcher.
+control trains each trial and writes its record where the gate reads it (§2, §4). The only
+launcher in this repository is the toy one in `examples/toy/`.
 
 **Status:** contract Draft v0.3, crate 0.3.0, unpublished. No agent has used it yet. SPEC.md
 §10 lists what is still open before one does.
@@ -83,7 +83,18 @@ cargo build --release --locked
 
 The binary is `target/release/goodhart-gate`. It builds on Unix only (SPEC.md, "Code").
 
-There is no worked example yet. `docs/plan.md` has the first end-to-end test that is planned.
+## Trying it
+
+```sh
+cargo build --locked
+python3 -I examples/toy/demo.py
+```
+
+This runs the whole loop on one machine with a toy model and prints what the agent and the
+person each see. `examples/toy/README.md` walks through it. It isn't a deployment: nothing
+there keeps an agent from the held-out data (§9).
+
+`docs/plan.md` has the first end-to-end test with a real model that is planned.
 
 ## Where it came from
 
@@ -104,6 +115,7 @@ cargo clippy --all-targets --locked -- -D warnings
 cargo build --all-targets --locked
 cargo test --locked
 python3 -I scripts/check.py vectors
+python3 -I examples/toy/demo.py
 ```
 
 A conformance vector counts only when the crate and `scripts/check.py`, an independent
