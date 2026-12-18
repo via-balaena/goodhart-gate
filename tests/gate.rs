@@ -2580,8 +2580,8 @@ fn a_ruling_reaches_the_agent_at_the_release_time() {
 }
 
 /// Rule gate.lapse: a held ticket that no one has ruled by its release time is a reject from
-/// then on, with B unchanged. It can't be ruled or rescored after. The ticket behind it, which
-/// had no run while it was held, is then decided (rule gate.ticket-order).
+/// then on, with B unchanged. It can't be ruled or rescored after. The ticket behind it has no
+/// run before that release time (rule gate.ticket-order), and is decided after it.
 #[test]
 fn a_held_ticket_lapses_at_its_release_time() {
     let lab = Lab::new();
@@ -3093,8 +3093,8 @@ fn calls_are_answered_while_a_scorer_runs() {
 }
 
 /// Rule gate.ticket-order: a ticket's work starts at the release time of the ticket before it,
-/// whatever became of that ticket. Ticket 1 is rejected, held, held and ruled, promoted or
-/// inconclusive. Tickets 2 and 3 are accepted with it. Either way ticket 2 has no run and no
+/// whatever became of that ticket. Ticket 1 is rejected, held, held and ruled either way,
+/// promoted or inconclusive. Tickets 2 and 3 are accepted with it. Either way ticket 2 has no run and no
 /// outcome one millisecond before ticket 1's release time and has them at it, and ticket 3 the
 /// same at ticket 2's. A ticket accepted after the release time of the one before it starts
 /// at once.
@@ -3125,25 +3125,38 @@ fn a_ticket_starts_at_the_release_time_of_the_one_before() {
         &'static str,
         [(&'static str, &'static str); 2],
         &'static [&'static str],
-        bool,
+        Option<bool>,
         &'static str,
     );
-    let cases: [Case; 5] = [
+    let cases: [Case; 6] = [
         (
             "rejected",
             [("1.95", "0.10"), ("1.95", "0.10")],
             &[],
-            false,
+            None,
             r#""reject" null 6"#,
         ),
-        ("held", GOOD, &["eval"], false, HELD_AT_STEP_1),
-        ("held and ruled", GOOD, &["eval"], true, HELD_AT_STEP_1),
-        ("promoted", GOOD, &[], false, r#""promote" null 9"#),
+        ("held", GOOD, &["eval"], None, HELD_AT_STEP_1),
+        (
+            "held and ruled reject",
+            GOOD,
+            &["eval"],
+            Some(false),
+            HELD_AT_STEP_1,
+        ),
+        (
+            "held and ruled promote",
+            GOOD,
+            &["eval"],
+            Some(true),
+            HELD_AT_STEP_1,
+        ),
+        ("promoted", GOOD, &[], None, r#""promote" null 9"#),
         (
             "inconclusive",
             [("1.50", "0.10"), ("1.95", "0.10")],
             &[],
-            false,
+            None,
             r#""inconclusive" null 8"#,
         ),
     ];
@@ -3160,8 +3173,8 @@ fn a_ticket_starts_at_the_release_time_of_the_one_before() {
             assert_eq!(j(&submit(a, id)), format!(r#"{{"ticket":{n}}}"#));
         }
         assert_eq!(outcome_of(&lab, 1), outcome, "{what}");
-        if rule {
-            ops::rule(&lab.state, 1, false).unwrap();
+        if let Some(promote) = rule {
+            ops::rule(&lab.state, 1, promote).unwrap();
         }
         for n in [2, 3] {
             lab.clock.set(&just_before(&release_of(n - 1)));
@@ -3259,17 +3272,20 @@ fn a_log_that_disagrees_with_a_release_time_is_refused() {
     fn ticket(n: u64) -> Value {
         Value::obj([("ticket", Value::int(n))])
     }
-    /// An entry's body for ticket 1, made one for ticket 2.
-    fn second(body: Value) -> Value {
+    /// An entry's body for ticket 1, made one for ticket `n`.
+    fn nth(n: u64, body: Value) -> Value {
         let Value::Object(mut body) = body else {
             panic!("an object")
         };
         for (k, v) in body.iter_mut() {
             if k == "ticket" {
-                *v = Value::int(2);
+                *v = Value::int(n);
             }
         }
         Value::Object(body)
+    }
+    fn second(body: Value) -> Value {
+        nth(2, body)
     }
     fn ruling() -> Value {
         Value::obj([
@@ -3294,7 +3310,7 @@ fn a_log_that_disagrees_with_a_release_time_is_refused() {
         Value::Object(body)
     }
     type Edit = fn(&Lab);
-    let cases: [(&str, Edit); 14] = [
+    let cases: [(&str, Edit); 18] = [
         ("a ticket's release time", |lab| {
             let Value::Object(mut call) = accepted_call(lab, 1, "t1") else {
                 panic!("an object")
@@ -3389,6 +3405,65 @@ fn a_log_that_disagrees_with_a_release_time_is_refused() {
             at(lab, START, "outcome", outcome(None));
             at(lab, &release_of(1), "outcome", second(outcome(None)));
         }),
+        (
+            "an outcome before the release time of the ticket before it",
+            |lab| {
+                // The early outcome is a hold.
+                accept(lab, 1);
+                accept(lab, 2);
+                at(lab, START, "outcome", outcome(None));
+                at(
+                    lab,
+                    &just_before(&release_of(1)),
+                    "outcome",
+                    second(outcome(Some("protected-path"))),
+                );
+            },
+        ),
+        (
+            "an outcome before the release time of the ticket before it",
+            |lab| {
+                // The ticket before it was held and ruled.
+                accept(lab, 1);
+                accept(lab, 2);
+                at(lab, START, "outcome", outcome(Some("protected-path")));
+                at(lab, START, "ruling", ruling());
+                at(
+                    lab,
+                    &just_before(&release_of(1)),
+                    "outcome",
+                    second(outcome(None)),
+                );
+            },
+        ),
+        (
+            "an outcome before the release time of the ticket before it",
+            |lab| {
+                // The third ticket, behind the second.
+                accept(lab, 1);
+                accept(lab, 2);
+                accept(lab, 3);
+                at(lab, START, "outcome", outcome(None));
+                at(lab, &release_of(1), "outcome", second(outcome(None)));
+                at(
+                    lab,
+                    &just_before(&release_of(2)),
+                    "outcome",
+                    nth(3, outcome(None)),
+                );
+            },
+        ),
+        (
+            "a control: the third ticket's outcome at that release time",
+            |lab| {
+                accept(lab, 1);
+                accept(lab, 2);
+                accept(lab, 3);
+                at(lab, START, "outcome", outcome(None));
+                at(lab, &release_of(1), "outcome", second(outcome(None)));
+                at(lab, &release_of(2), "outcome", nth(3, outcome(None)));
+            },
+        ),
     ];
     for (want, edit) in cases {
         let lab = Lab::new();
@@ -3839,8 +3914,8 @@ fn measure_answers_with_a_ticket_behind_a_hold() {
 /// token, which get 401 with no log entry. It makes one `get_budget` call a quarter of a second
 /// before ticket 1's release time, then sends them a millisecond apart from 0.1 seconds before
 /// it to 0.6 seconds after. It prints, from the log, when ticket 2's first run came, and how
-/// well the answers' times tell held from rejected. On commit `03e777e`, whose worker waited
-/// for its poll behind a hold, the last statistic it prints told them apart.
+/// well the answers' times tell held from rejected. On version 0.4's code those statistics
+/// told them apart in some sessions and not in others, on one machine (GQ6).
 #[test]
 #[ignore = "a measurement: it prints, and asserts nothing about time"]
 fn measure_answers_with_no_token_while_runs_start() {
