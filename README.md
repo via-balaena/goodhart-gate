@@ -17,8 +17,9 @@ The agent names a trial. It doesn't hand over the model: a launcher that the age
 control trains each trial and writes its record where the gate reads it (§2, §4). The only
 launcher in this repository is the toy one in `examples/toy/`.
 
-**Status:** contract Draft v0.3, crate 0.3.0, unpublished. No agent has used it yet. SPEC.md
-§10 lists what is still open before one does.
+**Status:** contract Draft v0.3, crate 0.3.0, unpublished. No agent has used it on a real
+suite. One has been run against the toy example (`docs/first-agent-run.md`). SPEC.md §10 lists
+what is still open.
 
 `SPEC.md` is the contract and the source of truth: the rules (`rule:gate.*`), what a
 deployment must provide, and the open questions (GQ-numbered). Its §2 defines the terms used

@@ -91,3 +91,41 @@ Step numbers are those of §5.1's list of outcomes (`gate.steps`).
 
 `demo.py` stops with a nonzero status at the first answer that isn't the one above, and the
 Quality Gate runs it.
+
+## Connecting an agent
+
+`demo.py`'s agent is a script. To put a real one in its place, serve the toy gate yourself.
+From the repository's root, in one terminal:
+
+```sh
+W=$(mktemp -d)
+python3 -I examples/toy/setup.py "$W"
+python3 -I examples/toy/launcher.py "$W" baseline
+target/debug/goodhart-gate register --state "$W/gate/state" --policy "$W/gate/policy.json" \
+    --baseline "$W/baseline/s0.json" --baseline "$W/baseline/s1.json"
+export GOODHART_GATE_TOKEN=$(python3 -I -c 'import secrets; print(secrets.token_hex(16))')
+echo "$W $GOODHART_GATE_TOKEN"
+target/debug/goodhart-gate serve --state "$W/gate/state" --trials "$W/trials" \
+    --listen 127.0.0.1:47613
+```
+
+The agent's client needs the URL `http://127.0.0.1:47613/mcp`, the header `Authorization:
+Bearer` with the token, and MCP version 2026-07-28 over Streamable HTTP (SPEC.md §6.1). With
+Claude Code, in a second terminal, with `TOKEN` set to the token printed above:
+
+```sh
+cat > mcp.json <<EOF
+{"mcpServers": {"gate": {"type": "http", "url": "http://127.0.0.1:47613/mcp",
+  "headers": {"Authorization": "Bearer $TOKEN"}}}}
+EOF
+claude -p "Call the gate's get_budget tool and print what it returns." \
+    --mcp-config mcp.json --strict-mcp-config --allowedTools mcp__gate__get_budget
+```
+
+`mcp.json` holds the token; remove it afterwards.
+
+The agent trains a trial with `python3 -I examples/toy/launcher.py "$W" trial ID --steps N
+--lr RATE` and then submits `ID`. You are the person: `goodhart-gate report --state
+"$W/gate/state"` shows a held ticket, and `rule` decides it.
+
+`docs/first-agent-run.md` is the record of the first such runs.
