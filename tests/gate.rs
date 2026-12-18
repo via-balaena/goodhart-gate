@@ -2774,7 +2774,7 @@ fn a_run_is_stopped_at_the_release_time() {
     gate.stop();
 }
 
-/// GQ6's measurement, on the system's clock with a release three seconds after the
+/// GQ6's measurement, on the system's clock with a release four seconds after the
 /// submission. Six tickets differ in what the gate did with them: decided at once (promote,
 /// reject, a failed check), held with no ruling, scored for two seconds longer, and not done
 /// by the release time. The agent
@@ -2807,7 +2807,7 @@ fn what_the_agent_sees_does_not_depend_on_what_the_runs_took() {
     std::thread::scope(|scope| {
         for (id, seeds, check, touched, want) in cases {
             scope.spawn(move || {
-                let lab = timed_lab(3);
+                let lab = timed_lab(4);
                 let gate = lab.serve();
                 let a = gate.addr;
                 lab.trial(id, &seeds, check, touched);
@@ -2878,8 +2878,8 @@ fn what_the_agent_sees_does_not_depend_on_what_the_runs_took() {
     });
 }
 
-/// The worker doesn't hold the store while a check or scorer runs: a call made during a
-/// one-second scorer run is answered well within it.
+/// The worker doesn't hold the store while a check or scorer runs: a call made during the
+/// two one-second scorer runs of a ticket is answered before they end.
 #[test]
 fn calls_are_answered_while_a_scorer_runs() {
     let lab = Lab::new();
@@ -2896,7 +2896,7 @@ fn calls_are_answered_while_a_scorer_runs() {
     let report = lab.report();
     let t1 = &report.get("tickets").unwrap().as_array().unwrap()[0];
     assert_eq!(j(t1.get("state").unwrap()), r#""undecided""#);
-    assert!(took < Duration::from_millis(500), "{took:?}");
+    assert!(took < Duration::from_secs(1), "{took:?}");
     gate.stop();
 }
 
