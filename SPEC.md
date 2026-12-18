@@ -1,6 +1,6 @@
 # goodhart-gate: a gate between an optimizer and its held-out evaluations
 
-**Status:** Draft v0.4 (see §11 changelog)
+**Status:** Draft v0.5 (see §11 changelog)
 **Home:** the repository `via-balaena/goodhart-gate` (owner, 2026-12-17). It depends on no Brightfield crate.
 **Code:** this crate. Its conformance vectors are in `vectors/`. A vector counts only when this crate and an independent reference in Python, `scripts/check.py`, agree on it (GQ8). It uses Unix process groups (`src/runner.rs`), so it builds on Unix only.
 
@@ -174,10 +174,10 @@ Let k be `seeds`, η be `margin` and B be the best (§5.2).
 
 ### 5.3 Order
 
-- Tickets get their outcomes strictly in ticket order. A held ticket keeps every later ticket undecided, with none of its checks or scorers run, until a person rules it or it lapses (`gate.lapse`). `rule:gate.ticket-order`
+- Tickets get their outcomes strictly in ticket order. A ticket's work is the hashing of its files, its checks and scorers, and its outcome. The gate starts it at the release time of the ticket before it (§5.6), or when it accepts the ticket if that is later. What became of the ticket before it makes no difference: rejected, held, ruled or lapsed, the next ticket's work starts at the same time. The first ticket's work starts when it is accepted. `rule:gate.ticket-order`
 - **State comes from the log.** The gate keeps no state that its log doesn't hold. After a restart it rebuilds its state from the log, and reruns the checks and scorers of any undecided ticket.
   - The server and the operator commands each take an exclusive lock on the log file while they read it and append to it. Each reads the lines appended since it last read before it acts.
-  - The gate uses a log only when every line passes `verify-log`'s checks (§8) and its entries agree with each other, as `State::apply` in `src/store.rs` checks them (GQ16): for example, an outcome only for the first undecided ticket, a ruling only for a held one, and each of them only before its ticket's release time. Otherwise the server answers 503 to every request that passes §6.1's `Origin` and token checks, the operator commands other than `verify-log` refuse, and neither writes to the log. Once a person repairs the log, the operator commands work again; a server that found it broken answers 503 until it is restarted.
+  - The gate uses a log only when every line passes `verify-log`'s checks (§8) and its entries agree with each other, as `State::apply` in `src/store.rs` checks them (GQ16): for example, an outcome only for the first undecided ticket, a ruling only for a held one, each of them only before its ticket's release time, and an outcome no sooner than the release time of the ticket before it. Otherwise the server answers 503 to every request that passes §6.1's `Origin` and token checks, the operator commands other than `verify-log` refuse, and neither writes to the log. Once a person repairs the log, the operator commands work again; a server that found it broken answers 503 until it is restarted.
   - A server holds an exclusive lock on the file `server.lock` in the state directory while it runs. A second server on the same directory is refused.
 
   `rule:gate.state-from-log`
@@ -344,7 +344,7 @@ This crate's code can't check these. Escape tests run from inside the agent's sa
 - **D8. One environment.** The operator commands score baselines in their own process, with its environment; the server scores trials in its own. Both see the same values for the variables `env` names.
 - **D9. Runs stop with the server.** A scorer or check still running when the server's process is killed keeps running, and after a restart the ticket's runs start again beside it. Run the server where its runs are stopped with it, such as in its own container.
 - **D10. The target is an average, from a scorer that repeats.** For each checkpoint, the target's value is the mean, over the suite's `held_out.items` held-out examples, of one score per example, each within the target's range. For the scorer that prints the target, the same checkpoint and the same data give the same value on every run, and it keeps nothing from one run to the next.
-- **D11. Room before the release time.** `release_seconds` is longer than hashing the files of the slowest honest ticket and running its checks and scorers take together, plus the time a person needs to learn of a hold and rule it, or to rescore it and have it run again. A ticket that gets less is a reject (`gate.lapse`). The same number is the least time between two decisions the agent gets (§5.6).
+- **D11. Room before the release time.** `release_seconds` is longer than hashing the files of the slowest honest ticket and running its checks and scorers take together, plus the time a person needs to learn of a hold and rule it, or to rescore it and have it run again. A ticket that gets less is a reject (`gate.lapse`). A ticket accepted before the one ahead of it is released has exactly `release_seconds` (`gate.ticket-order`). The same number is the least time between two decisions the agent gets (§5.6).
 - **D12. A steady clock.** The gate's time follows the system's clock on the gate's machine (§5.6). The gate does not check that it is steady. A clock set forward releases and lapses tickets early, and what the gate wrote or answered then can't be undone. One entry written with the clock ahead holds the gate's time at that entry's time until the clock reaches it: the UTC day of `per_day` stands still with it, and no command ends that (`gate::an_entry_written_with_the_clock_ahead_holds_the_gates_time`). A lapse that only `report` showed, or only the worker acted on, is in no entry, and a clock set back after it undoes it (`gate::a_clock_set_back_undoes_a_lapse_no_entry_recorded`).
 
 ## 10. Open questions
@@ -354,10 +354,10 @@ Each entry says what settles it and when. These questions are the gate's own and
 Nine entries say "before an agent first uses the gate on anything but the toy example" (`examples/toy/`). The owner said on 2026-12-18 that runs on the toy example are fine before then, and declined that day to make the call on the entries marked "Settled by: the owner". Who settles those is not decided; they are left as written.
 
 - **GQ1. Transport.** Settled (owner, 2026-12-11): Streamable HTTP (§6.1). A stdio bridge that starts nothing inside the sandbox can be added if a client needs one.
-- **GQ2. Budgets per lineage.** The supplied design also caps evaluations per trial lineage. An agent can start a new lineage, which may make such a cap empty. Version 0.4 caps per epoch and per day only.
+- **GQ2. Budgets per lineage.** The supplied design also caps evaluations per trial lineage. An agent can start a new lineage, which may make such a cap empty. Version 0.5 caps per epoch and per day only.
   - Settled by: the owner.
   - When: before an agent first uses the gate on anything but the toy example.
-- **GQ3. More than one target.** Version 0.4 has exactly one target. Other metrics can be guards.
+- **GQ3. More than one target.** Version 0.5 has exactly one target. Other metrics can be guards.
   - Settled by: the owner, when a suite needs a second target.
 - **GQ4. Thresholdout.** The owner chose Ladder-style decisions on 2026-12-11. Thresholdout answers from the training set unless that answer differs from the holdout's by more than a noisy threshold, and then gives the holdout's answer with Laplace noise added (arXiv 1506.02629, Section 4.1). It would need its own rules and vectors.
   - Settled by: the owner.
@@ -367,7 +367,10 @@ Nine entries say "before an agent first uses the gate on anything but the toy ex
   - When: before an agent first uses the gate on anything but the toy example.
 - **GQ6. Timing.** Since version 0.4 an answer's contents change only at a ticket's release time, and a ticket with no promote by then is a reject (`gate.release`, `gate.lapse`). How long an answer takes is not hidden, and not settled:
   - An answer waits while the worker writes a run's entry or an outcome to the log. `gate::measure_answers_while_runs_end` prints it. In three runs on one machine (macOS, loopback, a debug build), 13, 18 and 21 of 24 run entries had an answer slower than 1.5 times the median within 30 ms of them, and 5, 16 and 15 slow answers, of 5,200 to 5,600 answers, were near none. So an agent that asks back to back may learn when a ticket's runs end. Whether it can tell from that which check failed is not measured.
-  - **A hold shows when a second ticket waits behind it.** The second ticket's runs start when the first has an outcome, or at a held first ticket's release time, and the answers then wait as above. `gate::measure_answers_with_a_ticket_behind_a_hold`, one run, same machine: the second ticket had 3 run entries from the first's release time on for 12 of 12 held tickets and none for 12 of 12 rejected ones, and "the slowest of the ten answers from the release time on is above 1.3 times the `pending` answers" told held from rejected for 22 of 24. Version 0.4 does not change this.
+  - **A hold with a second ticket accepted behind it.** Before version 0.5 the second ticket's runs started when the first had an outcome, or at a held first ticket's release time, and that showed. Since version 0.5 they start at the first ticket's release time either way (`gate.ticket-order`). Two measurements, of twelve held tickets and twelve rejected ones each, same machine. "Before" is with that change taken out of `src/server.rs` and `src/store.rs`. Each prints the rule that, picked after the fact, best tells held from rejected, and how many of 1,000 shufflings of which tickets were held do as well.
+    - `gate::measure_answers_with_a_ticket_behind_a_hold`: answers to `get_decision` from the release time on, one run each. The slowest of the first ten, less the `pending` median: right for 24 of 24 before (0 shufflings), 13 of 24 after (928). How many answers in 2.5 s were 2 ms over that median: 23 of 24 before (0), 16 of 24 after (132).
+    - `gate::measure_answers_with_no_token_while_runs_start`: requests with no token, which get 401 and no log entry, one run before and two after. Their median time: 22 of 24 before (0), 13 and 14 of 24 after (938, 743). How few came in 0.3 s: 19 of 24 before (11), 14 and 14 after (695, 709). The slowest, less the median: 13 of 24 before (922), 18 and 16 after (51, 249).
+    - Not measured: what a person's `rule` or `rescore` shows. A `rescore` runs a held ticket's scorers again, and nothing else does that.
   - The first answer that isn't `pending`, by `gate::measure_the_first_answer_at_the_release_time`, same machine, one run each. It asks whether "above 1.3 times the `pending` answers" tells a ticket that lapsed from one decided in time, for 48 tickets; 24 is what it gets when no ticket is above 1.3. A draft that wrote a log entry at a lapse: 47 of 48. A draft that wrote nothing, and copied its state only when a ticket had lapsed: 24 of 48 with small trial records, 47 of 48 with records that name 60,000 touched paths. With the state copied in every transaction: 25 and 24 of 48. Not measured: record sizes between those, many tickets, another machine, a network, an optimized build.
   - How long the gate takes to answer while a check or scorer uses its machine's processor or disk is not measured.
   - `pause`, and a server that is down, are both visible to the agent.
@@ -378,7 +381,7 @@ Nine entries say "before an agent first uses the gate on anything but the toy ex
   - Settled by: an experiment with an agent built to probe.
   - When: before an agent first uses the gate on anything but the toy example.
 - **GQ8. Vectors from two implementations.** Settled (owner, 2026-12-11): yes, for the parts a vector can pin. These are the operations of the files in `vectors/`, each of which both implementations run. The reference is `scripts/check.py`. Processes, HTTP and the state across calls have Rust tests only.
-- **GQ9. A jump with no matching change.** The supplied design holds a big jump on the evaluations that comes with no matching drop in validation loss. Version 0.4 holds on `gain_ceiling` only.
+- **GQ9. A jump with no matching change.** The supplied design holds a big jump on the evaluations that comes with no matching drop in validation loss. Version 0.5 holds on `gain_ceiling` only.
   - Settled by: the owner, on a rule a vector can pin.
   - When: before an agent first uses the gate on anything but the toy example.
 - **GQ10. Sealed suites.** The supplied design keeps a final set that is scored once, at release. A draft of version 0.1 had a sealed-suite command whose inputs, outputs and errors were unspecified (review of pull request #8), so it was left out.
@@ -388,7 +391,6 @@ Nine entries say "before an agent first uses the gate on anything but the toy ex
 - **GQ12. Flags.** A `flags` policy key: commands run on a trial's diff. A failure holds the ticket (`flagged`); a flag never rejects or promotes.
   - Order: deterministic flags first, such as GQ9's jump rule or a second, disjoint held-out set. A learned flag, such as a fine-tuned verifier like CLM (github.com/Contrastive-LM/CLM), only once rulings from real runs exist to train and measure it.
   - Costs:
-    - each false flag holds the queue until its release time (`gate.ticket-order`);
     - the agent writes what a flag reads;
     - a flagged ticket that no one rules in time is a reject (`gate.lapse`);
     - CLM truncates input past 2048 tokens by default, so a diff would be scored in chunks;
@@ -410,7 +412,7 @@ Nine entries say "before an agent first uses the gate on anything but the toy ex
 - **GQ17. Independent seeds.** Step 8 asks every seed to beat B, which means something only if the k checkpoints come from k independent runs. A trial's code writes its checkpoints before a record names them (D5), so it can make two of them the same file, by a copy or a link, or ignore its seed. The gate checks each checkpoint's hash, not whether two are the same file or how they were made: `gate::two_seeds_may_be_one_file` is a ticket decided `inconclusive` that becomes a `promote` when seed 1 is a link to seed 0.
   - Settled by: the owner, for example refusing a record with two equal `sha256`, or having the launcher rebuild a seed from its record.
   - When: before an agent first uses the gate on anything but the toy example.
-- **GQ18. A stated bound.** The policy records values that a bound of the Ladder paper's kind might use: `held_out.items`, the target's `range`, `margin`, and `budget`'s `total` and `promotions`. Which values such a bound needs, and whether one holds for this gate, is not known. Version 0.4 states no bound, and `report` computes none. The paper's Theorem 3.1 (arXiv 1502.04585) is about its own mechanism. The last step of its proof, on page 7, is about the submission with the smallest true loss, for which the Ladder always releases an estimate. Here a failed check, a guard, step 8, the promote cap or a ruling can keep that submission from being promoted.
+- **GQ18. A stated bound.** The policy records values that a bound of the Ladder paper's kind might use: `held_out.items`, the target's `range`, `margin`, and `budget`'s `total` and `promotions`. Which values such a bound needs, and whether one holds for this gate, is not known. Version 0.5 states no bound, and `report` computes none. The paper's Theorem 3.1 (arXiv 1502.04585) is about its own mechanism. The last step of its proof, on page 7, is about the submission with the smallest true loss, for which the Ladder always releases an estimate. Here a failed check, a guard, step 8, the promote cap or a ruling can keep that submission from being promoted.
   - Settled by: a formula that a vector can pin, with each assumption it needs written as a deployment requirement, and a simulation that plants a known case and counts what the gate does with it.
   - When: before any document of the gate's states a number.
 - **GQ19. What a bound would assume that nothing here requires.**
@@ -421,7 +423,7 @@ Nine entries say "before an agent first uses the gate on anything but the toy ex
     - `checks` may be empty, so a policy may have no decontamination check.
   - Settled by: the owner, as rules or deployment requirements.
   - When: with GQ18.
-- **GQ20. A cap on held tickets.** Settled (Claude, 2026-12-18; the changelog says on what footing): none. Since version 0.4 a held ticket keeps later tickets undecided only until its release time (`gate.lapse`).
+- **GQ20. A cap on held tickets.** Settled (Claude, 2026-12-18; the changelog says on what footing): none. Since version 0.5 a held ticket keeps no later ticket waiting: each ticket's work starts at the release time of the one before it (`gate.ticket-order`).
 - **GQ21. A lapse can't be undone.** A ticket that is held at its release time, or whose runs aren't done by then (a slow run, a server that was down), is a reject for good (`gate.lapse`). Nothing tells a person that a ticket is held but `report`. Whether a person should be able to promote such a ticket later, what the agent would then see, and how a person learns of a hold in time, are open.
   - Settled by: a decision, recorded with who made it.
   - When: not set.
@@ -430,6 +432,14 @@ Nine entries say "before an agent first uses the gate on anything but the toy ex
   - When: not set.
 
 ## 11. Changelog
+
+**v0.5**
+- Claude chose this design on 2026-12-18. The owner had agreed that day to work on what GQ6 showed of a hold. The design was not put to the owner before it was built.
+- `gate.ticket-order`: a ticket's work starts at the release time of the ticket before it, or when the ticket is accepted if that is later, whatever became of the ticket before it. Before, it started when the ticket before it had an outcome, so a second ticket's runs came at once behind a reject and at the release time behind a hold. An agent could tell the two apart by the times of its answers, and of requests with no token (GQ6).
+- A log with an outcome sooner than the release time of the ticket before it is refused (`gate.state-from-log`). A v0.4 log in which a ticket got its outcome that soon is refused under v0.5.
+- When the agent gets a decision is unchanged. A ticket accepted before the one ahead of it is released now has exactly `release_seconds` for its runs and a person's ruling (D11).
+- §10: GQ6's entry on a hold is rewritten with both measurements, before and after; GQ12 loses a cost; GQ20's reason is updated; GQ2, GQ3, GQ9 and GQ18 say "Version 0.5".
+- Tried and not kept: holding every answer to a set time. It hid the slow answers, and requests with no token still told a hold from a reject. Its code is not in the tree, so this can't be rerun from it.
 
 **v0.4**
 - Claude decided these on 2026-12-18. The owner had said on 2026-12-17 that Claude would decide the design questions then in front of them, asking only for an interface the owner can follow, and on 2026-12-18 declined to make the call on §10's entries marked for the owner. That those words cover this design is Claude's reading.

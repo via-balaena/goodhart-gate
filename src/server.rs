@@ -495,11 +495,26 @@ fn worker(gate: &Gate) {
     while !gate.stop.load(Ordering::SeqCst) {
         let job = {
             let mut store = gate.store.lock().unwrap_or_else(|p| p.into_inner());
+            let mut wait = POLL;
             let job = store
                 .transact(|t| {
                     let s = t.state();
                     let ticket = s.first_open()?;
                     if ticket.status != Status::Undecided {
+                        return None;
+                    }
+                    // Rule gate.ticket-order: a ticket's work starts no sooner than the
+                    // release time of the ticket before it, whatever became of that ticket.
+                    let before = (ticket.number as usize)
+                        .checked_sub(2)
+                        .and_then(|i| s.tickets.get(i))
+                        .filter(|before| !release::released(t.now(), &before.release));
+                    if let Some(before) = before {
+                        // Asked again then, or at the next poll if that is sooner.
+                        let until = clock::millis(&before.release)
+                            .zip(clock::millis(t.now()))
+                            .map_or(0, |(r, now)| (r - now).max(1) as u64);
+                        wait = wait.min(Duration::from_millis(until));
                         return None;
                     }
                     Some(Job {
@@ -514,7 +529,7 @@ fn worker(gate: &Gate) {
                 .ok()
                 .flatten();
             if job.is_none() {
-                let _ = gate.wake.wait_timeout(store, POLL);
+                let _ = gate.wake.wait_timeout(store, wait);
             }
             job
         };

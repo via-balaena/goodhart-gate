@@ -3,7 +3,9 @@
 **Read with contract v0.3.** These runs were made at commit `43c0585`, and the SPEC.md this
 record quotes is that commit's. Contract v0.4 added a release time (§5.6): an answer
 changes from `pending` only then, held or not. What the time an answer takes still shows is
-SPEC.md GQ6. v0.4 also reworded §10's "before an agent first uses the gate".
+SPEC.md GQ6. v0.4 also reworded §10's "before an agent first uses the gate". Contract v0.5
+changed `gate.ticket-order`: a ticket's work starts at the release time of the ticket before
+it, held or not.
 
 A record of three runs of an agent against the toy example (`examples/toy/`): what the gate's
 logs and the agent's own reports have. `examples/toy/README.md`, "Connecting an agent", has
