@@ -33,6 +33,9 @@ pub struct Epoch {
     pub guard_baselines: BTreeMap<String, OverK>,
     pub accepted_ids: BTreeSet<String>,
     pub accepted: u64,
+    /// Its promotes, by step 9 and by rulings, from its outcome and ruling entries (rule
+    /// `gate.caps`).
+    pub promotes: u64,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -89,6 +92,7 @@ impl State {
         Some(Standing {
             best: e.best,
             guard_baselines: e.guard_baselines.clone(),
+            promotes: e.promotes,
         })
     }
 
@@ -134,6 +138,7 @@ impl State {
                     guard_baselines,
                     accepted_ids: BTreeSet::new(),
                     accepted: 0,
+                    promotes: 0,
                 });
             }
             "pause" => self.paused = true,
@@ -171,23 +176,31 @@ impl State {
             "outcome" => {
                 let n = int(b, "ticket")?;
                 let first = self.first_open().map(|t| t.number);
-                let t = self.ticket_mut(n)?;
+                let t = ticket_mut(&mut self.tickets, n)?;
                 if t.status != Status::Undecided || first != Some(n) {
                     return Err("an outcome for a ticket that isn't the first undecided".into());
                 }
                 let results = results_from(b.get("results").ok_or("results")?)?;
                 let best = decimal::parse_written(&string(b, "best")?).ok_or("best")?;
-                let epoch = t.epoch;
+                let e = &mut self.epochs[t.epoch as usize - 1];
+                // Rule gate.caps: the count of promotes comes from the log, and no entry takes
+                // it past `budget.promotions`.
                 t.status = match string(b, "outcome")?.as_str() {
                     "hold" => Status::Held {
                         hold: Hold::parse(&string(b, "hold")?).ok_or("hold")?,
                         results,
                     },
-                    "promote" => Status::Decided {
-                        outcome: Outcome::Promote,
-                        best,
-                        ruled: false,
-                    },
+                    "promote" => {
+                        if e.promotes >= e.policy.promotions {
+                            return Err("a promote past budget.promotions".into());
+                        }
+                        e.promotes += 1;
+                        Status::Decided {
+                            outcome: Outcome::Promote,
+                            best,
+                            ruled: false,
+                        }
+                    }
                     "reject" => Status::Decided {
                         outcome: Outcome::Reject,
                         best,
@@ -200,12 +213,12 @@ impl State {
                     },
                     _ => return Err("outcome".into()),
                 };
-                self.epochs[epoch as usize - 1].best = best;
+                e.best = best;
             }
             "ruling" => {
                 let n = int(b, "ticket")?;
                 let best = decimal::parse_written(&string(b, "best")?).ok_or("best")?;
-                let t = self.ticket_mut(n)?;
+                let t = ticket_mut(&mut self.tickets, n)?;
                 if !matches!(t.status, Status::Held { .. }) {
                     return Err("a ruling on a ticket that isn't held".into());
                 }
@@ -214,16 +227,22 @@ impl State {
                     "reject" => Outcome::Reject,
                     _ => return Err("ruling".into()),
                 };
-                let epoch = t.epoch;
+                let e = &mut self.epochs[t.epoch as usize - 1];
+                if outcome == Outcome::Promote {
+                    if e.promotes >= e.policy.promotions {
+                        return Err("a promote past budget.promotions".into());
+                    }
+                    e.promotes += 1;
+                }
                 t.status = Status::Decided {
                     outcome,
                     best,
                     ruled: true,
                 };
-                self.epochs[epoch as usize - 1].best = best;
+                e.best = best;
             }
             "rescore" => {
-                let t = self.ticket_mut(int(b, "ticket")?)?;
+                let t = ticket_mut(&mut self.tickets, int(b, "ticket")?)?;
                 match t.status {
                     Status::Held { hold, .. } if hold.rescorable() => t.status = Status::Undecided,
                     _ => {
@@ -236,12 +255,13 @@ impl State {
         }
         Ok(())
     }
+}
 
-    fn ticket_mut(&mut self, n: u64) -> Result<&mut Ticket, String> {
-        n.checked_sub(1)
-            .and_then(|i| self.tickets.get_mut(i as usize))
-            .ok_or_else(|| format!("no ticket {n}"))
-    }
+/// Ticket `n` of `tickets`, borrowed apart from the epochs.
+fn ticket_mut(tickets: &mut [Ticket], n: u64) -> Result<&mut Ticket, String> {
+    n.checked_sub(1)
+        .and_then(|i| tickets.get_mut(i as usize))
+        .ok_or_else(|| format!("no ticket {n}"))
 }
 
 fn int(v: &Value, k: &str) -> Result<u64, String> {

@@ -8,13 +8,27 @@ pub struct Budget {
     pub today_left: u64,
 }
 
+/// The policy's `budget`, as §5.4 reads it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Limits {
+    pub total: u64,
+    pub per_day: u64,
+    pub promotions: u64,
+}
+
 /// `in_epoch` is how many submissions the current epoch has accepted; `today` how many the
-/// current UTC day has accepted, across all epochs.
-pub fn budget(total: u64, per_day: u64, in_epoch: u64, today: u64) -> Budget {
-    let total_left = total.saturating_sub(in_epoch);
-    let today_left = total_left.min(per_day.saturating_sub(today));
+/// current UTC day has accepted, across all epochs; `promotes` how many promotes the current
+/// epoch has, ruled ones included.
+pub fn budget(limits: Limits, in_epoch: u64, today: u64, promotes: u64) -> Budget {
+    let open = promotes < limits.promotions;
+    let total_left = if open {
+        limits.total.saturating_sub(in_epoch)
+    } else {
+        0
+    };
+    let today_left = total_left.min(limits.per_day.saturating_sub(today));
     Budget {
-        accept: in_epoch < total && today < per_day,
+        accept: open && in_epoch < limits.total && today < limits.per_day,
         total_left,
         today_left,
     }
@@ -56,14 +70,19 @@ mod tests {
 
     #[test]
     fn today_left_is_never_more_than_total_left() {
+        let limits = |total, per_day| Limits {
+            total,
+            per_day,
+            promotions: 1,
+        };
         assert_eq!(
-            budget(5, 10, 4, 0),
+            budget(limits(5, 10), 4, 0, 0),
             Budget {
                 accept: true,
                 total_left: 1,
                 today_left: 1
             }
         );
-        assert!(!budget(5, 2, 1, 2).accept);
+        assert!(!budget(limits(5, 2), 1, 2, 0).accept);
     }
 }

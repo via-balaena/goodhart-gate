@@ -216,8 +216,15 @@ def file_path(p):
 
 # ------------------------------------------------------------------ policy (§3)
 
-POLICY_KEYS = ["target", "margin", "guards", "seeds", "budget", "gain_ceiling",
+POLICY_KEYS = ["target", "margin", "guards", "seeds", "budget", "held_out", "gain_ceiling",
                "protected_paths", "scorers", "checks", "env", "timeout_seconds"]
+BUDGET_KEYS = ["total", "per_day", "promotions"]
+
+
+def in_range(value, bounds):
+    """Rule gate.range: at least low and at most high."""
+    low, high = bounds
+    return low <= value <= high
 
 
 def policy(data):
@@ -226,12 +233,27 @@ def policy(data):
     if not exactly(v, POLICY_KEYS):
         raise Refused("keys")
 
+    def bounds(r):
+        """Rule gate.range: {"low", "high"}, two decimals, low less than high."""
+        if not exactly(r, ["low", "high"]):
+            raise Refused("range")
+        low, high = decimal(r["low"]), decimal(r["high"])
+        if low is None or high is None or not low[0] < high[0]:
+            raise Refused("range")
+        return low[0], high[0]
+
+    def at_least_1(x, what):
+        n = integer(x)
+        if n is None or n < 1:
+            raise Refused(what)
+        return n
+
     def metric(m, keys):
         if not exactly(m, keys) or not isinstance(m["name"], str) or m["name"] == "":
             raise Refused("metric")
         if m["direction"] not in ("lower", "higher") or not isinstance(m["direction"], str):
             raise Refused("direction")
-        return {"name": m["name"], "direction": m["direction"]}
+        return {"name": m["name"], "direction": m["direction"], "range": bounds(m["range"])}
 
     def positive(x):
         d = decimal(x)
@@ -245,12 +267,13 @@ def policy(data):
             raise Refused("argv")
         return a
 
-    out = {"target": metric(v["target"], ["name", "direction"]), "margin": positive(v["margin"])}
+    out = {"target": metric(v["target"], ["name", "direction", "range"]),
+           "margin": positive(v["margin"])}
     if not isinstance(v["guards"], list):
         raise Refused("guards")
     out["guards"] = []
     for g in v["guards"]:
-        m = metric(g, ["name", "direction", "tolerance"])
+        m = metric(g, ["name", "direction", "tolerance", "range"])
         t = decimal(g["tolerance"])
         if t is None or t[0] < 0:
             raise Refused("tolerance")
@@ -260,13 +283,13 @@ def policy(data):
     if seeds is None or not 1 <= seeds <= 1000:
         raise Refused("seeds")
     out["seeds"] = seeds
-    if not exactly(v["budget"], ["total", "per_day"]):
+    if not exactly(v["budget"], BUDGET_KEYS):
         raise Refused("budget")
-    for k in ("total", "per_day"):
-        n = integer(v["budget"][k])
-        if n is None or n < 1:
-            raise Refused(k)
-        out[k] = n
+    for k in BUDGET_KEYS:
+        out[k] = at_least_1(v["budget"][k], k)
+    if not exactly(v["held_out"], ["items"]):
+        raise Refused("held_out")
+    out["held_out_items"] = at_least_1(v["held_out"]["items"], "items")
     out["gain_ceiling"] = positive(v["gain_ceiling"])
     if out["gain_ceiling"][0] <= out["margin"][0]:
         raise Refused("gain_ceiling")
@@ -427,7 +450,11 @@ def op_submit(inp):
     if len(record["checkpoints"]) != integer(inp["seeds"]):
         return refused("trial")
     b = {k: integer(x) for k, x in inp["budget"].items()}
-    if not (b["in_epoch"] < b["total"] and b["today"] < b["per_day"]):
+    assert exactly(b, ["total", "per_day", "promotions", "in_epoch", "today", "promotes"])
+    # §5.4: the epoch accepts none once it has `promotions` promotes, and at most `total`; the
+    # day accepts at most `per_day`.
+    if not (b["promotes"] < b["promotions"] and b["in_epoch"] < b["total"]
+            and b["today"] < b["per_day"]):
         return refused("budget")
     return {"answer": "accepted"}
 
@@ -453,8 +480,10 @@ def op_budget(inp):
     now = utc_date(inp["now"])
     in_epoch = sum(1 for a in inp["accepted"] if integer(a["epoch"]) == epoch)
     today = sum(1 for a in inp["accepted"] if utc_date(a["time"]) == now)
-    total_left = max(total - in_epoch, 0)
-    return {"accept": in_epoch < total and today < per_day,
+    # `promotes` is the count of the current epoch's promotes (rule gate.caps).
+    closed = integer(inp["promotes"]) >= integer(inp["promotions"])
+    total_left = 0 if closed else max(total - in_epoch, 0)
+    return {"accept": not closed and in_epoch < total and today < per_day,
             "total_left": total_left,
             "today_left": max(min(total_left, per_day - today), 0)}
 
@@ -485,6 +514,24 @@ def op_scorer_output(inp):
     if not all(decimal(x) is not None for x in v.values()):
         return error
     return {"outcome": "values", "values": dict(v)}
+
+
+def op_scorer_range(inp):
+    """Rules gate.scorer-io and gate.range: each run of one of a policy's scorers. A value for
+    the target or a guard that doesn't lie in that metric's range makes its run an error."""
+    p = policy(from_bytes(inp["policy"]))
+    metrics = p["scorers"][integer(inp["scorer"])]["metrics"]
+    ranged = {m["name"]: m["range"] for m in [p["target"]] + p["guards"]}
+    results = []
+    for run in inp["runs"]:
+        assert exactly(run, ["exit", "timed_out", "stdout"])
+        r = op_scorer_output({"metrics": metrics, **run})
+        if r["outcome"] == "values" and not all(in_range(decimal(text)[0], ranged[name])
+                                                for name, text in r["values"].items()
+                                                if name in ranged):
+            r = {"outcome": "error"}
+        results.append(r)
+    return {"results": results}
 
 
 def op_check_status(inp):
@@ -571,7 +618,8 @@ def op_log_redact(inp):
 
 
 def op_decide(inp):
-    """§5.1's steps (rule gate.steps) and rule gate.held's conditions."""
+    """§5.1's steps (rule gate.steps) and rule gate.held's conditions. `promotes` is the count
+    of the epoch's promotes as it stands when the ticket gets its outcome (rule gate.caps)."""
     p = policy(from_bytes(inp["policy"]))
     k = p["seeds"]
     margin, digits = p["margin"]
@@ -582,6 +630,7 @@ def op_decide(inp):
     for name, vals in inp["guard_baselines"].items():
         assert len(vals) == k
         baselines[name] = sum((decimal(x)[0] for x in vals), Fraction(0)) / k
+    promotes = integer(inp["promotes"])
     checks = inp["checks"]
     runs = [r for scorer in inp["scorers"] for r in scorer]
     values = {}
@@ -601,7 +650,8 @@ def op_decide(inp):
         return all(better(tdir, v, best, margin) for v in values[target])
 
     may = (all(c == "pass" for c in checks) and complete and guards_hold()
-           and better(tdir, mean(target), best, margin) and seeds_better())
+           and better(tdir, mean(target), best, margin) and seeds_better()
+           and promotes < p["promotions"])
 
     def result(outcome, step, status, hold=None, b=best):
         return {"outcome": outcome, "hold": hold, "step": step, "best": write_result(b, digits),
@@ -625,7 +675,9 @@ def op_decide(inp):
         return result("hold", 7, "pending", "gain-ceiling")
     if not seeds_better():
         return result("inconclusive", 8, "reject")  # GQ7: the agent sees reject
-    return result("promote", 9, "promote", b=round_to(mean(target), margin, tdir))
+    if promotes < p["promotions"]:
+        return result("promote", 9, "promote", b=round_to(mean(target), margin, tdir))
+    return result("reject", 10, "reject")
 
 
 OPERATIONS = {
@@ -637,6 +689,7 @@ OPERATIONS = {
     "budget": op_budget,
     "count": op_count,
     "scorer-output": op_scorer_output,
+    "scorer-range": op_scorer_range,
     "check-status": op_check_status,
     "path.under": op_path_under,
     "log.verify": op_log_verify,

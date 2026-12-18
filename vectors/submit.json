@@ -23,8 +23,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -51,8 +53,10 @@
         "budget": {
           "total": 1,
           "per_day": 1,
+          "promotions": 3,
           "in_epoch": 1,
-          "today": 1
+          "today": 1,
+          "promotes": 0
         }
       },
       "expected": {
@@ -80,8 +84,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -110,8 +116,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -141,8 +149,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -171,8 +181,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -201,8 +213,10 @@
         "budget": {
           "total": 1,
           "per_day": 1,
+          "promotions": 3,
           "in_epoch": 1,
-          "today": 1
+          "today": 1,
+          "promotes": 0
         }
       },
       "expected": {
@@ -232,8 +246,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -264,8 +280,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -296,8 +314,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -327,8 +347,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -357,8 +379,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -385,8 +409,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -415,8 +441,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -447,8 +475,10 @@
         "budget": {
           "total": 1,
           "per_day": 1,
+          "promotions": 3,
           "in_epoch": 1,
-          "today": 1
+          "today": 1,
+          "promotes": 0
         }
       },
       "expected": {
@@ -478,8 +508,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -508,8 +540,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -538,8 +572,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -566,8 +602,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -596,8 +634,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -626,8 +666,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -656,8 +698,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -686,8 +730,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -716,8 +762,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -746,8 +794,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -777,8 +827,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -808,8 +860,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -838,8 +892,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -866,8 +922,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -896,8 +954,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -927,8 +987,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -958,8 +1020,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -989,8 +1053,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 10,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -1020,8 +1086,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 3,
-          "today": 5
+          "today": 5,
+          "promotes": 0
         }
       },
       "expected": {
@@ -1050,8 +1118,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 9,
-          "today": 4
+          "today": 4,
+          "promotes": 0
         }
       },
       "expected": {
@@ -1078,8 +1148,10 @@
         "budget": {
           "total": 1,
           "per_day": 1,
+          "promotions": 3,
           "in_epoch": 1,
-          "today": 1
+          "today": 1,
+          "promotes": 0
         }
       },
       "expected": {
@@ -1110,8 +1182,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -1143,8 +1217,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -1176,8 +1252,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -1209,8 +1287,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -1242,8 +1322,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -1275,8 +1357,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -1308,8 +1392,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -1342,8 +1428,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -1374,8 +1462,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -1407,8 +1497,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         },
         "token": "tok-9f2e"
       },
@@ -1441,8 +1533,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         },
         "token": "tok-9f2e"
       },
@@ -1475,8 +1569,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         },
         "token": "tok-9f2e"
       },
@@ -1509,8 +1605,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         },
         "token": "tok-9f2e"
       },
@@ -1540,8 +1638,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -1571,8 +1671,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -1601,8 +1703,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         }
       },
       "expected": {
@@ -1632,8 +1736,10 @@
         "budget": {
           "total": 10,
           "per_day": 5,
+          "promotions": 3,
           "in_epoch": 0,
-          "today": 0
+          "today": 0,
+          "promotes": 0
         },
         "token": "sha256"
       },
@@ -1643,6 +1749,237 @@
         }
       },
       "note": "The bytes don't hold the token; the member names do, once their escapes are read."
+    },
+    {
+      "id": "budget-promotions",
+      "rules": [
+        "gate.refusals",
+        "gate.budget"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "promotions": 3,
+          "in_epoch": 3,
+          "today": 1,
+          "promotes": 3
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "budget"
+        }
+      },
+      "note": "The epoch has its 3 promotes; total and per_day aren't reached."
+    },
+    {
+      "id": "budget-promotions-last-one",
+      "rules": [
+        "gate.budget"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "promotions": 3,
+          "in_epoch": 3,
+          "today": 1,
+          "promotes": 2
+        }
+      },
+      "expected": {
+        "answer": "accepted"
+      }
+    },
+    {
+      "id": "bad-record-before-promotions",
+      "rules": [
+        "gate.refusals"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},\"notes\":\"\"}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "promotions": 3,
+          "in_epoch": 3,
+          "today": 1,
+          "promotes": 3
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      },
+      "note": "A record that breaks gate.trial-record is refused as trial before the budget is consulted."
+    },
+    {
+      "id": "unavailable-before-promotions",
+      "rules": [
+        "gate.refusals"
+      ],
+      "input": {
+        "available": false,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "promotions": 3,
+          "in_epoch": 3,
+          "today": 1,
+          "promotes": 3
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "unavailable"
+        }
+      },
+      "note": "The epoch has its 3 promotes and the gate is unavailable: unavailable is first."
+    },
+    {
+      "id": "input-before-promotions",
+      "rules": [
+        "gate.refusals"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1",
+          "seed": 1
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "promotions": 3,
+          "in_epoch": 3,
+          "today": 1,
+          "promotes": 3
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "input"
+        }
+      },
+      "note": "The epoch has its 3 promotes and the arguments have an extra key: input is first."
+    },
+    {
+      "id": "budget-promotions-and-total",
+      "rules": [
+        "gate.refusals",
+        "gate.budget"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "promotions": 3,
+          "in_epoch": 10,
+          "today": 1,
+          "promotes": 3
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "budget"
+        }
+      },
+      "note": "The epoch has its 3 promotes and its 10 submissions."
+    },
+    {
+      "id": "checkpoint-count-before-promotions",
+      "rules": [
+        "gate.refusals"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "promotions": 3,
+          "in_epoch": 3,
+          "today": 1,
+          "promotes": 3
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      },
+      "note": "The epoch has its 3 promotes and the record has too few checkpoints for the policy's seeds: trial is first."
     }
   ]
 }

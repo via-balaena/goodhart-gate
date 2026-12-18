@@ -1,10 +1,14 @@
 //! Running scorers and checks (rules `gate.scorer-io`, `gate.check-io`, `gate.log-redact`,
 //! `gate.hash-before-run`), with /bin/sh and standard Unix tools.
 
+use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
 use goodhart_gate::decide::CheckResult;
 use goodhart_gate::runner;
+
+/// These runs have no policy, so no metric has a range (rule `gate.range`).
+const NO_RANGES: BTreeMap<String, goodhart_gate::policy::Range> = BTreeMap::new();
 
 /// The caps `gate.scorer-io` gives, written here rather than read from the crate, so that a
 /// change to the crate's constants fails these tests.
@@ -97,7 +101,7 @@ fn standard_error_held_open_is_a_scorer_error() {
     );
     assert!(ran.output_open);
     assert_eq!(ran.exit, Some(0));
-    assert_eq!(ran.scorer(&["loss".into()]), None);
+    assert_eq!(ran.scorer(&["loss".into()], &NO_RANGES), None);
     assert_eq!(
         ran.check(),
         CheckResult::Error,
@@ -127,7 +131,7 @@ fn output_held_open_keeps_what_was_read() {
         ran.logged_stdout(&[]).0.as_str(),
         Some(r#"{"loss":"1.50"}"#)
     );
-    assert_eq!(ran.scorer(&["loss".into()]), None);
+    assert_eq!(ran.scorer(&["loss".into()], &NO_RANGES), None);
 }
 
 /// Output that closes 4 seconds after the scorer exits, within the 5-second grace, isn't held
@@ -142,7 +146,7 @@ fn output_closed_within_the_grace_is_not_open() {
         Duration::from_secs(30),
     );
     assert!(!ran.output_open, "{:?}", start.elapsed());
-    assert!(ran.scorer(&["loss".into()]).is_some());
+    assert!(ran.scorer(&["loss".into()], &NO_RANGES).is_some());
     assert!(start.elapsed() < Duration::from_secs(5));
 }
 
@@ -168,7 +172,7 @@ fn a_timeout_kills_the_process_and_everything_it_started() {
         "{waited:?}"
     );
     assert_eq!(ran.check(), CheckResult::Error);
-    assert_eq!(ran.scorer(&["loss".into()]), None);
+    assert_eq!(ran.scorer(&["loss".into()], &NO_RANGES), None);
 }
 
 #[test]
@@ -187,7 +191,7 @@ fn a_process_left_running_after_the_scorer_exits_is_killed() {
         "{:?}",
         start.elapsed()
     );
-    assert!(ran.scorer(&["loss".into()]).is_some());
+    assert!(ran.scorer(&["loss".into()], &NO_RANGES).is_some());
 }
 
 #[test]
@@ -220,7 +224,7 @@ fn a_program_that_does_not_exist_is_an_error() {
     );
     assert!(ran.spawn_error.is_some());
     assert_eq!(ran.check(), CheckResult::Error);
-    assert_eq!(ran.scorer(&["loss".into()]), None);
+    assert_eq!(ran.scorer(&["loss".into()], &NO_RANGES), None);
 }
 
 #[test]
@@ -235,7 +239,7 @@ fn standard_output_past_the_cap_is_a_scorer_error() {
     assert!(ran.stdout_overflow());
     assert_eq!(ran.stdout.len(), STDOUT_CAP);
     assert_eq!(ran.stdout_total, n);
-    assert_eq!(ran.scorer(&["loss".into()]), None);
+    assert_eq!(ran.scorer(&["loss".into()], &NO_RANGES), None);
 }
 
 #[test]
@@ -280,7 +284,7 @@ fn standard_error_past_its_cap_is_dropped_and_counted() {
     assert_eq!(ran.stderr.len(), STDERR_CAP);
     assert_eq!(ran.logged_stderr(&[]).1, 10);
     assert!(
-        ran.scorer(&["loss".into()]).is_some(),
+        ran.scorer(&["loss".into()], &NO_RANGES).is_some(),
         "standard error doesn't matter"
     );
 }
