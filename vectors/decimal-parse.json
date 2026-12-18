@@ -1,0 +1,352 @@
+{
+  "op": "decimal.parse",
+  "vectors": [
+    {
+      "id": "zero",
+      "rules": [
+        "gate.decimal",
+        "gate.exact"
+      ],
+      "input": {
+        "text": "0"
+      },
+      "expected": {
+        "outcome": "accept",
+        "value": "0/1",
+        "digits": 0
+      },
+      "note": "An integer is written p/1."
+    },
+    {
+      "id": "trailing-zero-kept",
+      "rules": [
+        "gate.decimal",
+        "gate.exact"
+      ],
+      "input": {
+        "text": "1.50"
+      },
+      "expected": {
+        "outcome": "accept",
+        "value": "3/2",
+        "digits": 2
+      },
+      "note": "The value is 3/2; the two digits after the point are kept for rule gate.result-form."
+    },
+    {
+      "id": "one-digit",
+      "rules": [
+        "gate.decimal",
+        "gate.exact"
+      ],
+      "input": {
+        "text": "1.5"
+      },
+      "expected": {
+        "outcome": "accept",
+        "value": "3/2",
+        "digits": 1
+      }
+    },
+    {
+      "id": "whole-with-zero-fraction",
+      "rules": [
+        "gate.decimal",
+        "gate.exact"
+      ],
+      "input": {
+        "text": "12.000"
+      },
+      "expected": {
+        "outcome": "accept",
+        "value": "12/1",
+        "digits": 3
+      }
+    },
+    {
+      "id": "negative",
+      "rules": [
+        "gate.decimal",
+        "gate.exact"
+      ],
+      "input": {
+        "text": "-0.5"
+      },
+      "expected": {
+        "outcome": "accept",
+        "value": "-1/2",
+        "digits": 1
+      }
+    },
+    {
+      "id": "largest",
+      "rules": [
+        "gate.decimal",
+        "gate.exact"
+      ],
+      "input": {
+        "text": "999999999999.999999999999"
+      },
+      "expected": {
+        "outcome": "accept",
+        "value": "999999999999999999999999/1000000000000",
+        "digits": 12
+      }
+    },
+    {
+      "id": "most-negative",
+      "rules": [
+        "gate.decimal",
+        "gate.exact"
+      ],
+      "input": {
+        "text": "-999999999999.999999999999"
+      },
+      "expected": {
+        "outcome": "accept",
+        "value": "-999999999999999999999999/1000000000000",
+        "digits": 12
+      }
+    },
+    {
+      "id": "smallest-step",
+      "rules": [
+        "gate.decimal",
+        "gate.exact"
+      ],
+      "input": {
+        "text": "0.000000000001"
+      },
+      "expected": {
+        "outcome": "accept",
+        "value": "1/1000000000000",
+        "digits": 12
+      }
+    },
+    {
+      "id": "minus-zero",
+      "rules": [
+        "gate.decimal",
+        "gate.full-match"
+      ],
+      "input": {
+        "text": "-0"
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "A decimal with - whose value is zero is refused."
+    },
+    {
+      "id": "minus-zero-with-fraction",
+      "rules": [
+        "gate.decimal",
+        "gate.full-match"
+      ],
+      "input": {
+        "text": "-0.000"
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "leading-zero",
+      "rules": [
+        "gate.decimal",
+        "gate.full-match"
+      ],
+      "input": {
+        "text": "01"
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "point-without-fraction",
+      "rules": [
+        "gate.decimal",
+        "gate.full-match"
+      ],
+      "input": {
+        "text": "1."
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "fraction-without-whole",
+      "rules": [
+        "gate.decimal",
+        "gate.full-match"
+      ],
+      "input": {
+        "text": ".5"
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "exponent",
+      "rules": [
+        "gate.decimal",
+        "gate.full-match"
+      ],
+      "input": {
+        "text": "1e3"
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "plus-sign",
+      "rules": [
+        "gate.decimal",
+        "gate.full-match"
+      ],
+      "input": {
+        "text": "+1"
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "leading-space",
+      "rules": [
+        "gate.decimal",
+        "gate.full-match"
+      ],
+      "input": {
+        "text": " 1"
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "trailing-space",
+      "rules": [
+        "gate.decimal",
+        "gate.full-match"
+      ],
+      "input": {
+        "text": "1 "
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "trailing-newline",
+      "rules": [
+        "gate.decimal",
+        "gate.full-match"
+      ],
+      "input": {
+        "text": "1.5\n"
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "Whole-string match: a pattern ending in $ in Python's re also matches before a final newline."
+    },
+    {
+      "id": "thirteen-whole-digits",
+      "rules": [
+        "gate.decimal",
+        "gate.full-match"
+      ],
+      "input": {
+        "text": "1000000000000"
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "thirteen-fraction-digits",
+      "rules": [
+        "gate.decimal",
+        "gate.full-match"
+      ],
+      "input": {
+        "text": "0.1234567890123"
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "empty",
+      "rules": [
+        "gate.decimal",
+        "gate.full-match"
+      ],
+      "input": {
+        "text": ""
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "minus-only",
+      "rules": [
+        "gate.decimal",
+        "gate.full-match"
+      ],
+      "input": {
+        "text": "-"
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "arabic-indic-digit",
+      "rules": [
+        "gate.decimal",
+        "gate.full-match"
+      ],
+      "input": {
+        "text": "١"
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "[0-9] is ASCII digits only; \\d in Python's re matches every Unicode decimal digit."
+    },
+    {
+      "id": "underscore",
+      "rules": [
+        "gate.decimal",
+        "gate.full-match"
+      ],
+      "input": {
+        "text": "1_000"
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "Python's int() reads 1_000 as 1000."
+    },
+    {
+      "id": "comma",
+      "rules": [
+        "gate.decimal",
+        "gate.full-match"
+      ],
+      "input": {
+        "text": "1,5"
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    }
+  ]
+}

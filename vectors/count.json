@@ -1,0 +1,129 @@
+{
+  "op": "count",
+  "vectors": [
+    {
+      "id": "none",
+      "rules": [
+        "gate.count"
+      ],
+      "input": {
+        "promoted": []
+      },
+      "expected": {
+        "counts": []
+      }
+    },
+    {
+      "id": "one-reject",
+      "rules": [
+        "gate.count"
+      ],
+      "input": {
+        "promoted": [
+          false
+        ]
+      },
+      "expected": {
+        "counts": [
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "two-promotes",
+      "rules": [
+        "gate.count"
+      ],
+      "input": {
+        "promoted": [
+          true,
+          true
+        ]
+      },
+      "expected": {
+        "counts": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "note": "Ticket 2 counts from after ticket 1, the last promote below it, and includes itself."
+    },
+    {
+      "id": "mixed",
+      "rules": [
+        "gate.count"
+      ],
+      "input": {
+        "promoted": [
+          false,
+          true,
+          false,
+          true,
+          false
+        ]
+      },
+      "expected": {
+        "counts": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "promote-then-rejects",
+      "rules": [
+        "gate.count"
+      ],
+      "input": {
+        "promoted": [
+          true,
+          false,
+          false
+        ]
+      },
+      "expected": {
+        "counts": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ]
+      }
+    }
+  ]
+}

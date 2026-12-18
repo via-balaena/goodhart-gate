@@ -1,0 +1,173 @@
+{
+  "op": "path.under",
+  "vectors": [
+    {
+      "id": "child",
+      "rules": [
+        "gate.path"
+      ],
+      "input": {
+        "path": "data/x",
+        "entry": "data"
+      },
+      "expected": {
+        "path_valid": true,
+        "entry_valid": true,
+        "under": true
+      }
+    },
+    {
+      "id": "equal",
+      "rules": [
+        "gate.path"
+      ],
+      "input": {
+        "path": "data",
+        "entry": "data"
+      },
+      "expected": {
+        "path_valid": true,
+        "entry_valid": true,
+        "under": true
+      }
+    },
+    {
+      "id": "prefix-not-segment",
+      "rules": [
+        "gate.path"
+      ],
+      "input": {
+        "path": "database/x",
+        "entry": "data"
+      },
+      "expected": {
+        "path_valid": true,
+        "entry_valid": true,
+        "under": false
+      },
+      "note": "data covers data/x and not database/x."
+    },
+    {
+      "id": "shorter",
+      "rules": [
+        "gate.path"
+      ],
+      "input": {
+        "path": "dat",
+        "entry": "data"
+      },
+      "expected": {
+        "path_valid": true,
+        "entry_valid": true,
+        "under": false
+      }
+    },
+    {
+      "id": "parent-of-entry",
+      "rules": [
+        "gate.path"
+      ],
+      "input": {
+        "path": "data",
+        "entry": "data/x"
+      },
+      "expected": {
+        "path_valid": true,
+        "entry_valid": true,
+        "under": false
+      }
+    },
+    {
+      "id": "case",
+      "rules": [
+        "gate.path"
+      ],
+      "input": {
+        "path": "Data/x",
+        "entry": "data"
+      },
+      "expected": {
+        "path_valid": true,
+        "entry_valid": true,
+        "under": false
+      },
+      "note": "Byte for byte."
+    },
+    {
+      "id": "unicode",
+      "rules": [
+        "gate.path"
+      ],
+      "input": {
+        "path": "café/x",
+        "entry": "café"
+      },
+      "expected": {
+        "path_valid": true,
+        "entry_valid": true,
+        "under": true
+      }
+    },
+    {
+      "id": "entry-trailing-slash",
+      "rules": [
+        "gate.path"
+      ],
+      "input": {
+        "path": "data/x",
+        "entry": "data/"
+      },
+      "expected": {
+        "path_valid": true,
+        "entry_valid": false,
+        "under": null
+      }
+    },
+    {
+      "id": "path-dot",
+      "rules": [
+        "gate.path"
+      ],
+      "input": {
+        "path": "data/./x",
+        "entry": "data"
+      },
+      "expected": {
+        "path_valid": false,
+        "entry_valid": true,
+        "under": null
+      }
+    },
+    {
+      "id": "path-leading-slash",
+      "rules": [
+        "gate.path"
+      ],
+      "input": {
+        "path": "/data/x",
+        "entry": "data"
+      },
+      "expected": {
+        "path_valid": false,
+        "entry_valid": true,
+        "under": null
+      }
+    },
+    {
+      "id": "not-normalized",
+      "rules": [
+        "gate.path"
+      ],
+      "input": {
+        "path": "café/x",
+        "entry": "café"
+      },
+      "expected": {
+        "path_valid": true,
+        "entry_valid": true,
+        "under": false
+      },
+      "note": "Compared byte for byte: e and U+0301 isn't U+00E9."
+    }
+  ]
+}

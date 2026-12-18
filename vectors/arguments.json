@@ -1,0 +1,212 @@
+{
+  "op": "arguments",
+  "vectors": [
+    {
+      "id": "ticket",
+      "rules": [
+        "gate.agent-surface"
+      ],
+      "input": {
+        "tool": "get_decision",
+        "arguments": {
+          "ticket": 3
+        }
+      },
+      "expected": {
+        "ticket": 3
+      }
+    },
+    {
+      "id": "ticket-zero",
+      "rules": [
+        "gate.agent-surface"
+      ],
+      "input": {
+        "tool": "get_decision",
+        "arguments": {
+          "ticket": 0
+        }
+      },
+      "expected": {
+        "ticket": 0
+      },
+      "note": "A well-formed input; no ticket is numbered 0, so the tool answers {\"refused\": \"ticket\"}."
+    },
+    {
+      "id": "ticket-string",
+      "rules": [
+        "gate.agent-surface",
+        "gate.json"
+      ],
+      "input": {
+        "tool": "get_decision",
+        "arguments": {
+          "ticket": "3"
+        }
+      },
+      "expected": {
+        "refused": "input"
+      }
+    },
+    {
+      "id": "ticket-fraction",
+      "rules": [
+        "gate.agent-surface",
+        "gate.json"
+      ],
+      "input": {
+        "tool": "get_decision",
+        "arguments": {
+          "ticket": 3.0
+        }
+      },
+      "expected": {
+        "refused": "input"
+      }
+    },
+    {
+      "id": "ticket-exponent",
+      "rules": [
+        "gate.agent-surface",
+        "gate.json"
+      ],
+      "input": {
+        "tool": "get_decision",
+        "arguments": {
+          "ticket": 1e2
+        }
+      },
+      "expected": {
+        "refused": "input"
+      }
+    },
+    {
+      "id": "ticket-negative",
+      "rules": [
+        "gate.agent-surface",
+        "gate.json"
+      ],
+      "input": {
+        "tool": "get_decision",
+        "arguments": {
+          "ticket": -1
+        }
+      },
+      "expected": {
+        "refused": "input"
+      }
+    },
+    {
+      "id": "ticket-too-large",
+      "rules": [
+        "gate.agent-surface",
+        "gate.json"
+      ],
+      "input": {
+        "tool": "get_decision",
+        "arguments": {
+          "ticket": 9007199254740992
+        }
+      },
+      "expected": {
+        "refused": "input"
+      }
+    },
+    {
+      "id": "ticket-extra-key",
+      "rules": [
+        "gate.agent-surface"
+      ],
+      "input": {
+        "tool": "get_decision",
+        "arguments": {
+          "ticket": 3,
+          "verbose": true
+        }
+      },
+      "expected": {
+        "refused": "input"
+      }
+    },
+    {
+      "id": "ticket-missing",
+      "rules": [
+        "gate.agent-surface"
+      ],
+      "input": {
+        "tool": "get_decision",
+        "arguments": {}
+      },
+      "expected": {
+        "refused": "input"
+      }
+    },
+    {
+      "id": "budget-empty",
+      "rules": [
+        "gate.agent-surface"
+      ],
+      "input": {
+        "tool": "get_budget",
+        "arguments": {}
+      },
+      "expected": {
+        "outcome": "accept"
+      }
+    },
+    {
+      "id": "budget-extra",
+      "rules": [
+        "gate.agent-surface"
+      ],
+      "input": {
+        "tool": "get_budget",
+        "arguments": {
+          "epoch": 1
+        }
+      },
+      "expected": {
+        "refused": "input"
+      }
+    },
+    {
+      "id": "history-array",
+      "rules": [
+        "gate.agent-surface"
+      ],
+      "input": {
+        "tool": "get_history",
+        "arguments": []
+      },
+      "expected": {
+        "refused": "input"
+      }
+    },
+    {
+      "id": "history-empty",
+      "rules": [
+        "gate.agent-surface"
+      ],
+      "input": {
+        "tool": "get_history",
+        "arguments": {}
+      },
+      "expected": {
+        "outcome": "accept"
+      }
+    },
+    {
+      "id": "budget-null",
+      "rules": [
+        "gate.agent-surface"
+      ],
+      "input": {
+        "tool": "get_budget",
+        "arguments": null
+      },
+      "expected": {
+        "refused": "input"
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# One compiler for every machine and for CI: the release Brightfield pinned when this crate
+# moved out of it (via-balaena/brightfield@7aabf8c, rust-toolchain.toml). Bump it in its own
+# commit.
+[toolchain]
+channel = "1.96.0"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

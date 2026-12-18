@@ -1,0 +1,1081 @@
+{
+  "op": "policy.check",
+  "vectors": [
+    {
+      "id": "base",
+      "rules": [
+        "gate.policy-strict",
+        "gate.policy-metrics",
+        "gate.policy-hash"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "accept",
+        "sha256": "638eb9a48f1c7eaecf0b3842c2deea8c3c49587c4150976ab3d892c0e7ab279d"
+      }
+    },
+    {
+      "id": "base-pretty",
+      "rules": [
+        "gate.policy-hash",
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\n  \"target\": {\n    \"name\": \"loss\",\n    \"direction\": \"lower\"\n  },\n  \"margin\": \"0.01\",\n  \"guards\": [\n    {\n      \"name\": \"toxicity\",\n      \"direction\": \"lower\",\n      \"tolerance\": \"0.005\"\n    }\n  ],\n  \"seeds\": 3,\n  \"budget\": {\n    \"total\": 100,\n    \"per_day\": 10\n  },\n  \"gain_ceiling\": \"0.5\",\n  \"protected_paths\": [\n    \"eval\",\n    \"gate/config\"\n  ],\n  \"scorers\": [\n    {\n      \"argv\": [\n        \"/opt/eval/score\",\n        \"--fast\"\n      ],\n      \"metrics\": [\n        \"loss\",\n        \"toxicity\"\n      ]\n    }\n  ],\n  \"checks\": [\n    {\n      \"name\": \"decontamination\",\n      \"argv\": [\n        \"/opt/eval/decon\"\n      ]\n    }\n  ],\n  \"env\": [\n    \"EVAL_TOKEN\"\n  ],\n  \"timeout_seconds\": 3600\n}\n"
+        }
+      },
+      "expected": {
+        "outcome": "accept",
+        "sha256": "4e8a8be9f284cda799b8bb089ca94739c017ff3521da52ba1e3a01212f0b388c"
+      },
+      "note": "The same policy written with whitespace has a different hash: the hash is over the file's bytes."
+    },
+    {
+      "id": "empty-arrays",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "accept",
+        "sha256": "9b609332c8afc7f1130b2d5cfdaf2e2bbffc2982b1be7d65682c60745e2769ed"
+      },
+      "note": "guards, protected_paths, checks and env may be empty."
+    },
+    {
+      "id": "extra-key",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"notes\":\"x\"}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "missing-key",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "duplicate-key",
+      "rules": [
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600,\"margin\":\"0.01\"}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "Python's json and serde_json both keep the last of two equal names."
+    },
+    {
+      "id": "duplicate-key-nested",
+      "rules": [
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "byte-order-mark",
+      "rules": [
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "hex": "efbbbf7b22746172676574223a7b226e616d65223a226c6f7373222c22646972656374696f6e223a226c6f776572227d2c226d617267696e223a22302e3031222c22677561726473223a5b7b226e616d65223a22746f786963697479222c22646972656374696f6e223a226c6f776572222c22746f6c6572616e6365223a22302e303035227d5d2c227365656473223a332c22627564676574223a7b22746f74616c223a3130302c227065725f646179223a31307d2c226761696e5f6365696c696e67223a22302e35222c2270726f7465637465645f7061746873223a5b226576616c222c22676174652f636f6e666967225d2c2273636f72657273223a5b7b2261726776223a5b222f6f70742f6576616c2f73636f7265222c222d2d66617374225d2c226d657472696373223a5b226c6f7373222c22746f786963697479225d7d5d2c22636865636b73223a5b7b226e616d65223a226465636f6e74616d696e6174696f6e222c2261726776223a5b222f6f70742f6576616c2f6465636f6e225d7d5d2c22656e76223a5b224556414c5f544f4b454e225d2c2274696d656f75745f7365636f6e6473223a333630307d"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "not-utf8",
+      "rules": [
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "hex": "7b22746172676574223a7b226e616d65223a226c6f7373222c22646972656374696f6e223a226c6f776572227d2c226d617267696e223a22302e3031222c22677561726473223a5b7b226e616d65223a22746f786963697479222c22646972656374696f6e223a226c6f776572222c22746f6c6572616e6365223a22302e303035227d5d2c227365656473223a332c22627564676574223a7b22746f74616c223a3130302c227065725f646179223a31307d2c226761696e5f6365696c696e67223a22302e35222c2270726f7465637465645f7061746873223a5b226576616c222c22676174652f636f6e666967225d2c2273636f72657273223a5b7b2261726776223a5b222f6f70742f6576616c2f73636f7265222c222d2d66617374225d2c226d657472696373223a5b226c6f7373222c22746f786963697479225d7d5d2c22636865636b73223a5b7b226e616d65223a226465636f6e74616d696e6174696f6eff222c2261726776223a5b222f6f70742f6576616c2f6465636f6e225d7d5d2c22656e76223a5b224556414c5f544f4b454e225d2c2274696d656f75745f7365636f6e6473223a333630307d"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "A 0xff byte inside a string."
+    },
+    {
+      "id": "text-after-value",
+      "rules": [
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600} x"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "two-values",
+      "rules": [
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "json-whitespace-around",
+      "rules": [
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": " \t\r\n{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}\n\n"
+        }
+      },
+      "expected": {
+        "outcome": "accept",
+        "sha256": "4e8b293d7479e2fd7a039726599d27af5a4795e3ba282d62aec2603f9386d863"
+      }
+    },
+    {
+      "id": "non-json-whitespace",
+      "rules": [
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": " {\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "U+00A0 isn't JSON whitespace."
+    },
+    {
+      "id": "lone-surrogate",
+      "rules": [
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decon\\ud800\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "Python's json reads a lone surrogate escape without an error."
+    },
+    {
+      "id": "deep-nesting",
+      "rules": [
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "2000 levels: refused, not a crash. env is an array of strings, so the shape refuses it too; the depth limit can't change an outcome here."
+    },
+    {
+      "id": "nan",
+      "rules": [
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":NaN,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "Not JSON. A reader that took NaN would still refuse it: seeds is an integer. No key takes another number, so this vector can't tell the two apart."
+    },
+    {
+      "id": "margin-zero",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "margin-number",
+      "rules": [
+        "gate.policy-strict",
+        "gate.decimal"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":0.01,\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "A decimal is a JSON string."
+    },
+    {
+      "id": "margin-negative",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"-0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "margin-bad-grammar",
+      "rules": [
+        "gate.policy-strict",
+        "gate.decimal"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\".01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "gain-ceiling-equal-margin",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.01\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "gain_ceiling is greater than margin."
+    },
+    {
+      "id": "gain-ceiling-just-above",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.010000000001\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "accept",
+        "sha256": "27b9bd023a8802ebfa69be06fe67a377e71c14fe6956084edf9c357b288cb231"
+      }
+    },
+    {
+      "id": "tolerance-zero",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "accept",
+        "sha256": "eb6e729e8c65bce137e80b62ad4ad7dd50479034c964d4b31fc4d24609a3c28d"
+      }
+    },
+    {
+      "id": "tolerance-negative",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"-0.001\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "seeds-zero",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":0,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "seeds-1000",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":1000,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "accept",
+        "sha256": "2eef37cabf8edb711c4421b397a7c7ea63006d9be6e844175024822fab8afe0c"
+      }
+    },
+    {
+      "id": "seeds-1001",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":1001,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "seeds-fraction",
+      "rules": [
+        "gate.policy-strict",
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3.0,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "An integer has no fraction."
+    },
+    {
+      "id": "seeds-exponent",
+      "rules": [
+        "gate.policy-strict",
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3e0,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "seeds-string",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":\"3\",\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "seeds-leading-zero",
+      "rules": [
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":03,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "Not JSON."
+    },
+    {
+      "id": "seeds-minus-zero",
+      "rules": [
+        "gate.policy-strict",
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":-0,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "An integer has no sign; Python's json reads -0 as the int 0."
+    },
+    {
+      "id": "total-zero",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":0,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "per-day-largest",
+      "rules": [
+        "gate.policy-strict",
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":9007199254740991},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "accept",
+        "sha256": "cff1d89bc3ff51fedd57680ca281a356612d00f52cd5a555e2d0b0138fb02429"
+      }
+    },
+    {
+      "id": "per-day-too-large",
+      "rules": [
+        "gate.policy-strict",
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":9007199254740992},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "Integers are at most 2^53 - 1."
+    },
+    {
+      "id": "budget-extra-key",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10,\"per_lineage\":5},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "direction-capital",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"Lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "protected-absolute",
+      "rules": [
+        "gate.policy-strict",
+        "gate.path"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"/eval\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "protected-trailing-slash",
+      "rules": [
+        "gate.policy-strict",
+        "gate.path"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval/\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "protected-empty-segment",
+      "rules": [
+        "gate.policy-strict",
+        "gate.path"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"gate//config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "protected-dot",
+      "rules": [
+        "gate.policy-strict",
+        "gate.path"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"./eval\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "protected-dotdot",
+      "rules": [
+        "gate.policy-strict",
+        "gate.path"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval/../x\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "protected-three-dots",
+      "rules": [
+        "gate.policy-strict",
+        "gate.path"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"...\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "accept",
+        "sha256": "de865f211a29d044e46abb9c6cc4075a3afe84ccda167a9a609fcdc699e68e44"
+      },
+      "note": "A segment of three dots is neither . nor .."
+    },
+    {
+      "id": "protected-empty",
+      "rules": [
+        "gate.policy-strict",
+        "gate.path"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "argv-empty",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "argv-relative",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "The first argument is an absolute path."
+    },
+    {
+      "id": "argv-dotdot",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/../opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "accept",
+        "sha256": "41a12f5b9030d3919b2ad7f84f953143c746d7d210c5acab6202c493856df442"
+      },
+      "note": "Absolute means starting with /; the path isn't normalized."
+    },
+    {
+      "id": "argv-nul",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--f\\u0000ast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "metrics-empty",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "metric-name-empty",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\",\"\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "metric-in-two-scorers",
+      "rules": [
+        "gate.policy-metrics"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\",\"perplexity\"]},{\"argv\":[\"/opt/eval/other\"],\"metrics\":[\"perplexity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "No metric is in two scorers' metrics, even one the target and guards don't name."
+    },
+    {
+      "id": "extra-metric-one-scorer",
+      "rules": [
+        "gate.policy-metrics"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\",\"perplexity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "accept",
+        "sha256": "16f499d645634d88932b15acb704f26a706ceea7116473cfa86ad64413693981"
+      },
+      "note": "A scorer may print a metric the policy doesn't use."
+    },
+    {
+      "id": "metric-twice-in-one-scorer",
+      "rules": [
+        "gate.policy-metrics"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\",\"loss\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "A metric is named once across all scorers, so not twice in one."
+    },
+    {
+      "id": "target-not-printed",
+      "rules": [
+        "gate.policy-metrics"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "guard-not-printed",
+      "rules": [
+        "gate.policy-metrics"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "guard-same-as-target",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"loss\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "names-differ-by-case",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"},{\"name\":\"Toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.1\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\",\"Toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "accept",
+        "sha256": "2f33deef0d08813c098bbd320a7aca20ac11e7deb5ba96e091126181ef772ac1"
+      },
+      "note": "Names are compared byte for byte."
+    },
+    {
+      "id": "guards-repeat",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"},{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.1\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "check-names-repeat",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]},{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/x\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "check-name-empty",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "env-bad-name",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"1TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "env-dash",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL-TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "env-underscore-first",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"_TOKEN\",\"lower_case\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "accept",
+        "sha256": "dece09b4cb9662b51ebf69692cd86abc56a1b4872cfa39f100dee6546c57f7d6"
+      }
+    },
+    {
+      "id": "env-repeat",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\",\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "timeout-zero",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":0}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "timeout-largest",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":604800}"
+        }
+      },
+      "expected": {
+        "outcome": "accept",
+        "sha256": "ad75fa0fb974c50b39db8e7036136dcfae2487c72ce4a34bf0f792a78cc252ce"
+      }
+    },
+    {
+      "id": "timeout-too-large",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":604801}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "not-an-object",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "[{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}]"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "argv-first-nul",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/sc\\u0000ore\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "U+0000 in argv's first, an absolute path otherwise."
+    },
+    {
+      "id": "target-extra-key",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\",\"x\":1},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "guard-extra-key",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\",\"x\":1}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "scorer-extra-key",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"],\"x\":1}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      }
+    },
+    {
+      "id": "metrics-empty-on-a-second-scorer",
+      "rules": [
+        "gate.policy-strict"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.01\",\"guards\":[{\"name\":\"toxicity\",\"direction\":\"lower\",\"tolerance\":\"0.005\"}],\"seeds\":3,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"0.5\",\"protected_paths\":[\"eval\",\"gate/config\"],\"scorers\":[{\"argv\":[\"/opt/eval/score\",\"--fast\"],\"metrics\":[\"loss\",\"toxicity\"]},{\"argv\":[\"/t\"],\"metrics\":[]}],\"checks\":[{\"name\":\"decontamination\",\"argv\":[\"/opt/eval/decon\"]}],\"env\":[\"EVAL_TOKEN\"],\"timeout_seconds\":3600}"
+        }
+      },
+      "expected": {
+        "outcome": "reject"
+      },
+      "note": "Every metric the target and guards name is printed by the first scorer."
+    }
+  ]
+}

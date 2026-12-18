@@ -1,0 +1,230 @@
+{
+  "op": "budget",
+  "vectors": [
+    {
+      "id": "fresh",
+      "rules": [
+        "gate.budget"
+      ],
+      "input": {
+        "total": 10,
+        "per_day": 3,
+        "epoch": 1,
+        "accepted": [],
+        "now": "2026-12-11T12:00:00.000Z"
+      },
+      "expected": {
+        "accept": true,
+        "total_left": 10,
+        "today_left": 3
+      }
+    },
+    {
+      "id": "today-limited-by-total",
+      "rules": [
+        "gate.budget"
+      ],
+      "input": {
+        "total": 2,
+        "per_day": 5,
+        "epoch": 1,
+        "accepted": [],
+        "now": "2026-12-11T12:00:00.000Z"
+      },
+      "expected": {
+        "accept": true,
+        "total_left": 2,
+        "today_left": 2
+      }
+    },
+    {
+      "id": "per-day-reached",
+      "rules": [
+        "gate.budget"
+      ],
+      "input": {
+        "total": 10,
+        "per_day": 2,
+        "epoch": 1,
+        "accepted": [
+          {
+            "epoch": 1,
+            "time": "2026-12-11T01:00:00.000Z"
+          },
+          {
+            "epoch": 1,
+            "time": "2026-12-11T02:00:00.000Z"
+          }
+        ],
+        "now": "2026-12-11T23:00:00.000Z"
+      },
+      "expected": {
+        "accept": false,
+        "total_left": 8,
+        "today_left": 0
+      }
+    },
+    {
+      "id": "new-utc-day",
+      "rules": [
+        "gate.budget"
+      ],
+      "input": {
+        "total": 10,
+        "per_day": 2,
+        "epoch": 1,
+        "accepted": [
+          {
+            "epoch": 1,
+            "time": "2026-12-11T23:59:59.999Z"
+          },
+          {
+            "epoch": 1,
+            "time": "2026-12-11T23:59:59.999Z"
+          }
+        ],
+        "now": "2026-12-12T00:00:00.000Z"
+      },
+      "expected": {
+        "accept": true,
+        "total_left": 8,
+        "today_left": 2
+      },
+      "note": "The day changes at 00:00 UTC."
+    },
+    {
+      "id": "total-counts-this-epoch",
+      "rules": [
+        "gate.budget"
+      ],
+      "input": {
+        "total": 3,
+        "per_day": 10,
+        "epoch": 2,
+        "accepted": [
+          {
+            "epoch": 1,
+            "time": "2026-12-10T01:00:00.000Z"
+          },
+          {
+            "epoch": 1,
+            "time": "2026-12-10T01:00:00.000Z"
+          },
+          {
+            "epoch": 1,
+            "time": "2026-12-10T01:00:00.000Z"
+          },
+          {
+            "epoch": 1,
+            "time": "2026-12-10T01:00:00.000Z"
+          },
+          {
+            "epoch": 1,
+            "time": "2026-12-10T01:00:00.000Z"
+          }
+        ],
+        "now": "2026-12-11T00:00:00.000Z"
+      },
+      "expected": {
+        "accept": true,
+        "total_left": 3,
+        "today_left": 3
+      }
+    },
+    {
+      "id": "per-day-counts-every-epoch",
+      "rules": [
+        "gate.budget"
+      ],
+      "input": {
+        "total": 10,
+        "per_day": 3,
+        "epoch": 2,
+        "accepted": [
+          {
+            "epoch": 1,
+            "time": "2026-12-11T01:00:00.000Z"
+          },
+          {
+            "epoch": 1,
+            "time": "2026-12-11T02:00:00.000Z"
+          },
+          {
+            "epoch": 2,
+            "time": "2026-12-11T03:00:00.000Z"
+          }
+        ],
+        "now": "2026-12-11T04:00:00.000Z"
+      },
+      "expected": {
+        "accept": false,
+        "total_left": 9,
+        "today_left": 0
+      },
+      "note": "A UTC day's limit counts submissions across all epochs."
+    },
+    {
+      "id": "per-day-lowered",
+      "rules": [
+        "gate.budget"
+      ],
+      "input": {
+        "total": 10,
+        "per_day": 2,
+        "epoch": 2,
+        "accepted": [
+          {
+            "epoch": 1,
+            "time": "2026-12-11T01:00:00.000Z"
+          },
+          {
+            "epoch": 1,
+            "time": "2026-12-11T01:00:00.000Z"
+          },
+          {
+            "epoch": 1,
+            "time": "2026-12-11T01:00:00.000Z"
+          },
+          {
+            "epoch": 1,
+            "time": "2026-12-11T01:00:00.000Z"
+          }
+        ],
+        "now": "2026-12-11T05:00:00.000Z"
+      },
+      "expected": {
+        "accept": false,
+        "total_left": 10,
+        "today_left": 0
+      },
+      "note": "today_left is never less than 0."
+    },
+    {
+      "id": "total-reached",
+      "rules": [
+        "gate.budget"
+      ],
+      "input": {
+        "total": 2,
+        "per_day": 10,
+        "epoch": 1,
+        "accepted": [
+          {
+            "epoch": 1,
+            "time": "2026-12-09T00:00:00.000Z"
+          },
+          {
+            "epoch": 1,
+            "time": "2026-12-10T00:00:00.000Z"
+          }
+        ],
+        "now": "2026-12-11T00:00:00.000Z"
+      },
+      "expected": {
+        "accept": false,
+        "total_left": 0,
+        "today_left": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,1648 @@
+{
+  "op": "submit",
+  "vectors": [
+    {
+      "id": "accepted",
+      "rules": [
+        "gate.refusals",
+        "gate.trial-record",
+        "gate.trial-id"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": "accepted"
+      }
+    },
+    {
+      "id": "unavailable-first",
+      "rules": [
+        "gate.refusals"
+      ],
+      "input": {
+        "available": false,
+        "arguments": {
+          "wrong": 1
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 1,
+          "per_day": 1,
+          "in_epoch": 1,
+          "today": 1
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "unavailable"
+        }
+      },
+      "note": "When the gate is unavailable, that is the answer, whatever else is wrong."
+    },
+    {
+      "id": "input-empty-object",
+      "rules": [
+        "gate.refusals"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {},
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "input"
+        }
+      }
+    },
+    {
+      "id": "input-not-string",
+      "rules": [
+        "gate.refusals"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": 5
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "input"
+        }
+      }
+    },
+    {
+      "id": "input-extra-key",
+      "rules": [
+        "gate.refusals"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1",
+          "priority": 1
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "input"
+        }
+      }
+    },
+    {
+      "id": "input-array",
+      "rules": [
+        "gate.refusals"
+      ],
+      "input": {
+        "available": true,
+        "arguments": [
+          "t1"
+        ],
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "input"
+        }
+      }
+    },
+    {
+      "id": "input-before-budget",
+      "rules": [
+        "gate.refusals"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": 5
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 1,
+          "per_day": 1,
+          "in_epoch": 1,
+          "today": 1
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "input"
+        }
+      }
+    },
+    {
+      "id": "id-capital",
+      "rules": [
+        "gate.refusals",
+        "gate.trial-id"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "T1"
+        },
+        "records": {
+          "T1": {
+            "text": "{\"trial_id\":\"T1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/T1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/T1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/T1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "id-traversal",
+      "rules": [
+        "gate.refusals",
+        "gate.trial-id",
+        "gate.full-match"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "../x"
+        },
+        "records": {
+          "../x": {
+            "text": "{\"trial_id\":\"../x\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/x/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/x/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/x/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      },
+      "note": "The ID is checked before any file is read. The record is otherwise valid and names the same ID."
+    },
+    {
+      "id": "id-trailing-newline",
+      "rules": [
+        "gate.trial-id",
+        "gate.full-match"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1\n"
+        },
+        "records": {
+          "t1\n": {
+            "text": "{\"trial_id\":\"t1\\n\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      },
+      "note": "The record names the same ID, newline included, so only the ID's form refuses it."
+    },
+    {
+      "id": "id-64-chars",
+      "rules": [
+        "gate.trial-id"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "records": {
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+            "text": "{\"trial_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "id-63-chars",
+      "rules": [
+        "gate.trial-id"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "records": {
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+            "text": "{\"trial_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": "accepted"
+      }
+    },
+    {
+      "id": "id-leading-dash",
+      "rules": [
+        "gate.trial-id"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "-t1"
+        },
+        "records": {
+          "-t1": {
+            "text": "{\"trial_id\":\"-t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/-t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/-t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/-t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "no-record",
+      "rules": [
+        "gate.refusals"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t2"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "accepted-before",
+      "rules": [
+        "gate.refusals"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [
+          "t1"
+        ],
+        "seeds": 2,
+        "budget": {
+          "total": 1,
+          "per_day": 1,
+          "in_epoch": 1,
+          "today": 1
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      },
+      "note": "A repeat is refused as trial before the budget is consulted."
+    },
+    {
+      "id": "record-id-differs",
+      "rules": [
+        "gate.trial-record"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t9\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "record-extra-key",
+      "rules": [
+        "gate.trial-record"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},\"notes\":\"\"}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "record-parent-ok",
+      "rules": [
+        "gate.trial-record"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":\"t0\",\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": "accepted"
+      }
+    },
+    {
+      "id": "record-parent-bad",
+      "rules": [
+        "gate.trial-record"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":\"T0\",\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "record-checkpoint-relative",
+      "rules": [
+        "gate.trial-record"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"ckpt/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "record-sha-uppercase",
+      "rules": [
+        "gate.trial-record"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/c/s0\",\"sha256\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"},{\"path\":\"/c/s1\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "record-sha-63",
+      "rules": [
+        "gate.trial-record"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/c/s0\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/c/s1\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "record-checkpoint-paths-repeat",
+      "rules": [
+        "gate.trial-record"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/c/s0\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/c/s0\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "record-too-many-checkpoints",
+      "rules": [
+        "gate.refusals"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s2.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "record-too-few-checkpoints",
+      "rules": [
+        "gate.refusals"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "record-touched-absolute",
+      "rules": [
+        "gate.trial-record",
+        "gate.path"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"/src/a.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "record-touched-dotdot",
+      "rules": [
+        "gate.trial-record",
+        "gate.path"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/../eval/a.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "record-touched-empty",
+      "rules": [
+        "gate.trial-record"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": "accepted"
+      }
+    },
+    {
+      "id": "record-manifest-relative",
+      "rules": [
+        "gate.trial-record"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"d/m.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "record-manifest-no-sha",
+      "rules": [
+        "gate.trial-record"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/d/m.json\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "record-bom",
+      "rules": [
+        "gate.trial-record",
+        "gate.json"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "hex": "efbbbf7b22747269616c5f6964223a227431222c22706172656e745f6964223a6e756c6c2c22636865636b706f696e7473223a5b7b2270617468223a222f636b70742f74312f73302e62696e222c22736861323536223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161227d2c7b2270617468223a222f636b70742f74312f73312e62696e222c22736861323536223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161227d5d2c22746f75636865645f7061746873223a5b227372632f6d6f64656c2e7273225d2c22646174615f6d616e6966657374223a7b2270617468223a222f646174612f74312f6d616e69666573742e6a736f6e222c22736861323536223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161227d7d"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "record-duplicate-key",
+      "rules": [
+        "gate.trial-record",
+        "gate.json"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},\"touched_paths\":[]}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "budget-total",
+      "rules": [
+        "gate.refusals",
+        "gate.budget"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 10,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "budget"
+        }
+      }
+    },
+    {
+      "id": "budget-per-day",
+      "rules": [
+        "gate.refusals",
+        "gate.budget"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 3,
+          "today": 5
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "budget"
+        }
+      }
+    },
+    {
+      "id": "budget-last-one",
+      "rules": [
+        "gate.budget"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 9,
+          "today": 4
+        }
+      },
+      "expected": {
+        "answer": "accepted"
+      }
+    },
+    {
+      "id": "bad-record-before-budget",
+      "rules": [
+        "gate.refusals"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s2.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 1,
+          "per_day": 1,
+          "in_epoch": 1,
+          "today": 1
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "id-underscore",
+      "rules": [
+        "gate.refusals",
+        "gate.trial-record",
+        "gate.trial-id"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t_1"
+        },
+        "records": {
+          "t_1": {
+            "text": "{\"trial_id\":\"t_1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      },
+      "note": "`_` isn't in gate.trial-id's grammar."
+    },
+    {
+      "id": "checkpoint-path-nul",
+      "rules": [
+        "gate.refusals",
+        "gate.trial-record",
+        "gate.trial-id"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0\\u0000.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      },
+      "note": "A checkpoint path with U+0000, written as an escape."
+    },
+    {
+      "id": "manifest-path-nul",
+      "rules": [
+        "gate.refusals",
+        "gate.trial-record",
+        "gate.trial-id"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest\\u0000.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      },
+      "note": "A data manifest path with U+0000."
+    },
+    {
+      "id": "checkpoint-path-empty-segment",
+      "rules": [
+        "gate.refusals",
+        "gate.trial-record",
+        "gate.trial-id"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1//s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      },
+      "note": "`//`: the path after `/` isn't a path of gate.path, so one file can't be named twice."
+    },
+    {
+      "id": "checkpoint-path-dot",
+      "rules": [
+        "gate.refusals",
+        "gate.trial-record",
+        "gate.trial-id"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/./t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      },
+      "note": "A `.` segment."
+    },
+    {
+      "id": "manifest-path-dotdot",
+      "rules": [
+        "gate.refusals",
+        "gate.trial-record",
+        "gate.trial-id"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/x/../t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      },
+      "note": "A `..` segment."
+    },
+    {
+      "id": "checkpoint-path-trailing-slash",
+      "rules": [
+        "gate.refusals",
+        "gate.trial-record",
+        "gate.trial-id"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin/\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      },
+      "note": "A `/` at the end."
+    },
+    {
+      "id": "record-exactly-1-mib",
+      "rules": [
+        "gate.refusals",
+        "gate.trial-record",
+        "gate.trial-id"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}",
+            "pad_to": 1048576
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": "accepted"
+      },
+      "note": "The record padded with JSON whitespace to 1 MiB."
+    },
+    {
+      "id": "record-1-mib-and-1",
+      "rules": [
+        "gate.refusals",
+        "gate.trial-record",
+        "gate.trial-id"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}",
+            "pad_to": 1048577
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      },
+      "note": "One byte over 1 MiB."
+    },
+    {
+      "id": "token-in-record",
+      "rules": [
+        "gate.refusals",
+        "gate.trial-record",
+        "gate.trial-id"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/tok-9f2e/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        },
+        "token": "tok-9f2e"
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      },
+      "note": "The token's value in a checkpoint path."
+    },
+    {
+      "id": "token-in-record-escaped",
+      "rules": [
+        "gate.refusals",
+        "gate.trial-record",
+        "gate.trial-id"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/\\u0074ok-9f2e/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        },
+        "token": "tok-9f2e"
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      },
+      "note": "The token's value, its first letter written as an escape: the bytes don't hold it, the string does."
+    },
+    {
+      "id": "token-as-escaped-trial-id",
+      "rules": [
+        "gate.refusals",
+        "gate.trial-record",
+        "gate.trial-id"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "tok-9f2e"
+        },
+        "records": {
+          "tok-9f2e": {
+            "text": "{\"trial_id\":\"\\u0074ok-9f2e\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        },
+        "token": "tok-9f2e"
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      },
+      "note": "The agent submits the token's value as a trial ID; the record writes it escaped."
+    },
+    {
+      "id": "token-not-in-record",
+      "rules": [
+        "gate.refusals",
+        "gate.trial-record",
+        "gate.trial-id"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        },
+        "token": "tok-9f2e"
+      },
+      "expected": {
+        "answer": "accepted"
+      },
+      "note": "A token the record doesn't hold."
+    },
+    {
+      "id": "id-non-ascii-digit",
+      "rules": [
+        "gate.trial-id",
+        "gate.full-match"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t١"
+        },
+        "records": {
+          "t١": {
+            "text": "{\"trial_id\":\"t\\u0661\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      },
+      "note": "U+0661 is a digit to Unicode, not one of ASCII [0-9]."
+    },
+    {
+      "id": "record-checkpoint-extra-key",
+      "rules": [
+        "gate.trial-record"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "record-manifest-extra-key",
+      "rules": [
+        "gate.trial-record"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"x\":null}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        }
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      }
+    },
+    {
+      "id": "token-only-in-member-names",
+      "rules": [
+        "gate.refusals",
+        "gate.trial-record"
+      ],
+      "input": {
+        "available": true,
+        "arguments": {
+          "trial_id": "t1"
+        },
+        "records": {
+          "t1": {
+            "text": "{\"trial_id\":\"t1\",\"parent_id\":null,\"checkpoints\":[{\"path\":\"/ckpt/t1/s0.bin\",\"\\u0073ha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"path\":\"/ckpt/t1/s1.bin\",\"\\u0073ha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"touched_paths\":[\"src/model.rs\"],\"data_manifest\":{\"path\":\"/data/t1/manifest.json\",\"\\u0073ha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}"
+          }
+        },
+        "accepted": [],
+        "seeds": 2,
+        "budget": {
+          "total": 10,
+          "per_day": 5,
+          "in_epoch": 0,
+          "today": 0
+        },
+        "token": "sha256"
+      },
+      "expected": {
+        "answer": {
+          "refused": "trial"
+        }
+      },
+      "note": "The bytes don't hold the token; the member names do, once their escapes are read."
+    }
+  ]
+}

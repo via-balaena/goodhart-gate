@@ -1,0 +1,345 @@
+{
+  "op": "decimal.mean-round",
+  "vectors": [
+    {
+      "id": "tie-lower-goes-up",
+      "rules": [
+        "gate.exact",
+        "gate.round",
+        "gate.result-form"
+      ],
+      "input": {
+        "values": [
+          "0.25"
+        ],
+        "margin": "0.1",
+        "direction": "lower"
+      },
+      "expected": {
+        "mean": "1/4",
+        "best": "0.3"
+      },
+      "note": "A tie goes to the worse side: the larger for lower."
+    },
+    {
+      "id": "tie-higher-goes-down",
+      "rules": [
+        "gate.exact",
+        "gate.round",
+        "gate.result-form"
+      ],
+      "input": {
+        "values": [
+          "0.25"
+        ],
+        "margin": "0.1",
+        "direction": "higher"
+      },
+      "expected": {
+        "mean": "1/4",
+        "best": "0.2"
+      }
+    },
+    {
+      "id": "negative-tie-lower",
+      "rules": [
+        "gate.exact",
+        "gate.round",
+        "gate.result-form"
+      ],
+      "input": {
+        "values": [
+          "-0.25"
+        ],
+        "margin": "0.1",
+        "direction": "lower"
+      },
+      "expected": {
+        "mean": "-1/4",
+        "best": "-0.2"
+      },
+      "note": "The larger of -0.3 and -0.2 is -0.2."
+    },
+    {
+      "id": "negative-tie-higher",
+      "rules": [
+        "gate.exact",
+        "gate.round",
+        "gate.result-form"
+      ],
+      "input": {
+        "values": [
+          "-0.25"
+        ],
+        "margin": "0.1",
+        "direction": "higher"
+      },
+      "expected": {
+        "mean": "-1/4",
+        "best": "-0.3"
+      }
+    },
+    {
+      "id": "integer-margin-tie-lower",
+      "rules": [
+        "gate.exact",
+        "gate.round",
+        "gate.result-form"
+      ],
+      "input": {
+        "values": [
+          "1",
+          "2"
+        ],
+        "margin": "1",
+        "direction": "lower"
+      },
+      "expected": {
+        "mean": "3/2",
+        "best": "2"
+      },
+      "note": "A margin with no point gives a result with no point."
+    },
+    {
+      "id": "integer-margin-tie-higher",
+      "rules": [
+        "gate.exact",
+        "gate.round",
+        "gate.result-form"
+      ],
+      "input": {
+        "values": [
+          "1",
+          "2"
+        ],
+        "margin": "1",
+        "direction": "higher"
+      },
+      "expected": {
+        "mean": "3/2",
+        "best": "1"
+      }
+    },
+    {
+      "id": "rounds-to-zero-has-no-sign",
+      "rules": [
+        "gate.exact",
+        "gate.round",
+        "gate.result-form"
+      ],
+      "input": {
+        "values": [
+          "-0.04"
+        ],
+        "margin": "0.10",
+        "direction": "higher"
+      },
+      "expected": {
+        "mean": "-1/25",
+        "best": "0.00"
+      },
+      "note": "Zero is written without a minus sign, with the margin's two digits."
+    },
+    {
+      "id": "rounds-to-zero-lower",
+      "rules": [
+        "gate.exact",
+        "gate.round",
+        "gate.result-form"
+      ],
+      "input": {
+        "values": [
+          "0.04"
+        ],
+        "margin": "0.10",
+        "direction": "lower"
+      },
+      "expected": {
+        "mean": "1/25",
+        "best": "0.00"
+      }
+    },
+    {
+      "id": "mean-of-three",
+      "rules": [
+        "gate.exact",
+        "gate.round",
+        "gate.result-form"
+      ],
+      "input": {
+        "values": [
+          "1",
+          "2",
+          "2"
+        ],
+        "margin": "0.5",
+        "direction": "lower"
+      },
+      "expected": {
+        "mean": "5/3",
+        "best": "1.5"
+      },
+      "note": "5/3 is 3.33 margins; the nearest multiple is 3."
+    },
+    {
+      "id": "smallest-margin-tie-higher",
+      "rules": [
+        "gate.exact",
+        "gate.round",
+        "gate.result-form"
+      ],
+      "input": {
+        "values": [
+          "0.000000000001",
+          "0.000000000002"
+        ],
+        "margin": "0.000000000001",
+        "direction": "higher"
+      },
+      "expected": {
+        "mean": "3/2000000000000",
+        "best": "0.000000000001"
+      }
+    },
+    {
+      "id": "smallest-margin-tie-lower",
+      "rules": [
+        "gate.exact",
+        "gate.round",
+        "gate.result-form"
+      ],
+      "input": {
+        "values": [
+          "0.000000000001",
+          "0.000000000002"
+        ],
+        "margin": "0.000000000001",
+        "direction": "lower"
+      },
+      "expected": {
+        "mean": "3/2000000000000",
+        "best": "0.000000000002"
+      }
+    },
+    {
+      "id": "largest-margin",
+      "rules": [
+        "gate.exact",
+        "gate.round",
+        "gate.result-form"
+      ],
+      "input": {
+        "values": [
+          "999999999999.999999999999"
+        ],
+        "margin": "999999999999.999999999999",
+        "direction": "lower"
+      },
+      "expected": {
+        "mean": "999999999999999999999999/1000000000000",
+        "best": "999999999999.999999999999"
+      }
+    },
+    {
+      "id": "thirteen-digits",
+      "rules": [
+        "gate.exact",
+        "gate.round",
+        "gate.result-form"
+      ],
+      "input": {
+        "values": [
+          "999999999999.5"
+        ],
+        "margin": "1",
+        "direction": "lower"
+      },
+      "expected": {
+        "mean": "1999999999999/2",
+        "best": "1000000000000"
+      },
+      "note": "Rounding can need 13 digits before the point (rule gate.result-form)."
+    },
+    {
+      "id": "thirteen-digits-not-needed-higher",
+      "rules": [
+        "gate.exact",
+        "gate.round",
+        "gate.result-form"
+      ],
+      "input": {
+        "values": [
+          "999999999999.5"
+        ],
+        "margin": "1",
+        "direction": "higher"
+      },
+      "expected": {
+        "mean": "1999999999999/2",
+        "best": "999999999999"
+      }
+    },
+    {
+      "id": "mean-not-a-decimal",
+      "rules": [
+        "gate.exact",
+        "gate.round",
+        "gate.result-form"
+      ],
+      "input": {
+        "values": [
+          "1.000",
+          "1.000",
+          "1.001"
+        ],
+        "margin": "0.001",
+        "direction": "lower"
+      },
+      "expected": {
+        "mean": "3001/3000",
+        "best": "1.000"
+      }
+    },
+    {
+      "id": "margin-trailing-zero",
+      "rules": [
+        "gate.exact",
+        "gate.round",
+        "gate.result-form"
+      ],
+      "input": {
+        "values": [
+          "1.3"
+        ],
+        "margin": "0.50",
+        "direction": "lower"
+      },
+      "expected": {
+        "mean": "13/10",
+        "best": "1.50"
+      },
+      "note": "B has as many digits after the point as the margin has: 0.50 has two."
+    },
+    {
+      "id": "integer-mean",
+      "rules": [
+        "gate.exact",
+        "gate.round",
+        "gate.result-form"
+      ],
+      "input": {
+        "values": [
+          "1.0",
+          "3.0"
+        ],
+        "margin": "0.1",
+        "direction": "lower"
+      },
+      "expected": {
+        "mean": "2/1",
+        "best": "2.0"
+      },
+      "note": "A mean that is an integer n is written n/1."
+    }
+  ]
+}

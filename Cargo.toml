@@ -1,0 +1,21 @@
+[package]
+name = "goodhart-gate"
+# MAJOR.MINOR is the version of this crate's SPEC.md; its test `the_crate_version_is_the_contracts`
+# (tests/trace.rs) checks that they match. Unpublished.
+version = "0.2.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+# Depends on no Brightfield crate (SPEC.md, "Home").
+[dependencies]
+# SHA-256 of policies, files and log lines (rules gate.policy-hash, gate.hash-before-run,
+# gate.log-entry). RustCrypto, pure Rust.
+sha2 = "0.11"
+# The HTTP/1.1 request line and headers of the agent's calls (§6, GQ1). Pure Rust, no
+# dependencies, no async runtime.
+httparse = "1"
+# killpg, to stop a scorer or check and every process it started (rule gate.check-io), and
+# O_NONBLOCK, so that a named pipe the gate opens to read can't make it wait; and poll, so
+# that the listener waits for a connection without holding the lock that starts children.
+libc = "0.2"

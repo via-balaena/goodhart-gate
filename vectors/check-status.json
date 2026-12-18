@@ -1,0 +1,96 @@
+{
+  "op": "check-status",
+  "vectors": [
+    {
+      "id": "zero-passes",
+      "rules": [
+        "gate.check-io"
+      ],
+      "input": {
+        "exit": 0,
+        "timed_out": false
+      },
+      "expected": {
+        "result": "pass"
+      }
+    },
+    {
+      "id": "one-fails",
+      "rules": [
+        "gate.check-io"
+      ],
+      "input": {
+        "exit": 1,
+        "timed_out": false
+      },
+      "expected": {
+        "result": "fail"
+      }
+    },
+    {
+      "id": "two-errs",
+      "rules": [
+        "gate.check-io"
+      ],
+      "input": {
+        "exit": 2,
+        "timed_out": false
+      },
+      "expected": {
+        "result": "error"
+      }
+    },
+    {
+      "id": "255-errs",
+      "rules": [
+        "gate.check-io"
+      ],
+      "input": {
+        "exit": 255,
+        "timed_out": false
+      },
+      "expected": {
+        "result": "error"
+      }
+    },
+    {
+      "id": "signal-errs",
+      "rules": [
+        "gate.check-io"
+      ],
+      "input": {
+        "exit": null,
+        "timed_out": false
+      },
+      "expected": {
+        "result": "error"
+      }
+    },
+    {
+      "id": "timeout-errs",
+      "rules": [
+        "gate.check-io"
+      ],
+      "input": {
+        "exit": null,
+        "timed_out": true
+      },
+      "expected": {
+        "result": "error"
+      }
+    },
+    {
+      "id": "exit-0-but-timed-out-errs",
+      "rules": [
+        "gate.check-io"
+      ],
+      "input": {
+        "exit": 0,
+        "timed_out": true
+      },
+      "expected": {
+        "result": "error"
+      }
+    }
+  ]
+}

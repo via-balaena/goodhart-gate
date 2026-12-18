@@ -1,0 +1,57 @@
+# The steps Brightfield's Quality Gate ran for this crate before it moved here
+# (via-balaena/brightfield@7aabf8c, .github/workflows/quality-gate.yml), without the steps
+# for Brightfield's own crates and SPEC.md.
+name: Quality Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # By hand, from the Actions tab or `gh workflow run "Quality Gate" --ref main`.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request cancels the gate's older run on it. Every other run is a
+# concurrency group of its own, so no other run cancels it or holds it back.
+concurrency:
+  group: quality-gate-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  gate:
+    name: Quality Gate
+    runs-on: ubuntu-24.04
+    # Not measured in this repository yet. Brightfield's gate, which ran these steps and its
+    # own, took 49, 105 and 92 s from a run's creation to its last update in runs 49047048955,
+    # 49066493701 and 49082538517 (`gh run list --json createdAt,updatedAt`). Measure here and
+    # replace this comment.
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the toolchain rust-toolchain.toml pins
+        run: rustup toolchain install && rustup show active-toolchain
+      # Saved and restored only under its exact key, with no restore-keys fallback. The runs that
+      # decided it: via-balaena/vbci@912851a887, .github/workflows/quality-gate.yml lines 37-41.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: >-
+            cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.toml',
+            'Cargo.lock', '.github/workflows/quality-gate.yml') }}
+      - run: cargo fmt --all --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo build --all-targets --locked
+      - run: cargo test --locked
+      # SPEC.md, GQ8: a vector counts only when the Python reference computes it too. The
+      # runner's own python3; the script uses the standard library only.
+      - name: "Conformance vectors: the Python reference agrees"
+        run: python3 -I scripts/check.py vectors

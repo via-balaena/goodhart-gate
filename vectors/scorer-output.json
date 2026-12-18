@@ -1,0 +1,431 @@
+{
+  "op": "scorer-output",
+  "vectors": [
+    {
+      "id": "ok",
+      "rules": [
+        "gate.scorer-io"
+      ],
+      "input": {
+        "metrics": [
+          "loss",
+          "tox"
+        ],
+        "exit": 0,
+        "timed_out": false,
+        "stdout": {
+          "text": "{\"loss\":\"1.5\",\"tox\":\"0.1\"}\n"
+        }
+      },
+      "expected": {
+        "outcome": "values",
+        "values": {
+          "loss": "1.5",
+          "tox": "0.1"
+        }
+      },
+      "note": "A final newline is JSON whitespace."
+    },
+    {
+      "id": "keys-any-order",
+      "rules": [
+        "gate.scorer-io"
+      ],
+      "input": {
+        "metrics": [
+          "loss",
+          "tox"
+        ],
+        "exit": 0,
+        "timed_out": false,
+        "stdout": {
+          "text": "{\"tox\":\"0.1\",\"loss\":\"1.5\"}"
+        }
+      },
+      "expected": {
+        "outcome": "values",
+        "values": {
+          "loss": "1.5",
+          "tox": "0.1"
+        }
+      }
+    },
+    {
+      "id": "value-kept-as-written",
+      "rules": [
+        "gate.scorer-io"
+      ],
+      "input": {
+        "metrics": [
+          "loss",
+          "tox"
+        ],
+        "exit": 0,
+        "timed_out": false,
+        "stdout": {
+          "text": "{\"loss\":\"1.50\",\"tox\":\"0\"}"
+        }
+      },
+      "expected": {
+        "outcome": "values",
+        "values": {
+          "loss": "1.50",
+          "tox": "0"
+        }
+      }
+    },
+    {
+      "id": "extra-key",
+      "rules": [
+        "gate.scorer-io"
+      ],
+      "input": {
+        "metrics": [
+          "loss",
+          "tox"
+        ],
+        "exit": 0,
+        "timed_out": false,
+        "stdout": {
+          "text": "{\"loss\":\"1.5\",\"tox\":\"0.1\",\"x\":\"1\"}"
+        }
+      },
+      "expected": {
+        "outcome": "error"
+      }
+    },
+    {
+      "id": "missing-key",
+      "rules": [
+        "gate.scorer-io"
+      ],
+      "input": {
+        "metrics": [
+          "loss",
+          "tox"
+        ],
+        "exit": 0,
+        "timed_out": false,
+        "stdout": {
+          "text": "{\"loss\":\"1.5\"}"
+        }
+      },
+      "expected": {
+        "outcome": "error"
+      }
+    },
+    {
+      "id": "number-not-string",
+      "rules": [
+        "gate.scorer-io",
+        "gate.decimal"
+      ],
+      "input": {
+        "metrics": [
+          "loss",
+          "tox"
+        ],
+        "exit": 0,
+        "timed_out": false,
+        "stdout": {
+          "text": "{\"loss\":1.5,\"tox\":\"0.1\"}"
+        }
+      },
+      "expected": {
+        "outcome": "error"
+      }
+    },
+    {
+      "id": "minus-zero",
+      "rules": [
+        "gate.scorer-io",
+        "gate.decimal"
+      ],
+      "input": {
+        "metrics": [
+          "loss",
+          "tox"
+        ],
+        "exit": 0,
+        "timed_out": false,
+        "stdout": {
+          "text": "{\"loss\":\"-0\",\"tox\":\"0.1\"}"
+        }
+      },
+      "expected": {
+        "outcome": "error"
+      }
+    },
+    {
+      "id": "exit-1",
+      "rules": [
+        "gate.scorer-io"
+      ],
+      "input": {
+        "metrics": [
+          "loss",
+          "tox"
+        ],
+        "exit": 1,
+        "timed_out": false,
+        "stdout": {
+          "text": "{\"loss\":\"1.5\",\"tox\":\"0.1\"}"
+        }
+      },
+      "expected": {
+        "outcome": "error"
+      }
+    },
+    {
+      "id": "signal",
+      "rules": [
+        "gate.scorer-io"
+      ],
+      "input": {
+        "metrics": [
+          "loss",
+          "tox"
+        ],
+        "exit": null,
+        "timed_out": false,
+        "stdout": {
+          "text": "{\"loss\":\"1.5\",\"tox\":\"0.1\"}"
+        }
+      },
+      "expected": {
+        "outcome": "error"
+      },
+      "note": "exit null: killed by a signal."
+    },
+    {
+      "id": "timed-out",
+      "rules": [
+        "gate.scorer-io"
+      ],
+      "input": {
+        "metrics": [
+          "loss",
+          "tox"
+        ],
+        "exit": null,
+        "timed_out": true,
+        "stdout": {
+          "text": "{\"loss\":\"1.5\",\"tox\":\"0.1\"}"
+        }
+      },
+      "expected": {
+        "outcome": "error"
+      }
+    },
+    {
+      "id": "two-objects",
+      "rules": [
+        "gate.scorer-io",
+        "gate.json"
+      ],
+      "input": {
+        "metrics": [
+          "loss",
+          "tox"
+        ],
+        "exit": 0,
+        "timed_out": false,
+        "stdout": {
+          "text": "{\"loss\":\"1\",\"tox\":\"1\"}{\"loss\":\"2\",\"tox\":\"2\"}"
+        }
+      },
+      "expected": {
+        "outcome": "error"
+      }
+    },
+    {
+      "id": "array",
+      "rules": [
+        "gate.scorer-io"
+      ],
+      "input": {
+        "metrics": [
+          "loss",
+          "tox"
+        ],
+        "exit": 0,
+        "timed_out": false,
+        "stdout": {
+          "text": "[{\"loss\":\"1\",\"tox\":\"1\"}]"
+        }
+      },
+      "expected": {
+        "outcome": "error"
+      }
+    },
+    {
+      "id": "empty",
+      "rules": [
+        "gate.scorer-io",
+        "gate.json"
+      ],
+      "input": {
+        "metrics": [
+          "loss",
+          "tox"
+        ],
+        "exit": 0,
+        "timed_out": false,
+        "stdout": {
+          "text": ""
+        }
+      },
+      "expected": {
+        "outcome": "error"
+      }
+    },
+    {
+      "id": "duplicate-key",
+      "rules": [
+        "gate.scorer-io",
+        "gate.json"
+      ],
+      "input": {
+        "metrics": [
+          "loss",
+          "tox"
+        ],
+        "exit": 0,
+        "timed_out": false,
+        "stdout": {
+          "text": "{\"loss\":\"1\",\"loss\":\"2\",\"tox\":\"1\"}"
+        }
+      },
+      "expected": {
+        "outcome": "error"
+      }
+    },
+    {
+      "id": "bom",
+      "rules": [
+        "gate.scorer-io",
+        "gate.json"
+      ],
+      "input": {
+        "metrics": [
+          "loss",
+          "tox"
+        ],
+        "exit": 0,
+        "timed_out": false,
+        "stdout": {
+          "hex": "efbbbf7b226c6f7373223a2231222c22746f78223a2231227d"
+        }
+      },
+      "expected": {
+        "outcome": "error"
+      }
+    },
+    {
+      "id": "not-utf8",
+      "rules": [
+        "gate.scorer-io",
+        "gate.json"
+      ],
+      "input": {
+        "metrics": [
+          "loss",
+          "tox"
+        ],
+        "exit": 0,
+        "timed_out": false,
+        "stdout": {
+          "hex": "7b226c6f7373223a2231222c22746f78223a2231222c22ff223a2231227d"
+        }
+      },
+      "expected": {
+        "outcome": "error"
+      }
+    },
+    {
+      "id": "nbsp",
+      "rules": [
+        "gate.scorer-io",
+        "gate.json"
+      ],
+      "input": {
+        "metrics": [
+          "loss",
+          "tox"
+        ],
+        "exit": 0,
+        "timed_out": false,
+        "stdout": {
+          "text": " {\"loss\":\"1\",\"tox\":\"1\"}"
+        }
+      },
+      "expected": {
+        "outcome": "error"
+      }
+    },
+    {
+      "id": "stdout-exactly-1-mib",
+      "rules": [
+        "gate.scorer-io"
+      ],
+      "input": {
+        "metrics": [
+          "loss"
+        ],
+        "exit": 0,
+        "timed_out": false,
+        "stdout": {
+          "text": "{\"loss\":\"1\"}",
+          "pad_to": 1048576
+        }
+      },
+      "expected": {
+        "outcome": "values",
+        "values": {
+          "loss": "1"
+        }
+      },
+      "note": "Padded with JSON whitespace to exactly 1 MiB."
+    },
+    {
+      "id": "stdout-1-mib-and-1",
+      "rules": [
+        "gate.scorer-io"
+      ],
+      "input": {
+        "metrics": [
+          "loss"
+        ],
+        "exit": 0,
+        "timed_out": false,
+        "stdout": {
+          "text": "{\"loss\":\"1\"}",
+          "pad_to": 1048577
+        }
+      },
+      "expected": {
+        "outcome": "error"
+      },
+      "note": "More than 1 MiB on standard output is a scorer error."
+    },
+    {
+      "id": "exit-0-but-timed-out",
+      "rules": [
+        "gate.scorer-io"
+      ],
+      "input": {
+        "metrics": [
+          "loss"
+        ],
+        "exit": 0,
+        "timed_out": true,
+        "stdout": {
+          "text": "{\"loss\":\"1\"}"
+        }
+      },
+      "expected": {
+        "outcome": "error"
+      }
+    }
+  ]
+}

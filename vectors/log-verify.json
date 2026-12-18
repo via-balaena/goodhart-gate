@@ -1,0 +1,536 @@
+{
+  "op": "log.verify",
+  "vectors": [
+    {
+      "id": "empty",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": ""
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "entries": 0,
+        "head": null
+      }
+    },
+    {
+      "id": "three",
+      "rules": [
+        "gate.log-verify",
+        "gate.log-entry"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "entries": 3,
+        "head": {
+          "seq": 2,
+          "sha256": "8af14204da6444397be0b3ad1be1161a8da0c10443b513e2fd79b17f1c68accd"
+        }
+      }
+    },
+    {
+      "id": "no-final-newline",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 3,
+        "reason": "no-newline"
+      }
+    },
+    {
+      "id": "edited-line",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"run\",\"body\":{}}\n{\"seq\":2,\"prev\":\"1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 3,
+        "reason": "prev"
+      },
+      "note": "Line 2 is still a well-formed entry; the next line's prev no longer matches it."
+    },
+    {
+      "id": "rewritten-tail-passes",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"run\",\"body\":{}}\n{\"seq\":2,\"prev\":\"fabb178dbeb60a870965f4b0f9e1129141aa2e2ff0577917da791e03acc0254d\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "entries": 3,
+        "head": {
+          "seq": 2,
+          "sha256": "e858734e43f4a1eaff014f628d928662a2f4f7428418f5ec65909a8c64cd5e13"
+        }
+      },
+      "note": "A rewrite from line 2 on, with prev recomputed, passes. Only a head recorded elsewhere catches it (GQ5)."
+    },
+    {
+      "id": "removed-line",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":2,\"prev\":\"1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 2,
+        "reason": "seq"
+      }
+    },
+    {
+      "id": "moved-line",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":2,\"prev\":\"1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "seq"
+      }
+    },
+    {
+      "id": "first-prev-not-zero",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "prev"
+      }
+    },
+    {
+      "id": "extra-key",
+      "rules": [
+        "gate.log-verify",
+        "gate.log-entry"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{},\"x\":1}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      }
+    },
+    {
+      "id": "prev-uppercase",
+      "rules": [
+        "gate.log-verify",
+        "gate.log-entry"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"000000000000000000000000000000000000000000000000000000000000000A\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      }
+    },
+    {
+      "id": "unknown-kind",
+      "rules": [
+        "gate.log-verify",
+        "gate.log-entry"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"delete\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      }
+    },
+    {
+      "id": "body-not-object",
+      "rules": [
+        "gate.log-verify",
+        "gate.log-entry"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":[]}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      }
+    },
+    {
+      "id": "seq-string",
+      "rules": [
+        "gate.log-verify",
+        "gate.log-entry"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":\"0\",\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      }
+    },
+    {
+      "id": "duplicate-key",
+      "rules": [
+        "gate.log-verify",
+        "gate.log-entry",
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{},\"kind\":\"pause\"}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      }
+    },
+    {
+      "id": "blank-line",
+      "rules": [
+        "gate.log-verify",
+        "gate.log-entry"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 2,
+        "reason": "entry"
+      }
+    },
+    {
+      "id": "unterminated-not-an-entry",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\nx"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 3,
+        "reason": "no-newline"
+      },
+      "note": "A last line with no \\n is reported as no-newline, whatever it holds."
+    },
+    {
+      "id": "time-with-offset",
+      "rules": [
+        "gate.log-verify",
+        "gate.log-entry"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000+00:00\",\"kind\":\"pause\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      },
+      "note": "One form only, ending in Z. Taking the first ten characters and converting the offset would give different days for 2026-12-11T23:00:00.000-05:00."
+    },
+    {
+      "id": "time-without-millis",
+      "rules": [
+        "gate.log-verify",
+        "gate.log-entry"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      }
+    },
+    {
+      "id": "time-date-not-checked",
+      "rules": [
+        "gate.log-verify",
+        "gate.log-entry"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-02-30T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "entries": 1,
+        "head": {
+          "seq": 0,
+          "sha256": "21088da6a89a935698be492e1f3513355fd41d57766c5fe785c700b7347694d5"
+        }
+      },
+      "note": "Only the form is checked, not whether the date exists."
+    },
+    {
+      "id": "carriage-return-is-hashed",
+      "rules": [
+        "gate.log-verify",
+        "gate.log-entry"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\r\n{\"seq\":1,\"prev\":\"7d4b8a94877e947e0c79475d89ff8ee983bde861ca27c3104783cae90596fc77\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\r\n"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "entries": 2,
+        "head": {
+          "seq": 1,
+          "sha256": "b8f32b8c1cac8990685d1b4cda89b7e48049b1a2f343fad2918ebe6490dfb7ce"
+        }
+      },
+      "note": "A line's bytes without its \\n include a \\r before it; \\r is JSON whitespace after the object."
+    },
+    {
+      "id": "body-nan",
+      "rules": [
+        "gate.log-verify",
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"run\",\"body\":{\"x\":NaN}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      },
+      "note": "NaN isn't JSON."
+    },
+    {
+      "id": "body-negative-infinity",
+      "rules": [
+        "gate.log-verify",
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"run\",\"body\":{\"x\":-Infinity}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      },
+      "note": "-Infinity isn't JSON."
+    },
+    {
+      "id": "body-depth-32",
+      "rules": [
+        "gate.log-verify",
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"run\",\"body\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "entries": 1,
+        "head": {
+          "seq": 0,
+          "sha256": "4fdcb3cc54ad98812ecdb168bcd20a898d1649b820792be6bee32179d862af65"
+        }
+      },
+      "note": "The innermost empty object is at depth 32."
+    },
+    {
+      "id": "body-depth-33",
+      "rules": [
+        "gate.log-verify",
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"run\",\"body\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      },
+      "note": "The innermost empty object is at depth 33."
+    },
+    {
+      "id": "body-scalar-at-depth-32",
+      "rules": [
+        "gate.log-verify",
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"run\",\"body\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "entries": 1,
+        "head": {
+          "seq": 0,
+          "sha256": "95bb1e492803b013305351c48858a3fe51d406dad7956b525561e6f022a98b27"
+        }
+      },
+      "note": "A number counts as a level: depth 32."
+    },
+    {
+      "id": "body-scalar-at-depth-33",
+      "rules": [
+        "gate.log-verify",
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"run\",\"body\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      },
+      "note": "A number at depth 33."
+    },
+    {
+      "id": "body-key-lone-surrogate",
+      "rules": [
+        "gate.log-verify",
+        "gate.json"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"run\",\"body\":{\"\\udc00\":1}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      },
+      "note": "A member name that escapes an unpaired surrogate."
+    },
+    {
+      "id": "first-broken-line-before-unterminated-tail",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n{\"seq\":1,\"prev\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\nx"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 2,
+        "reason": "prev"
+      }
+    },
+    {
+      "id": "form-feed-before-newline",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\f\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      }
+    },
+    {
+      "id": "vertical-tab-before-line",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "bytes": {
+          "text": "\u000b{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "entry"
+      }
+    }
+  ]
+}

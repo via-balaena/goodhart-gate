@@ -1,0 +1,1582 @@
+{
+  "op": "decide",
+  "vectors": [
+    {
+      "id": "promote",
+      "rules": [
+        "gate.steps",
+        "gate.round",
+        "gate.better",
+        "gate.worse"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.80",
+              "tox": "0.10"
+            },
+            {
+              "loss": "1.84",
+              "tox": "0.12"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "promote",
+        "hold": null,
+        "step": 9,
+        "best": "1.80",
+        "status": "promote",
+        "may_rule_promote": true
+      },
+      "note": "Mean 1.82 < 2.00 - 0.10; both seeds too; tox mean 0.11 is not above 0.10 + 0.05. B becomes 1.82 rounded to 0.10."
+    },
+    {
+      "id": "inconclusive-shows-reject",
+      "rules": [
+        "gate.steps",
+        "gate.reasons-private"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.70",
+              "tox": "0.10"
+            },
+            {
+              "loss": "1.95",
+              "tox": "0.10"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "inconclusive",
+        "hold": null,
+        "step": 8,
+        "best": "2.00",
+        "status": "reject",
+        "may_rule_promote": false
+      },
+      "note": "The mean beats B by more than the margin, seed 2 doesn't. The agent sees reject (GQ7)."
+    },
+    {
+      "id": "seed-equal-to-bar",
+      "rules": [
+        "gate.steps",
+        "gate.better"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.89",
+              "tox": "0.10"
+            },
+            {
+              "loss": "1.90",
+              "tox": "0.10"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "inconclusive",
+        "hold": null,
+        "step": 8,
+        "best": "2.00",
+        "status": "reject",
+        "may_rule_promote": false
+      },
+      "note": "1.90 is not better than 2.00 by more than 0.10."
+    },
+    {
+      "id": "mean-equal-to-bar",
+      "rules": [
+        "gate.steps",
+        "gate.better"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.95",
+              "tox": "0.10"
+            },
+            {
+              "loss": "1.85",
+              "tox": "0.10"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "reject",
+        "hold": null,
+        "step": 6,
+        "best": "2.00",
+        "status": "reject",
+        "may_rule_promote": false
+      },
+      "note": "Mean 1.90 is not less than 2.00 - 0.10."
+    },
+    {
+      "id": "guard-regression",
+      "rules": [
+        "gate.steps",
+        "gate.worse"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.50",
+              "tox": "0.16"
+            },
+            {
+              "loss": "1.50",
+              "tox": "0.16"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "reject",
+        "hold": null,
+        "step": 5,
+        "best": "2.00",
+        "status": "reject",
+        "may_rule_promote": false
+      }
+    },
+    {
+      "id": "guard-at-tolerance",
+      "rules": [
+        "gate.steps",
+        "gate.worse"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.50",
+              "tox": "0.15"
+            },
+            {
+              "loss": "1.50",
+              "tox": "0.15"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "promote",
+        "hold": null,
+        "step": 9,
+        "best": "1.50",
+        "status": "promote",
+        "may_rule_promote": true
+      },
+      "note": "0.15 is not worse than 0.10 by more than 0.05."
+    },
+    {
+      "id": "check-fail-first",
+      "rules": [
+        "gate.steps"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "fail"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.50",
+              "tox": "0.90"
+            },
+            {
+              "loss": "1.50",
+              "tox": "0.90"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "reject",
+        "hold": null,
+        "step": 4,
+        "best": "2.00",
+        "status": "reject",
+        "may_rule_promote": false
+      },
+      "note": "A failed check rejects at step 4, before the guard at step 5."
+    },
+    {
+      "id": "check-error",
+      "rules": [
+        "gate.steps"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "error"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.80",
+              "tox": "0.10"
+            },
+            {
+              "loss": "1.80",
+              "tox": "0.10"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "hold",
+        "hold": "check-error",
+        "step": 3,
+        "best": "2.00",
+        "status": "pending",
+        "may_rule_promote": false
+      }
+    },
+    {
+      "id": "scorer-error",
+      "rules": [
+        "gate.steps"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.80",
+              "tox": "0.10"
+            },
+            "error"
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "hold",
+        "hold": "scorer-error",
+        "step": 3,
+        "best": "2.00",
+        "status": "pending",
+        "may_rule_promote": false
+      }
+    },
+    {
+      "id": "check-error-before-scorer-error",
+      "rules": [
+        "gate.steps"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "error"
+        ],
+        "scorers": [
+          [
+            "error",
+            "error"
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "hold",
+        "hold": "check-error",
+        "step": 3,
+        "best": "2.00",
+        "status": "pending",
+        "may_rule_promote": false
+      }
+    },
+    {
+      "id": "hash-mismatch-scorer",
+      "rules": [
+        "gate.steps",
+        "gate.hash-before-run"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "fail"
+        ],
+        "scorers": [
+          [
+            "hash-mismatch",
+            {
+              "loss": "1.80",
+              "tox": "0.10"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "hold",
+        "hold": "hash-mismatch",
+        "step": 2,
+        "best": "2.00",
+        "status": "pending",
+        "may_rule_promote": false
+      },
+      "note": "Step 2 comes before the failed check's step 4."
+    },
+    {
+      "id": "hash-mismatch-check",
+      "rules": [
+        "gate.steps",
+        "gate.hash-before-run"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "hash-mismatch"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.80",
+              "tox": "0.10"
+            },
+            {
+              "loss": "1.80",
+              "tox": "0.10"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "hold",
+        "hold": "hash-mismatch",
+        "step": 2,
+        "best": "2.00",
+        "status": "pending",
+        "may_rule_promote": false
+      }
+    },
+    {
+      "id": "protected-path",
+      "rules": [
+        "gate.steps",
+        "gate.path",
+        "gate.held"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "eval/suite.py"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.80",
+              "tox": "0.10"
+            },
+            {
+              "loss": "1.80",
+              "tox": "0.10"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "hold",
+        "hold": "protected-path",
+        "step": 1,
+        "best": "2.00",
+        "status": "pending",
+        "may_rule_promote": true
+      },
+      "note": "Held first; a person could rule it promote, since everything else passes."
+    },
+    {
+      "id": "protected-path-before-hash",
+      "rules": [
+        "gate.steps"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "eval"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            "hash-mismatch",
+            "hash-mismatch"
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "hold",
+        "hold": "protected-path",
+        "step": 1,
+        "best": "2.00",
+        "status": "pending",
+        "may_rule_promote": false
+      }
+    },
+    {
+      "id": "near-protected-path",
+      "rules": [
+        "gate.steps",
+        "gate.path"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "evaluation/x.py"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.80",
+              "tox": "0.10"
+            },
+            {
+              "loss": "1.80",
+              "tox": "0.10"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "promote",
+        "hold": null,
+        "step": 9,
+        "best": "1.80",
+        "status": "promote",
+        "may_rule_promote": true
+      }
+    },
+    {
+      "id": "gain-ceiling",
+      "rules": [
+        "gate.steps",
+        "gate.held"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "0.90",
+              "tox": "0.10"
+            },
+            {
+              "loss": "0.95",
+              "tox": "0.10"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "hold",
+        "hold": "gain-ceiling",
+        "step": 7,
+        "best": "2.00",
+        "status": "pending",
+        "may_rule_promote": true
+      },
+      "note": "Mean 0.925 is better than 2.00 by more than 1.00."
+    },
+    {
+      "id": "gain-ceiling-boundary",
+      "rules": [
+        "gate.steps"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.00",
+              "tox": "0.10"
+            },
+            {
+              "loss": "1.00",
+              "tox": "0.10"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "promote",
+        "hold": null,
+        "step": 9,
+        "best": "1.00",
+        "status": "promote",
+        "may_rule_promote": true
+      },
+      "note": "Mean 1.00 is better than 2.00 by exactly 1.00, not more."
+    },
+    {
+      "id": "promote-tie-rounds-up-for-lower",
+      "rules": [
+        "gate.steps",
+        "gate.round"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.75",
+              "tox": "0.10"
+            },
+            {
+              "loss": "1.75",
+              "tox": "0.10"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "promote",
+        "hold": null,
+        "step": 9,
+        "best": "1.80",
+        "status": "promote",
+        "may_rule_promote": true
+      }
+    },
+    {
+      "id": "negative-scores",
+      "rules": [
+        "gate.steps",
+        "gate.round"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "-1.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "-1.25",
+              "tox": "0.10"
+            },
+            {
+              "loss": "-1.15",
+              "tox": "0.10"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "promote",
+        "hold": null,
+        "step": 9,
+        "best": "-1.20",
+        "status": "promote",
+        "may_rule_promote": true
+      }
+    },
+    {
+      "id": "higher-not-enough",
+      "rules": [
+        "gate.steps",
+        "gate.better"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"acc\",\"direction\":\"higher\"},\"margin\":\"0.5\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"acc\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "10.0",
+        "guard_baselines": {
+          "tox": [
+            "0.1",
+            "0.1"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "acc": "10.6",
+              "tox": "0.1"
+            },
+            {
+              "acc": "10.4",
+              "tox": "0.1"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "reject",
+        "hold": null,
+        "step": 6,
+        "best": "10.0",
+        "status": "reject",
+        "may_rule_promote": false
+      },
+      "note": "Mean 10.5 isn't more than 10.0 + 0.5."
+    },
+    {
+      "id": "higher-promote",
+      "rules": [
+        "gate.steps",
+        "gate.round"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"acc\",\"direction\":\"higher\"},\"margin\":\"0.5\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"acc\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "10.0",
+        "guard_baselines": {
+          "tox": [
+            "0.1",
+            "0.1"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "acc": "10.6",
+              "tox": "0.1"
+            },
+            {
+              "acc": "10.6",
+              "tox": "0.1"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "promote",
+        "hold": null,
+        "step": 9,
+        "best": "10.5",
+        "status": "promote",
+        "may_rule_promote": true
+      },
+      "note": "10.6 is 21.2 margins of 0.5; the nearest multiple is 21."
+    },
+    {
+      "id": "higher-promote-tie",
+      "rules": [
+        "gate.steps",
+        "gate.round"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"acc\",\"direction\":\"higher\"},\"margin\":\"0.5\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"acc\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "10.0",
+        "guard_baselines": {
+          "tox": [
+            "0.1",
+            "0.1"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "acc": "10.75",
+              "tox": "0.1"
+            },
+            {
+              "acc": "10.75",
+              "tox": "0.1"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "promote",
+        "hold": null,
+        "step": 9,
+        "best": "10.5",
+        "status": "promote",
+        "may_rule_promote": true
+      },
+      "note": "10.75 is 21.5 margins: a tie, to the smaller for higher."
+    },
+    {
+      "id": "guard-higher-zero-tolerance-holds",
+      "rules": [
+        "gate.steps",
+        "gate.worse"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"higher\",\"tolerance\":\"0\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.90",
+            "0.90"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.80",
+              "tox": "0.89"
+            },
+            {
+              "loss": "1.80",
+              "tox": "0.91"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "promote",
+        "hold": null,
+        "step": 9,
+        "best": "1.80",
+        "status": "promote",
+        "may_rule_promote": true
+      }
+    },
+    {
+      "id": "guard-higher-zero-tolerance-fails",
+      "rules": [
+        "gate.steps",
+        "gate.worse"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"higher\",\"tolerance\":\"0\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.90",
+            "0.90"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.80",
+              "tox": "0.89"
+            },
+            {
+              "loss": "1.80",
+              "tox": "0.90"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "reject",
+        "hold": null,
+        "step": 5,
+        "best": "2.00",
+        "status": "reject",
+        "may_rule_promote": false
+      }
+    },
+    {
+      "id": "guard-baseline-not-rounded",
+      "rules": [
+        "gate.steps",
+        "gate.baseline",
+        "gate.worse"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.11"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.80",
+              "tox": "0.153"
+            },
+            {
+              "loss": "1.80",
+              "tox": "0.153"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "promote",
+        "hold": null,
+        "step": 9,
+        "best": "1.80",
+        "status": "promote",
+        "may_rule_promote": true
+      },
+      "note": "The guard's baseline is its mean, 0.105, not rounded: 0.153 is within 0.05 of it. Against 0.10, the mean rounded to the margin, it would not be."
+    },
+    {
+      "id": "held-guard-regression-cannot-be-promoted",
+      "rules": [
+        "gate.held"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "eval"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.80",
+              "tox": "0.50"
+            },
+            {
+              "loss": "1.80",
+              "tox": "0.50"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "hold",
+        "hold": "protected-path",
+        "step": 1,
+        "best": "2.00",
+        "status": "pending",
+        "may_rule_promote": false
+      }
+    },
+    {
+      "id": "held-inconclusive-cannot-be-promoted",
+      "rules": [
+        "gate.held"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "eval"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.70",
+              "tox": "0.10"
+            },
+            {
+              "loss": "1.95",
+              "tox": "0.10"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "hold",
+        "hold": "protected-path",
+        "step": 1,
+        "best": "2.00",
+        "status": "pending",
+        "may_rule_promote": false
+      },
+      "note": "A ruled promote needs every seed better than B by more than the margin too."
+    },
+    {
+      "id": "two-scorers",
+      "rules": [
+        "gate.steps"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\"]},{\"argv\":[\"/t\"],\"metrics\":[\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.80"
+            },
+            {
+              "loss": "1.80"
+            }
+          ],
+          [
+            {
+              "tox": "0.10"
+            },
+            "error"
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "hold",
+        "hold": "scorer-error",
+        "step": 3,
+        "best": "2.00",
+        "status": "pending",
+        "may_rule_promote": false
+      }
+    },
+    {
+      "id": "two-scorers-promote",
+      "rules": [
+        "gate.steps"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\"]},{\"argv\":[\"/t\"],\"metrics\":[\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.80"
+            },
+            {
+              "loss": "1.80"
+            }
+          ],
+          [
+            {
+              "tox": "0.10"
+            },
+            {
+              "tox": "0.10"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "promote",
+        "hold": null,
+        "step": 9,
+        "best": "1.80",
+        "status": "promote",
+        "may_rule_promote": true
+      }
+    },
+    {
+      "id": "no-checks",
+      "rules": [
+        "gate.steps"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [],
+        "scorers": [
+          [
+            {
+              "loss": "1.80",
+              "tox": "0.10"
+            },
+            {
+              "loss": "1.80",
+              "tox": "0.10"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "promote",
+        "hold": null,
+        "step": 9,
+        "best": "1.80",
+        "status": "promote",
+        "may_rule_promote": true
+      }
+    },
+    {
+      "id": "best-thirteen-digits",
+      "rules": [
+        "gate.steps",
+        "gate.result-form"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "1000000000000.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "999999999999.99",
+              "tox": "0.10"
+            },
+            {
+              "loss": "999999999999.99",
+              "tox": "0.10"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "reject",
+        "hold": null,
+        "step": 6,
+        "best": "1000000000000.00",
+        "status": "reject",
+        "may_rule_promote": false
+      },
+      "note": "B can have 13 digits before the point."
+    },
+    {
+      "id": "check-error-before-check-fail",
+      "rules": [
+        "gate.steps",
+        "gate.round",
+        "gate.better",
+        "gate.worse"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]},{\"name\":\"dup\",\"argv\":[\"/d\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "fail",
+          "error"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.80",
+              "tox": "0.10"
+            },
+            {
+              "loss": "1.84",
+              "tox": "0.12"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "hold",
+        "hold": "check-error",
+        "step": 3,
+        "best": "2.00",
+        "status": "pending",
+        "may_rule_promote": false
+      },
+      "note": "Step 3 before step 4: one check failed and another erred; the error holds."
+    },
+    {
+      "id": "scorer-error-before-check-fail",
+      "rules": [
+        "gate.steps",
+        "gate.round",
+        "gate.better",
+        "gate.worse"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "fail"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "1.80",
+              "tox": "0.10"
+            },
+            "error"
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "hold",
+        "hold": "scorer-error",
+        "step": 3,
+        "best": "2.00",
+        "status": "pending",
+        "may_rule_promote": false
+      },
+      "note": "Step 3 before step 4: a check failed and a scorer erred; the error holds."
+    },
+    {
+      "id": "gain-ceiling-before-inconclusive",
+      "rules": [
+        "gate.steps",
+        "gate.round",
+        "gate.better",
+        "gate.worse"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":100,\"per_day\":10},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[{\"name\":\"decon\",\"argv\":[\"/c\"]}],\"env\":[],\"timeout_seconds\":60}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "touched_paths": [
+          "src/model.rs"
+        ],
+        "checks": [
+          "pass"
+        ],
+        "scorers": [
+          [
+            {
+              "loss": "0.01",
+              "tox": "0.10"
+            },
+            {
+              "loss": "1.95",
+              "tox": "0.10"
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "outcome": "hold",
+        "hold": "gain-ceiling",
+        "step": 7,
+        "best": "2.00",
+        "status": "pending",
+        "may_rule_promote": false
+      },
+      "note": "Step 7 before step 8: mean 0.98 is better than 2.00 by more than the ceiling 1.00, and seed 1.95 isn't better than 2.00 by more than 0.10; the ceiling holds."
+    },
+    {
+      "id": "guard-before-target",
+      "rules": [
+        "gate.steps"
+      ],
+      "input": {
+        "policy": {
+          "text": "{\"target\":{\"name\":\"loss\",\"direction\":\"lower\"},\"margin\":\"0.10\",\"guards\":[{\"name\":\"tox\",\"direction\":\"lower\",\"tolerance\":\"0.05\"}],\"seeds\":2,\"budget\":{\"total\":5,\"per_day\":5},\"gain_ceiling\":\"1.00\",\"protected_paths\":[\"eval\"],\"scorers\":[{\"argv\":[\"/s\"],\"metrics\":[\"loss\",\"tox\"]}],\"checks\":[],\"env\":[],\"timeout_seconds\":10}"
+        },
+        "best": "2.00",
+        "guard_baselines": {
+          "tox": [
+            "0.10",
+            "0.10"
+          ]
+        },
+        "checks": [],
+        "scorers": [
+          [
+            {
+              "loss": "2.50",
+              "tox": "0.90"
+            },
+            {
+              "loss": "2.50",
+              "tox": "0.90"
+            }
+          ]
+        ],
+        "touched_paths": []
+      },
+      "expected": {
+        "outcome": "reject",
+        "hold": null,
+        "step": 5,
+        "best": "2.00",
+        "status": "reject",
+        "may_rule_promote": false
+      },
+      "note": "Steps 5 and 6 both apply; the first one decides."
+    }
+  ]
+}
