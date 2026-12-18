@@ -508,7 +508,9 @@ def op_release_time(inp):
         d = EPOCH + datetime.timedelta(milliseconds=ms)
     except OverflowError:
         return {"release": None}
-    return {"release": d.strftime("%Y-%m-%dT%H:%M:%S.") + "%03dZ" % (ms % 1000)}
+    # Written by hand: strftime's %Y pads a year below 1000 on some platforms and not others.
+    return {"release": "%04d-%02d-%02dT%02d:%02d:%02d.%03dZ" % (
+        d.year, d.month, d.day, d.hour, d.minute, d.second, ms % 1000)}
 
 
 def released(now, release):
