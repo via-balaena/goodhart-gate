@@ -62,3 +62,6 @@ jobs:
       # over HTTP. It stops with a nonzero status at the first answer it doesn't expect.
       - name: "The toy example: one pass through the gate"
         run: python3 -I examples/toy/demo.py
+      # What `cargo publish` would upload. Nothing is uploaded: Cargo.toml says `publish = false`.
+      - name: "The package: only the files it should hold"
+        run: scripts/package-check.sh
