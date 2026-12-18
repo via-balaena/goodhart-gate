@@ -131,3 +131,18 @@ fn the_crate_version_is_the_contracts() {
     let first = changelog.lines().find(|l| l.starts_with("**v")).unwrap();
     assert_eq!(first, format!("**{short}**"), "the changelog's first entry");
 }
+
+/// The README's status line and its install command name this crate's version.
+#[test]
+fn the_readme_names_this_version() {
+    let version = env!("CARGO_PKG_VERSION");
+    let readme = read("README.md");
+    assert!(
+        readme.contains(&format!(", crate {version}, ")),
+        "the status line"
+    );
+    assert!(
+        readme.contains(&format!("goodhart-gate --tag v{version}\n")),
+        "the install command's tag"
+    );
+}
