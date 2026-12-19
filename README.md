@@ -17,10 +17,10 @@ The agent names a trial. It doesn't hand over the model: a launcher that the age
 control trains each trial and writes its record where the gate reads it (§2, §4). The only
 launcher in this repository is the toy one in `examples/toy/`.
 
-**Status:** contract Draft v0.5, crate 0.5.0, not on crates.io. An agent has been run
-against the toy example only, under v0.3 (`docs/first-agent-run.md`). SPEC.md §10 lists what
-is still open, with nine questions marked for before an agent first uses the gate on anything
-but the toy example.
+**Status:** contract Draft v0.5, crate 0.5.1, on crates.io. An agent has been run against
+the toy example only, under v0.3 (`docs/first-agent-run.md`). SPEC.md §10 lists what is still
+open, with nine questions marked for before an agent first uses the gate on anything but the
+toy example.
 
 `SPEC.md` is the contract and the source of truth: the rules (`rule:gate.*`), what a
 deployment must provide, and the open questions (GQ-numbered). Its §2 defines the terms used
@@ -83,10 +83,16 @@ the trial record.
 
 ## Installing it
 
-The crate is not on crates.io. From this repository, at the tag of this version:
+From crates.io:
 
 ```sh
-cargo install --locked --git https://github.com/via-balaena/goodhart-gate --tag v0.5.0
+cargo install --locked goodhart-gate
+```
+
+Or from this repository, at the tag of this version:
+
+```sh
+cargo install --locked --git https://github.com/via-balaena/goodhart-gate --tag v0.5.1
 ```
 
 This puts `goodhart-gate` in Cargo's bin directory. Cargo asks for Rust 1.96 or newer; the

@@ -1,8 +1,9 @@
 [package]
 name = "goodhart-gate"
 # MAJOR.MINOR is the version of this crate's SPEC.md; its test `the_crate_version_is_the_contracts`
-# (tests/trace.rs) checks that they match. Not on crates.io.
-version = "0.5.0"
+# (tests/trace.rs) checks that they match. The third number counts this crate's releases
+# under one contract version.
+version = "0.5.1"
 edition = "2024"
 # The compiler rust-toolchain.toml pins. No older one has been tried.
 rust-version = "1.96"
@@ -12,8 +13,6 @@ readme = "README.md"
 keywords = ["mcp", "evaluation", "held-out", "goodhart", "agents"]
 categories = ["command-line-utilities", "science"]
 license = "MIT OR Apache-2.0"
-# Off until the owner says to publish. `scripts/package-check.sh` checks what would be uploaded.
-publish = false
 
 # Depends on no Brightfield crate (SPEC.md, "Home").
 [dependencies]
