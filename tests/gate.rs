@@ -1914,10 +1914,16 @@ fn a_named_pipe_for_a_record_is_refused_at_once() {
     let lab = Lab::new();
     lab.register("2.00", "0.10").unwrap();
     let gate = lab.serve();
-    let made = std::process::Command::new("mkfifo")
-        .arg(lab.trials.join("t1.json"))
-        .status()
-        .unwrap();
+    // Started while no server takes its lock (`runner::while_no_child_starts`): from when a
+    // child is made until it runs its program it holds a copy of every file this process has
+    // open, the lock of a server another test has just stopped among them, and that test's next
+    // server would be refused as a second one.
+    let made = runner::while_no_child_starts(|| {
+        std::process::Command::new("mkfifo")
+            .arg(lab.trials.join("t1.json"))
+            .status()
+    })
+    .unwrap();
     assert!(made.success());
     // After 5 seconds, open the pipe for writing and close it: a gate blocked opening it for
     // reading then reads an empty record, so this test fails on the time rather than hanging.
