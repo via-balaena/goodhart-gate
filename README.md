@@ -17,11 +17,11 @@ The agent names a trial. It doesn't hand over the model: a launcher that the age
 control trains each trial and writes its record where the gate reads it (§2, §4). The only
 launcher in this repository is the toy one in `examples/toy/`.
 
-**Status:** contract Draft v0.6, crate 0.6.0. The newest release is 0.5.1, with contract
-Draft v0.5: it is on crates.io and at the tag `v0.5.1`. An agent has been run against the toy
-example only, under v0.3 (`docs/first-agent-run.md`). SPEC.md §10 lists what is still open,
-with nine questions marked for before an agent first uses the gate on anything but the toy
-example.
+**Status:** contract Draft v0.6, crate 0.6.0. Releases are on crates.io and under this
+repository's tags; a commit can be ahead of the last one. An agent has been run against the
+toy example only, under v0.3 (`docs/first-agent-run.md`). SPEC.md §10 lists what is still
+open, with eight questions marked for before an agent first uses the gate on anything but the
+toy example.
 
 `SPEC.md` is the contract and the source of truth: the rules (`rule:gate.*`), what a
 deployment must provide, and the open questions (GQ-numbered). Its §2 defines the terms used
@@ -90,7 +90,7 @@ The newest release, from crates.io:
 cargo install --locked goodhart-gate
 ```
 
-Or from this repository, at that release's tag:
+Or a release from this repository, by its tag:
 
 ```sh
 cargo install --locked --git https://github.com/via-balaena/goodhart-gate --tag v0.5.1

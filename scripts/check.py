@@ -360,10 +360,9 @@ def trial_record(data, tid):
         raise Refused("parent_id")
     if not isinstance(v["checkpoints"], list):
         raise Refused("checkpoints")
-    files = [file_ref(c) for c in v["checkpoints"]]
-    for key in ("path", "sha256"):
-        if len({f[key] for f in files}) != len(files):
-            raise Refused("checkpoint " + key + " repeats")
+    paths = [file_ref(c)["path"] for c in v["checkpoints"]]
+    if len(paths) != len(set(paths)):
+        raise Refused("checkpoint paths repeat")
     if not all(path_ok(p) for p in string_list(v["touched_paths"])):
         raise Refused("touched_paths")
     file_ref(v["data_manifest"])

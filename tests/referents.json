@@ -177,9 +177,7 @@
   ],
   "gate.trial-record": [
     "gate::a_trial_record_is_at_most_1_mib",
-    "gate::two_seeds_that_are_one_file_are_not_scored_as_two",
-    "gate::a_log_with_one_hash_for_two_seeds_is_refused",
-    "gate::two_seeds_may_differ_by_one_byte"
+    "gate::two_seeds_may_be_one_file"
   ],
   "gate.release": [
     "gate::a_decision_reaches_the_agent_at_its_release_time",

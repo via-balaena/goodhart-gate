@@ -5,7 +5,7 @@ record quotes is that commit's. Contract v0.4 added a release time (§5.6): an a
 changes from `pending` only then, held or not. What the time an answer takes still shows is
 SPEC.md GQ6. v0.4 also reworded §10's "before an agent first uses the gate". Contract v0.5
 changed `gate.ticket-order`: a ticket's work starts at the release time of the ticket before
-it, held or not. Contract v0.6 refuses a record that gives two checkpoints the same `sha256`.
+it, held or not. Contract v0.6 settled GQ17 with a deployment requirement, D13.
 
 A record of three runs of an agent against the toy example (`examples/toy/`): what the gate's
 logs and the agent's own reports have. `examples/toy/README.md`, "Connecting an agent", has
