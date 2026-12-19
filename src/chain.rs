@@ -49,9 +49,11 @@ pub struct Verified {
     pub head: Option<(u64, String)>,
 }
 
-/// The first line that breaks the chain, counted from 1, and why: `no-newline` (a last line
-/// with no `\n`), `entry` (not an entry of rule `gate.log-entry`), `seq`, `prev`, or `time` (earlier
-/// than the entry before it).
+/// The first line that fails a check, counted from 1, and why: `no-newline` (a last line
+/// with no `\n`), `entry` (not an entry of rule `gate.log-entry`), `seq`, `prev`, `time` (earlier
+/// than the entry before it), `head` (the line a recorded head names has another hash), or
+/// `short` (every line passes and the log ends before the line a recorded head names; the line
+/// is the one after the log's last).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Broken {
     pub line: usize,
@@ -60,6 +62,20 @@ pub struct Broken {
 
 /// `verify-log`'s checks of a log's bytes (rule `gate.log-verify`).
 pub fn verify(bytes: &[u8]) -> Result<Verified, Broken> {
+    verify_against(bytes, None)
+}
+
+/// `--head`'s value (rule `gate.log-verify`): a `seq` that is `0` or ASCII digits not starting
+/// with `0`, at most `json::MAX_INTEGER`; a colon; and 64 lowercase hex digits.
+pub fn recorded_head(text: &str) -> Option<(u64, String)> {
+    let (seq, hash) = text.split_once(':')?;
+    let seq = crate::json::integer(seq)?;
+    crate::syntax::sha256_hex(hash).then(|| (seq, hash.to_owned()))
+}
+
+/// `verify`, and with a head recorded earlier, its `seq` and its hash, that the log's line
+/// with that `seq` has that hash (rule `gate.log-verify`).
+pub fn verify_against(bytes: &[u8], recorded: Option<(u64, &str)>) -> Result<Verified, Broken> {
     let mut entries = Vec::new();
     let mut prev = ZERO.to_owned();
     let mut last = String::new();
@@ -99,7 +115,24 @@ pub fn verify(bytes: &[u8]) -> Result<Verified, Broken> {
         }
         last.clone_from(&entry.0.time);
         prev = line_hash(text);
+        if let Some((seq, hash)) = recorded
+            && entry.0.seq == seq
+            && prev != hash
+        {
+            return Err(Broken {
+                line: n,
+                reason: "head",
+            });
+        }
         entries.push(entry.0);
+    }
+    if let Some((seq, _)) = recorded
+        && entries.len() as u64 <= seq
+    {
+        return Err(Broken {
+            line: entries.len() + 1,
+            reason: "short",
+        });
     }
     let head = entries.last().map(|e| (e.seq, prev));
     Ok(Verified { entries, head })
@@ -208,6 +241,48 @@ mod tests {
         let last = log[..log.len() - 1].rsplit(|b| *b == b'\n').next().unwrap();
         assert_eq!(v.head, Some((2, line_hash(last))));
         assert_eq!(verify(b"").unwrap().head, None);
+    }
+
+    /// Rule gate.log-verify: `short` names the line after the log's last, whatever `seq` the
+    /// head gives, the largest a `u64` holds included.
+    #[test]
+    fn a_head_past_the_end_is_short_at_the_line_after_the_last() {
+        for (lines, seq) in [(0, 0), (0, u64::MAX), (3, 3), (3, 1 << 32), (3, u64::MAX)] {
+            assert_eq!(
+                verify_against(&chain(lines), Some((seq, ZERO))).unwrap_err(),
+                Broken {
+                    line: lines as usize + 1,
+                    reason: "short"
+                },
+                "{lines} {seq}"
+            );
+        }
+    }
+
+    /// Rule gate.log-verify: the whole hash of a recorded head is compared. Each of its 64
+    /// digits, changed alone, is reported at the line the head names; unchanged, it passes.
+    #[test]
+    fn a_recorded_head_differing_in_any_one_digit_is_reported() {
+        let log = chain(3);
+        let lines: Vec<&[u8]> = log[..log.len() - 1].split(|b| *b == b'\n').collect();
+        for (seq, line) in lines.iter().enumerate() {
+            let hash = line_hash(line);
+            assert!(verify_against(&log, Some((seq as u64, &hash))).is_ok());
+            for at in 0..64 {
+                let mut digits = hash.clone().into_bytes();
+                digits[at] = if digits[at] == b'0' { b'1' } else { b'0' };
+                let other = String::from_utf8(digits).unwrap();
+                assert_eq!(
+                    verify_against(&log, Some((seq as u64, &other))).unwrap_err(),
+                    Broken {
+                        line: seq + 1,
+                        reason: "head"
+                    },
+                    "line {} digit {at}",
+                    seq + 1
+                );
+            }
+        }
     }
 
     /// Rule gate.log-verify: an edited, removed or moved line is caught when the lines after it

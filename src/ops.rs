@@ -320,9 +320,14 @@ pub fn rescore(state_dir: &Path, ticket: u64) -> Result<Value, String> {
 /// `verify-log` (rule `gate.log-verify`): `Ok` with the head, or `Err` with the first broken
 /// line.
 pub fn verify_log(state_dir: &Path) -> Result<Value, Value> {
+    verify_log_against(state_dir, None)
+}
+
+/// `verify-log --head`: `verify_log`, against a head recorded earlier when one is given.
+pub fn verify_log_against(state_dir: &Path, recorded: Option<(u64, &str)>) -> Result<Value, Value> {
     let bytes = store::read_log(state_dir)
         .map_err(|e| Value::obj([("error", Value::str(e.to_string()))]))?;
-    match chain::verify(&bytes) {
+    match chain::verify_against(&bytes, recorded) {
         Ok(v) => Ok(Value::obj([
             ("outcome", Value::str("ok")),
             ("entries", Value::int(v.entries.len() as u64)),

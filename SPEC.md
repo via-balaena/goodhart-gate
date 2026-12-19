@@ -1,6 +1,6 @@
 # goodhart-gate: a gate between an optimizer and its held-out evaluations
 
-**Status:** Draft v0.5 (see §11 changelog)
+**Status:** Draft v0.6 (see §11 changelog)
 **Home:** the repository `via-balaena/goodhart-gate` (owner, 2026-12-17). It depends on no Brightfield crate.
 **Code:** this crate. Its conformance vectors are in `vectors/`. A vector counts only when this crate and an independent reference in Python, `scripts/check.py`, agree on it (GQ8). It uses Unix process groups (`src/runner.rs`), so it builds on Unix only.
 
@@ -295,7 +295,7 @@ The operator commands are not agent tools. They write to the same log as the ser
   - each epoch's count of promotes;
   - the policy hashes;
   - the log's head (§8).
-- **`verify-log`** checks the log (§8).
+- **`verify-log`** checks the log (§8) and, given `--head`, that it still holds a head recorded earlier.
 - `report` and `verify-log` only read; they don't write to the log.
 - **A refused command** changes nothing but the log, says why, and exits with a nonzero status. `rule:gate.operator-refusal`
 
@@ -322,8 +322,11 @@ The operator commands are not agent tools. They write to the same log as the ser
 - **No secret values.** Before logging a scorer's or check's output, the gate replaces every occurrence of the value of each variable `env` names with `<env:NAME>`, and in a run the server starts, of the token's value with `<env:GOODHART_GATE_TOKEN>`. It does so in one pass from the start. At each byte where a value starts, the longest such value is replaced, the smaller name first among equal values. The replaced bytes run on to the end of any value that starts inside them, so values that overlap become one `<env:NAME>`, and the pass goes on after them. Empty values are skipped. Bytes that aren't UTF-8 are then logged as U+FFFD: one for each longest run of bytes that is the start of a character's UTF-8 encoding but not all of it, and one for each other byte that isn't part of a character. For a run's output, no value that starts at or after byte 1 MiB of standard output or byte 64 KiB of standard error is replaced. A value that starts before that byte is replaced whole, and the bytes after the pass stops are dropped. The method, path and body of an agent's request, and the answer sent to it, are logged with the token's value replaced by `<env:GOODHART_GATE_TOKEN>` the same way. A value printed in another form, such as encoded, isn't caught. `rule:gate.log-redact`
 - **Checking it.** `verify-log` reads the lines in order. It reports the first line that isn't an entry of `gate.log-entry` (`entry`), whose `seq` isn't its position from 0 (`seq`), whose `prev` doesn't match (`prev`), or whose `time` is earlier than the line before's (`time`), or a last line with no `\n` (`no-newline`).
   - It catches a changed, removed or moved line only if the lines after it were left as they were. A changed line is reported at the line after it, whose `prev` no longer matches.
-  - Anyone who can write the log can rewrite it from any line to the end, recomputing `prev`, and it passes. Only a head recorded elsewhere catches that (GQ5).
+  - Anyone who can write the log can rewrite it from any line to the end, recomputing `prev`, and it passes. A head recorded elsewhere catches that only when the rewrite starts at or before the line the head names (GQ5).
   - The head is the hash of the last line, together with its `seq`.
+  - **Against a recorded head.** `verify-log --head SEQ:SHA256` takes a head recorded earlier. `SEQ` is `0` or ASCII digits that don't start with `0`, at most 9007199254740991. `SHA256` is 64 lowercase hex digits. A line that passes `entry`, `seq`, `prev` and `time` and whose `seq` is `SEQ` is reported when its hash isn't `SHA256` (`head`). When every line passes and none has that `seq`, the line after the log's last is reported (`short`). The report is still of the first line, in order, that fails. `--head` is taken once, with a value of that form, by `verify-log` only; given any other way, the gate checks nothing and writes nothing.
+  - `verify-log` exits with status 0 only if it checked the log, against the head when one is given, and found no line to report.
+  - Of a log that passes without `--head`, as a rewritten one does when every line after the change was chained again: with a recorded head it passes if it has only gained lines since the head was recorded. It doesn't pass if a line at or before the one the head names was changed, or if it was cut off before that line. It passes if lines were changed or removed only after that line.
 
   `rule:gate.log-verify`
 
@@ -354,15 +357,15 @@ Each entry says what settles it and when. These questions are the gate's own and
 Nine entries say "before an agent first uses the gate on anything but the toy example" (`examples/toy/`). The owner said on 2026-12-18 that runs on the toy example are fine before then, and declined that day to make the call on the entries marked "Settled by: the owner". Who settles those is not decided; they are left as written.
 
 - **GQ1. Transport.** Settled (owner, 2026-12-11): Streamable HTTP (§6.1). A stdio bridge that starts nothing inside the sandbox can be added if a client needs one.
-- **GQ2. Budgets per lineage.** The supplied design also caps evaluations per trial lineage. An agent can start a new lineage, which may make such a cap empty. Version 0.5 caps per epoch and per day only.
+- **GQ2. Budgets per lineage.** The supplied design also caps evaluations per trial lineage. An agent can start a new lineage, which may make such a cap empty. Version 0.6 caps per epoch and per day only.
   - Settled by: the owner.
   - When: before an agent first uses the gate on anything but the toy example.
-- **GQ3. More than one target.** Version 0.5 has exactly one target. Other metrics can be guards.
+- **GQ3. More than one target.** Version 0.6 has exactly one target. Other metrics can be guards.
   - Settled by: the owner, when a suite needs a second target.
 - **GQ4. Thresholdout.** The owner chose Ladder-style decisions on 2026-12-11. Thresholdout answers from the training set unless that answer differs from the holdout's by more than a noisy threshold, and then gives the holdout's answer with Laplace noise added (arXiv 1506.02629, Section 4.1). It would need its own rules and vectors.
   - Settled by: the owner.
   - When: after the code pull request.
-- **GQ5. The log's head.** Where the head is recorded outside the gate, so that a rewritten or shortened log is caught (`gate.log-verify`).
+- **GQ5. The log's head.** Where the head is recorded outside the gate, how often, and who checks the log against it. Since version 0.6 `verify-log --head` makes the check (`gate.log-verify`). Lines after the one a head names can be changed or removed and the check still passes.
   - Settled by: the owner.
   - When: before an agent first uses the gate on anything but the toy example.
 - **GQ6. Timing.** Since version 0.4 an answer's contents change only at a ticket's release time, and a ticket with no promote by then is a reject (`gate.release`, `gate.lapse`). How long an answer takes is not hidden, and not settled:
@@ -383,7 +386,7 @@ Nine entries say "before an agent first uses the gate on anything but the toy ex
   - Settled by: an experiment with an agent built to probe.
   - When: before an agent first uses the gate on anything but the toy example.
 - **GQ8. Vectors from two implementations.** Settled (owner, 2026-12-11): yes, for the parts a vector can pin. These are the operations of the files in `vectors/`, each of which both implementations run. The reference is `scripts/check.py`. Processes, HTTP and the state across calls have Rust tests only.
-- **GQ9. A jump with no matching change.** The supplied design holds a big jump on the evaluations that comes with no matching drop in validation loss. Version 0.5 holds on `gain_ceiling` only.
+- **GQ9. A jump with no matching change.** The supplied design holds a big jump on the evaluations that comes with no matching drop in validation loss. Version 0.6 holds on `gain_ceiling` only.
   - Settled by: the owner, on a rule a vector can pin.
   - When: before an agent first uses the gate on anything but the toy example.
 - **GQ10. Sealed suites.** The supplied design keeps a final set that is scored once, at release. A draft of version 0.1 had a sealed-suite command whose inputs, outputs and errors were unspecified (review of pull request #8), so it was left out.
@@ -415,7 +418,7 @@ Nine entries say "before an agent first uses the gate on anything but the toy ex
   - Comparing the record's hashes doesn't settle it. A draft that refused a record giving two checkpoints the same `sha256` (the first commit of pull request #11, `44ccfb6`) was not kept: a copy with one byte added has another hash, and two runs can end in the same bytes. On one Mac, after `examples/toy/setup.py WORK`, `python3 -I examples/toy/launcher.py WORK trial ID --steps 500` trains two seeds from different starting weights and writes the same bytes for both; 200 and 400 steps write different ones. Not run on another machine.
   - Settled by: the owner, for example having the launcher rebuild a seed from its record.
   - When: before an agent first uses the gate on anything but the toy example.
-- **GQ18. A stated bound.** The policy records values that a bound of the Ladder paper's kind might use: `held_out.items`, the target's `range`, `margin`, and `budget`'s `total` and `promotions`. Which values such a bound needs, and whether one holds for this gate, is not known. Version 0.5 states no bound, and `report` computes none. The paper's Theorem 3.1 (arXiv 1502.04585) is about its own mechanism. The last step of its proof, on page 7, is about the submission with the smallest true loss, for which the Ladder always releases an estimate. Here a failed check, a guard, step 8, the promote cap or a ruling can keep that submission from being promoted.
+- **GQ18. A stated bound.** The policy records values that a bound of the Ladder paper's kind might use: `held_out.items`, the target's `range`, `margin`, and `budget`'s `total` and `promotions`. Which values such a bound needs, and whether one holds for this gate, is not known. Version 0.6 states no bound, and `report` computes none. The paper's Theorem 3.1 (arXiv 1502.04585) is about its own mechanism. The last step of its proof, on page 7, is about the submission with the smallest true loss, for which the Ladder always releases an estimate. Here a failed check, a guard, step 8, the promote cap or a ruling can keep that submission from being promoted.
   - Settled by: a formula that a vector can pin, with each assumption it needs written as a deployment requirement, and a simulation that plants a known case and counts what the gate does with it.
   - When: before any document of the gate's states a number.
 - **GQ19. What a bound would assume that nothing here requires.**
@@ -435,6 +438,14 @@ Nine entries say "before an agent first uses the gate on anything but the toy ex
   - When: not set.
 
 ## 11. Changelog
+
+**v0.6**
+- Claude decided this on 2026-12-18. The owner said yes that day to starting on GQ5, and had declined to make the call on §10's entries marked for the owner. This design was not put to the owner before it was built.
+- `gate.log-verify`: `verify-log --head SEQ:SHA256` checks the log against a head recorded earlier, with two new reports, `head` and `short`. Without `--head`, `verify-log` is as it was.
+- `gate.log-verify` now says what an exit status of 0 from `verify-log` means. §8 said "Only a head recorded elsewhere catches that" of a rewritten log; it now says from which line.
+- GQ5 stays open: where a head is recorded, how often, and who checks the log against it are not decided.
+- 31 new vectors in `vectors/log-verify.json`, and 43 in the new `vectors/log-head.json` for the form of `--head`'s value. 522 vectors.
+- §10: GQ5 rewritten; GQ2, GQ3, GQ9 and GQ18 say "Version 0.6".
 
 **v0.5**
 - Claude chose this design on 2026-12-18. What the owner had said yes to that day was a different fix for what GQ6 showed of a hold: keeping the log's writes from delaying answers. This design was not put to the owner before it was built.

@@ -17,7 +17,7 @@ The agent names a trial. It doesn't hand over the model: a launcher that the age
 control trains each trial and writes its record where the gate reads it (§2, §4). The only
 launcher in this repository is the toy one in `examples/toy/`.
 
-**Status:** contract Draft v0.5, crate 0.5.1, on crates.io. An agent has been run against
+**Status:** contract Draft v0.6, crate 0.6.0, on crates.io. An agent has been run against
 the toy example only, under v0.3 (`docs/first-agent-run.md`). SPEC.md §10 lists what is still
 open, with nine questions marked for before an agent first uses the gate on anything but the
 toy example.
@@ -75,11 +75,17 @@ goodhart-gate resume     --state DIR
 goodhart-gate rule       --state DIR --ticket N (--promote | --reject)
 goodhart-gate rescore    --state DIR --ticket N
 goodhart-gate report     --state DIR
-goodhart-gate verify-log --state DIR
+goodhart-gate verify-log --state DIR [--head SEQ:SHA256]
 ```
 
 `serve` is the server (§6.1); §7 says what the other eight do. §3 gives the policy file and §4
 the trial record.
+
+`verify-log` prints the log's head: `seq`, the number of its last entry counted from 0 (one
+less than `entries`), and `sha256`, that line's hash. Keep the two where no one who can write
+the log can change them, and give them back later as `--head SEQ:SHA256`. A log rewritten at
+or before that entry, or cut off before it, then fails the check (§8). What was written after
+the head you give isn't covered.
 
 ## Installing it
 
@@ -92,7 +98,7 @@ cargo install --locked goodhart-gate
 Or from this repository, at the tag of this version:
 
 ```sh
-cargo install --locked --git https://github.com/via-balaena/goodhart-gate --tag v0.5.1
+cargo install --locked --git https://github.com/via-balaena/goodhart-gate --tag v0.6.0
 ```
 
 This puts `goodhart-gate` in Cargo's bin directory. Cargo asks for Rust 1.96 or newer; the
