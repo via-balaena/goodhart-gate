@@ -132,27 +132,19 @@ fn the_crate_version_is_the_contracts() {
     assert_eq!(first, format!("**{short}**"), "the changelog's first entry");
 }
 
-/// The README's status line names this crate's version and its contract's, and the tag in its
-/// install command is of a version no later than this one. That the tag exists, and what is
-/// on crates.io, are not checked here.
+/// The README's status line and its install command name this crate's version.
 #[test]
 fn the_readme_names_this_version() {
     let version = env!("CARGO_PKG_VERSION");
-    let numbers = |v: &str| -> Vec<u64> { v.split('.').map(|n| n.parse().unwrap()).collect() };
-    let this = numbers(version);
     let readme = read("README.md");
-    let status = format!(
-        "**Status:** contract Draft v{}.{}, crate {version}. ",
-        this[0], this[1]
+    assert!(
+        readme.contains(&format!(", crate {version}, ")),
+        "the status line"
     );
-    assert!(readme.contains(&status), "the status line");
-    let tag = readme
-        .split_once("goodhart-gate --tag v")
-        .and_then(|(_, rest)| rest.split_once('\n'))
-        .expect("the install command names a tag")
-        .0;
-    assert_eq!(numbers(tag).len(), 3, "{tag}");
-    assert!(numbers(tag) <= this, "{tag}");
+    assert!(
+        readme.contains(&format!("goodhart-gate --tag v{version}\n")),
+        "the install command's tag"
+    );
     assert!(
         readme.contains("\ncargo install --locked goodhart-gate\n"),
         "the install command from crates.io"

@@ -1187,9 +1187,9 @@ fn register_takes_k_baselines() {
     assert!(ops::register(&lab.state, &lab.policy, &b[..2]).is_ok());
 }
 
-/// D13 and GQ17: the gate doesn't compare a record's checkpoints, so two checkpoint paths that
-/// are one file count as two seeds. The control is inconclusive (seed 1 isn't better than B by
-/// more than the margin); the same trial with seed 1 a link to seed 0 is promoted.
+/// GQ17, as the gate stands: two checkpoint paths that are one file count as two seeds. The
+/// control is inconclusive (seed 1 isn't better than B by more than the margin); the same trial
+/// with seed 1 a link to seed 0 is promoted.
 #[test]
 fn two_seeds_may_be_one_file() {
     let lab = Lab::new();

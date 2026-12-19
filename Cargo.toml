@@ -3,7 +3,7 @@ name = "goodhart-gate"
 # MAJOR.MINOR is the version of this crate's SPEC.md; its test `the_crate_version_is_the_contracts`
 # (tests/trace.rs) checks that they match. The third number counts this crate's releases
 # under one contract version.
-version = "0.6.0"
+version = "0.5.1"
 edition = "2024"
 # The compiler rust-toolchain.toml pins. No older one has been tried.
 rust-version = "1.96"

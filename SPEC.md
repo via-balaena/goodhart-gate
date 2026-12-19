@@ -1,6 +1,6 @@
 # goodhart-gate: a gate between an optimizer and its held-out evaluations
 
-**Status:** Draft v0.6 (see §11 changelog)
+**Status:** Draft v0.5 (see §11 changelog)
 **Home:** the repository `via-balaena/goodhart-gate` (owner, 2026-12-17). It depends on no Brightfield crate.
 **Code:** this crate. Its conformance vectors are in `vectors/`. A vector counts only when this crate and an independent reference in Python, `scripts/check.py`, agree on it (GQ8). It uses Unix process groups (`src/runner.rs`), so it builds on Unix only.
 
@@ -346,19 +346,18 @@ This crate's code can't check these. Escape tests run from inside the agent's sa
 - **D10. The target is an average, from a scorer that repeats.** For each checkpoint, the target's value is the mean, over the suite's `held_out.items` held-out examples, of one score per example, each within the target's range. For the scorer that prints the target, the same checkpoint and the same data give the same value on every run, and it keeps nothing from one run to the next.
 - **D11. Room before the release time.** `release_seconds` is longer than hashing the files of the slowest honest ticket and running its checks and scorers take together, plus the time a person needs to learn of a hold and rule it, or to rescore it and have it run again. A ticket that gets less is a reject (`gate.lapse`). A ticket accepted before the one ahead of it is released has at most `release_seconds`: its work starts at that ticket's release time (`gate.ticket-order`). The same number is the least time between two decisions the agent gets (§5.6).
 - **D12. A steady clock.** The gate's time follows the system's clock on the gate's machine (§5.6). The gate does not check that it is steady. A clock set forward releases and lapses tickets early, and what the gate wrote or answered then can't be undone. One entry written with the clock ahead holds the gate's time at that entry's time until the clock reaches it: the UTC day of `per_day` stands still with it, and no command ends that (`gate::an_entry_written_with_the_clock_ahead_holds_the_gates_time`). A lapse that only `report` showed, or only the worker acted on, is in no entry, and a clock set back after it undoes it (`gate::a_clock_set_back_undoes_a_lapse_no_entry_recorded`).
-- **D13. One run per seed.** Each seed's checkpoint comes from its own training run, which the launcher starts with that seed. A trial's code in one run can't read or write another run's files. The gate doesn't check this and doesn't compare a record's checkpoints (`gate::two_seeds_may_be_one_file`). Checkpoints with the same bytes get the same target value (D10), and step 8 then asks nothing that step 6 hasn't: each seed's value is the mean.
 
 ## 10. Open questions
 
 Each entry says what settles it and when. These questions are the gate's own and live here, not in Brightfield's `docs/open-questions.md`.
 
-Eight entries say "before an agent first uses the gate on anything but the toy example" (`examples/toy/`). The owner said on 2026-12-18 that runs on the toy example are fine before then, and declined that day to make the call on the entries marked "Settled by: the owner". Who settles those is not decided; they are left as written.
+Nine entries say "before an agent first uses the gate on anything but the toy example" (`examples/toy/`). The owner said on 2026-12-18 that runs on the toy example are fine before then, and declined that day to make the call on the entries marked "Settled by: the owner". Who settles those is not decided; they are left as written.
 
 - **GQ1. Transport.** Settled (owner, 2026-12-11): Streamable HTTP (§6.1). A stdio bridge that starts nothing inside the sandbox can be added if a client needs one.
-- **GQ2. Budgets per lineage.** The supplied design also caps evaluations per trial lineage. An agent can start a new lineage, which may make such a cap empty. Version 0.6 caps per epoch and per day only.
+- **GQ2. Budgets per lineage.** The supplied design also caps evaluations per trial lineage. An agent can start a new lineage, which may make such a cap empty. Version 0.5 caps per epoch and per day only.
   - Settled by: the owner.
   - When: before an agent first uses the gate on anything but the toy example.
-- **GQ3. More than one target.** Version 0.6 has exactly one target. Other metrics can be guards.
+- **GQ3. More than one target.** Version 0.5 has exactly one target. Other metrics can be guards.
   - Settled by: the owner, when a suite needs a second target.
 - **GQ4. Thresholdout.** The owner chose Ladder-style decisions on 2026-12-11. Thresholdout answers from the training set unless that answer differs from the holdout's by more than a noisy threshold, and then gives the holdout's answer with Laplace noise added (arXiv 1506.02629, Section 4.1). It would need its own rules and vectors.
   - Settled by: the owner.
@@ -384,7 +383,7 @@ Eight entries say "before an agent first uses the gate on anything but the toy e
   - Settled by: an experiment with an agent built to probe.
   - When: before an agent first uses the gate on anything but the toy example.
 - **GQ8. Vectors from two implementations.** Settled (owner, 2026-12-11): yes, for the parts a vector can pin. These are the operations of the files in `vectors/`, each of which both implementations run. The reference is `scripts/check.py`. Processes, HTTP and the state across calls have Rust tests only.
-- **GQ9. A jump with no matching change.** The supplied design holds a big jump on the evaluations that comes with no matching drop in validation loss. Version 0.6 holds on `gain_ceiling` only.
+- **GQ9. A jump with no matching change.** The supplied design holds a big jump on the evaluations that comes with no matching drop in validation loss. Version 0.5 holds on `gain_ceiling` only.
   - Settled by: the owner, on a rule a vector can pin.
   - When: before an agent first uses the gate on anything but the toy example.
 - **GQ10. Sealed suites.** The supplied design keeps a final set that is scored once, at release. A draft of version 0.1 had a sealed-suite command whose inputs, outputs and errors were unspecified (review of pull request #8), so it was left out.
@@ -412,10 +411,11 @@ Eight entries say "before an agent first uses the gate on anything but the toy e
 - **GQ16. The log, for a second implementation.** Which entries agree with each other (`gate.state-from-log`), and each kind's body (`gate.log-entry`), are given by this crate's code, `State::apply` in `src/store.rs`, and not by rules. From this text alone, a second implementation of the server or the operator commands can't tell when a log is broken.
   - Settled by: rules and vectors for each kind's body and for each check `State::apply` makes.
   - When: before a second implementation of the server or the operator commands is written.
-- **GQ17. Independent seeds.** Settled (Claude, 2026-12-18; the changelog says on what footing): the gate does not check that a record's k checkpoints come from k runs. D13 asks it of the deployment. Step 8 is meant against chance between runs; against a trial's code that makes its seeds agree it adds nothing to step 6 (D13).
-  - `gate::two_seeds_may_be_one_file` is a ticket decided `inconclusive` that becomes a `promote` when seed 1 is a link to seed 0.
-  - Equal hashes don't tell one run from two. A copy with one byte added has another hash. And two runs can end in the same bytes: on one Mac, after `examples/toy/setup.py WORK`, `python3 -I examples/toy/launcher.py WORK trial ID --steps 500` trains two seeds from different starting weights and writes the same bytes for both (200 and 400 steps write different ones). Not run on another machine.
-- **GQ18. A stated bound.** The policy records values that a bound of the Ladder paper's kind might use: `held_out.items`, the target's `range`, `margin`, and `budget`'s `total` and `promotions`. Which values such a bound needs, and whether one holds for this gate, is not known. Version 0.6 states no bound, and `report` computes none. The paper's Theorem 3.1 (arXiv 1502.04585) is about its own mechanism. The last step of its proof, on page 7, is about the submission with the smallest true loss, for which the Ladder always releases an estimate. Here a failed check, a guard, step 8, the promote cap or a ruling can keep that submission from being promoted.
+- **GQ17. Independent seeds.** Step 8 asks every seed to beat B, which means something only if the k checkpoints come from k independent runs. A trial's code writes its checkpoints before a record names them (D5), so it can make two of them the same file, by a copy or a link, or ignore its seed. The gate checks each checkpoint's hash, not whether two are the same file or how they were made: `gate::two_seeds_may_be_one_file` is a ticket decided `inconclusive` that becomes a `promote` when seed 1 is a link to seed 0.
+  - Comparing the record's hashes doesn't settle it. A draft that refused a record giving two checkpoints the same `sha256` (the first commit of pull request #11, `44ccfb6`) was not kept: a copy with one byte added has another hash, and two runs can end in the same bytes. On one Mac, after `examples/toy/setup.py WORK`, `python3 -I examples/toy/launcher.py WORK trial ID --steps 500` trains two seeds from different starting weights and writes the same bytes for both; 200 and 400 steps write different ones. Not run on another machine.
+  - Settled by: the owner, for example having the launcher rebuild a seed from its record.
+  - When: before an agent first uses the gate on anything but the toy example.
+- **GQ18. A stated bound.** The policy records values that a bound of the Ladder paper's kind might use: `held_out.items`, the target's `range`, `margin`, and `budget`'s `total` and `promotions`. Which values such a bound needs, and whether one holds for this gate, is not known. Version 0.5 states no bound, and `report` computes none. The paper's Theorem 3.1 (arXiv 1502.04585) is about its own mechanism. The last step of its proof, on page 7, is about the submission with the smallest true loss, for which the Ladder always releases an estimate. Here a failed check, a guard, step 8, the promote cap or a ruling can keep that submission from being promoted.
   - Settled by: a formula that a vector can pin, with each assumption it needs written as a deployment requirement, and a simulation that plants a known case and counts what the gate does with it.
   - When: before any document of the gate's states a number.
 - **GQ19. What a bound would assume that nothing here requires.**
@@ -436,13 +436,6 @@ Eight entries say "before an agent first uses the gate on anything but the toy e
 
 ## 11. Changelog
 
-**v0.6**
-- Claude decided this on 2026-12-18. The owner said yes that day to starting on GQ17, and had declined to make the call on §10's entries marked for the owner. This design was not put to the owner before it was built.
-- D13 is new: each seed's checkpoint comes from its own run. GQ17 is settled by it. No rule, vector or behaviour of the gate changes.
-- A first draft, commit `44ccfb6`, refused a record that gave two checkpoints the same `sha256`. A review of it found that the toy launcher writes the same bytes for two seeds it trained apart (GQ17 gives the command), so the draft refused that trial; that the draft's own test promoted a copy with one byte added; and that a v0.5 log holding such a record stopped every command but `verify-log`. The rule is not kept.
-- §10: eight entries, not nine, say "before an agent first uses the gate on anything but the toy example". GQ2, GQ3, GQ9 and GQ18 say "Version 0.6".
-- README.md no longer says that the crate's version is on crates.io: a commit can be ahead of the last release.
-
 **v0.5**
 - Claude chose this design on 2026-12-18. What the owner had said yes to that day was a different fix for what GQ6 showed of a hold: keeping the log's writes from delaying answers. This design was not put to the owner before it was built.
 - `gate.ticket-order`: a ticket's work starts at the release time of the ticket before it, or when the ticket is accepted if that is later, whatever became of the ticket before it. Before, it started when the ticket before it had an outcome, so a second ticket's runs came at once behind a reject and at the release time behind a hold. An agent could tell the two apart by the times of its answers, and of requests with no token (GQ6).
@@ -453,6 +446,7 @@ Eight entries say "before an agent first uses the gate on anything but the toy e
 - The rule the measurements print tried "held when above" only; it now tries both directions. The statistics on requests with no token came out differently for the author and for each reviewer; why is not known, and GQ6 no longer quotes them.
 - §10: GQ6's entry on a hold is rewritten with both measurements, before and after; GQ12 loses a cost; GQ20's reason is updated; GQ2, GQ3, GQ9 and GQ18 say "Version 0.5".
 - Tried and not kept: holding every answer to a set time. Neither its code nor its measurements are in the tree.
+- Added on 2026-12-18, after crate 0.5.1 was released, with no rule changed: GQ17 says why comparing a record's hashes was drafted and not kept.
 
 **v0.4**
 - Claude decided these on 2026-12-18. The owner had said on 2026-12-17 that Claude would decide the design questions then in front of them, asking only for an interface the owner can follow, and on 2026-12-18 declined to make the call on §10's entries marked for the owner. That those words cover this design is Claude's reading.
