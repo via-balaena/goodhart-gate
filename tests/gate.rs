@@ -836,6 +836,160 @@ fn rescore_rule_and_rotate() {
     gate.stop();
 }
 
+/// The head `verify-log` gives: its `seq` and its hash.
+fn head_of(lab: &Lab) -> (u64, String) {
+    let v = ops::verify_log(&lab.state).unwrap();
+    let h = v.get("head").unwrap();
+    (
+        h.get("seq").unwrap().as_integer().unwrap(),
+        h.get("sha256").unwrap().as_str().unwrap().to_owned(),
+    )
+}
+
+/// Rules gate.log-verify and gate.log-append: a head recorded at any time holds from then on,
+/// whatever the gate writes after it. After each step the head is recorded and every head
+/// recorded so far is checked. By the end the log holds an entry of every kind.
+#[test]
+fn a_recorded_head_holds_while_the_log_only_grows() {
+    let lab = Lab::new();
+    let heads = RefCell::new(Vec::new());
+    let step = |what: &str| {
+        heads.borrow_mut().push(head_of(&lab));
+        for (seq, hash) in heads.borrow().iter() {
+            let held = ops::verify_log_against(&lab.state, Some((*seq, hash)));
+            assert!(
+                held.is_ok(),
+                "after {what}, the head at seq {seq}: {held:?}"
+            );
+        }
+    };
+    lab.register("2.00", "0.10").unwrap();
+    step("register");
+    let gate = lab.serve();
+    step("a start of the server");
+
+    // Ticket 1: held for a hash mismatch, rescored, promoted.
+    lab.trial("t1", &GOOD, "0", &[]);
+    let ck = lab.root.join("work/t1/s1.json");
+    fs::write(&ck, scores("0.10", "0.10")).unwrap();
+    submit(gate.addr, "t1");
+    wait_state(&lab, 1, "held");
+    step("a call, its runs and a hold");
+    fs::write(&ck, scores("1.80", "0.10")).unwrap();
+    ops::rescore(&lab.state, 1).unwrap();
+    step("a rescore");
+    decided(gate.addr, 1);
+    step("the runs again and a promote");
+
+    // Ticket 2: held for a protected path, ruled.
+    lab.trial("t2", &GOOD, "0", &["eval"]);
+    submit(gate.addr, "t2");
+    wait_state(&lab, 2, "held");
+    ops::rule(&lab.state, 2, false).unwrap();
+    step("a ruling");
+    decided(gate.addr, 2);
+
+    assert!(ops::resume(&lab.state).is_err());
+    step("a refused command");
+    ops::pause(&lab.state).unwrap();
+    step("a pause");
+    ops::resume(&lab.state).unwrap();
+    step("a resume");
+    gate.stop();
+    let gate = lab.serve();
+    step("a second start of the server");
+    let b: Vec<PathBuf> = (0..2)
+        .map(|i| lab.root.join(format!("baseline/s{i}.json")))
+        .collect();
+    ops::rotate(&lab.state, &lab.policy, &b).unwrap();
+    step("a rotate");
+    gate.stop();
+    step("a stop of the server");
+
+    let mut kinds: Vec<String> = lab.log_entries().into_iter().map(|e| e.kind).collect();
+    kinds.sort();
+    kinds.dedup();
+    let mut all = chain::KINDS.map(str::to_owned).to_vec();
+    all.sort();
+    assert_eq!(kinds, all);
+}
+
+/// Rule gate.log-verify: a log changed at or before the line a recorded head names, with every
+/// line after the change chained again, passes `verify-log` and fails it with that head. So
+/// does one cut off before that line. A log changed or cut off after that line passes both.
+#[test]
+fn a_log_rewritten_or_cut_before_a_recorded_head_is_caught() {
+    // The head is recorded after `register`, a pause and a resume, at seq `at`; two more
+    // entries follow it, so the log holds `at + 3`.
+    let build = || {
+        let lab = Lab::new();
+        lab.register("2.00", "0.10").unwrap();
+        ops::pause(&lab.state).unwrap();
+        ops::resume(&lab.state).unwrap();
+        let head = head_of(&lab);
+        ops::pause(&lab.state).unwrap();
+        ops::resume(&lab.state).unwrap();
+        assert_eq!(lab.log_entries().len() as u64, head.0 + 3);
+        (lab, head)
+    };
+    let at = build().1.0 as usize;
+    assert!(at >= 2, "{at}");
+    // Gives the entry at `seq` another body and chains every later line again; then keeps
+    // only the first `keep` lines.
+    let rewrite = |lab: &Lab, seq: Option<usize>, keep: usize| {
+        let path = lab.state.join(store::LOG);
+        let mut out = String::new();
+        let mut prev = chain::ZERO.to_owned();
+        for (i, e) in lab.log_entries().into_iter().enumerate().take(keep) {
+            let body = if seq == Some(i) {
+                Value::obj([("changed", Value::Bool(true))])
+            } else {
+                e.body
+            };
+            let line = chain::line(e.seq, &prev, &e.time, &e.kind, body);
+            prev = chain::line_hash(line.trim_end_matches('\n').as_bytes());
+            out.push_str(&line);
+        }
+        fs::write(path, out).unwrap();
+    };
+    let broken = |line: u64, reason: &str| {
+        format!(r#"{{"outcome":"broken","line":{line},"reason":"{reason}"}}"#)
+    };
+    // (the entry changed, the lines kept, what the check against the head says). The line the
+    // head names is line `at + 1`.
+    let (all, line) = (at + 3, at as u64 + 1);
+    let cases: [(Option<usize>, usize, Option<String>); 9] = [
+        (None, all, None),
+        (Some(0), all, Some(broken(line, "head"))),
+        (Some(at - 1), all, Some(broken(line, "head"))),
+        (Some(at), all, Some(broken(line, "head"))),
+        (Some(at + 1), all, None),
+        (Some(at + 2), all, None),
+        (None, at + 1, None),
+        (None, at, Some(broken(line, "short"))),
+        (None, 0, Some(broken(line, "short"))),
+    ];
+    for (seq, keep, expected) in cases {
+        let (lab, (recorded, hash)) = build();
+        assert_eq!(recorded as usize, at);
+        let before = fs::read(lab.state.join(store::LOG)).unwrap();
+        rewrite(&lab, seq, keep);
+        let after = fs::read(lab.state.join(store::LOG)).unwrap();
+        // The helper writes the gate's own bytes when it changes nothing.
+        assert_eq!(after == before, seq.is_none() && keep == all);
+        assert!(
+            ops::verify_log(&lab.state).is_ok(),
+            "{seq:?} {keep}: the chain is whole"
+        );
+        let against = ops::verify_log_against(&lab.state, Some((recorded, &hash)));
+        assert_eq!(
+            against.as_ref().err().map(j),
+            expected,
+            "{seq:?} {keep}: {against:?}"
+        );
+    }
+}
+
 #[test]
 fn a_broken_log_stops_the_gate() {
     let lab = Lab::new();

@@ -59,6 +59,105 @@ fn usage_errors_exit_2_and_write_nothing() {
     fs::remove_dir_all(&d).unwrap();
 }
 
+/// Rule gate.log-verify: `verify-log --head SEQ:SHA256`. A head the log holds exits 0, one it
+/// doesn't exits 1 and says which line, and a value that isn't a `seq` as `gate.json` writes an
+/// integer, a colon and 64 lowercase hex digits is a usage error. So is `--head` given to
+/// another command. None of them writes.
+#[test]
+fn verify_log_takes_a_recorded_head() {
+    let d = dir("head");
+    let s = d.to_str().unwrap();
+    assert_eq!(gate(&["pause", "--state", s]).status.code(), Some(0));
+    let out = gate(&["verify-log", "--state", s]);
+    let v = json::parse(out.stdout.trim_ascii_end()).unwrap();
+    let head = v.get("head").unwrap();
+    assert_eq!(head.get("seq").and_then(|n| n.as_integer()), Some(0));
+    let hash = head.get("sha256").unwrap().as_str().unwrap().to_owned();
+    assert_eq!(gate(&["resume", "--state", s]).status.code(), Some(0));
+    let before = fs::read(d.join(store::LOG)).unwrap();
+    let said = |value: &str| {
+        let out = gate(&["verify-log", "--state", s, "--head", value]);
+        (
+            out.status.code(),
+            String::from_utf8_lossy(&out.stdout).trim_end().to_owned(),
+        )
+    };
+
+    let (code, out) = said(&format!("0:{hash}"));
+    assert_eq!(code, Some(0), "{out}");
+    let v = json::parse(out.as_bytes()).unwrap();
+    assert_eq!(v.get("outcome").and_then(|o| o.as_str()), Some("ok"));
+    assert_eq!(v.get("entries").and_then(|n| n.as_integer()), Some(2));
+    // The same hash named at the other line, and at a line the log doesn't have.
+    assert_eq!(
+        said(&format!("1:{hash}")),
+        (
+            Some(1),
+            r#"{"outcome":"broken","line":2,"reason":"head"}"#.to_owned()
+        )
+    );
+    assert_eq!(
+        said(&format!("7:{hash}")),
+        (
+            Some(1),
+            r#"{"outcome":"broken","line":8,"reason":"short"}"#.to_owned()
+        )
+    );
+
+    let upper = hash.to_uppercase();
+    let long = format!("0:{hash}0");
+    let values = [
+        "0".to_owned(),
+        ":".to_owned(),
+        "0:".to_owned(),
+        format!(":{hash}"),
+        format!("0:{upper}"),
+        format!("00:{hash}"),
+        format!("+0:{hash}"),
+        format!("-1:{hash}"),
+        format!(" 0:{hash}"),
+        format!("0 :{hash}"),
+        format!("0x0:{hash}"),
+        format!("0.0:{hash}"),
+        format!("9007199254740992:{hash}"),
+        format!("0:{}", &hash[1..]),
+        long,
+        format!("0:{hash}:0"),
+        format!("0:{hash} "),
+        format!("0={hash}"),
+    ];
+    let mut usage: Vec<Vec<&str>> = values
+        .iter()
+        .map(|v| vec!["verify-log", "--state", s, "--head", v])
+        .collect();
+    let good = format!("0:{hash}");
+    usage.push(vec!["verify-log", "--state", s, "--head"]);
+    usage.push(vec![
+        "verify-log",
+        "--state",
+        s,
+        "--head",
+        &good,
+        "--head",
+        &good,
+    ]);
+    for command in ["report", "pause", "resume"] {
+        usage.push(vec![command, "--state", s, "--head", &good]);
+    }
+    for args in usage {
+        let out = gate(&args);
+        assert_eq!(out.status.code(), Some(2), "{args:?}");
+        assert!(String::from_utf8_lossy(&out.stderr).starts_with("usage:"));
+        assert!(out.stdout.is_empty(), "{args:?}");
+    }
+    // The largest `seq` gate.json takes is read, and is past the end.
+    let (code, out) = said(&format!("9007199254740991:{hash}"));
+    assert_eq!(code, Some(1), "{out}");
+    assert!(out.ends_with(r#""reason":"short"}"#), "{out}");
+    assert_eq!(fs::read(d.join(store::LOG)).unwrap(), before);
+    fs::remove_dir_all(&d).unwrap();
+}
+
 #[test]
 fn a_refused_command_exits_1_says_why_and_is_logged() {
     let d = dir("refused");

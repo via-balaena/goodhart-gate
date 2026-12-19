@@ -15,7 +15,7 @@ const USAGE: &str = "usage:
   goodhart-gate rule       --state DIR --ticket N (--promote | --reject)
   goodhart-gate rescore    --state DIR --ticket N
   goodhart-gate report     --state DIR
-  goodhart-gate verify-log --state DIR";
+  goodhart-gate verify-log --state DIR [--head SEQ:SHA256]";
 
 struct Args {
     state: Option<PathBuf>,
@@ -25,6 +25,15 @@ struct Args {
     baseline: Vec<PathBuf>,
     ticket: Option<u64>,
     promote: Option<bool>,
+    head: Option<(u64, String)>,
+}
+
+/// `--head`'s value (rule `gate.log-verify`): a `seq` as `gate.json` writes an integer, a colon,
+/// and 64 lowercase hex digits.
+fn recorded_head(text: &str) -> Option<(u64, String)> {
+    let (seq, hash) = text.split_once(':')?;
+    let seq = goodhart_gate::json::integer(seq)?;
+    goodhart_gate::syntax::sha256_hex(hash).then(|| (seq, hash.to_owned()))
 }
 
 fn parse(args: &[String]) -> Option<Args> {
@@ -36,6 +45,7 @@ fn parse(args: &[String]) -> Option<Args> {
         baseline: Vec::new(),
         ticket: None,
         promote: None,
+        head: None,
     };
     let mut it = args.iter();
     while let Some(flag) = it.next() {
@@ -48,6 +58,7 @@ fn parse(args: &[String]) -> Option<Args> {
             "--ticket" => a.ticket = Some(it.next()?.parse().ok()?),
             "--promote" if a.promote.is_none() => a.promote = Some(true),
             "--reject" if a.promote.is_none() => a.promote = Some(false),
+            "--head" if a.head.is_none() => a.head = Some(recorded_head(it.next()?)?),
             _ => return None,
         }
     }
@@ -72,6 +83,11 @@ fn main() -> ExitCode {
         eprintln!("{USAGE}");
         return ExitCode::from(2);
     };
+    // A head given to a command that doesn't check one is a usage error, not a check passed.
+    if a.head.is_some() && command != "verify-log" {
+        eprintln!("{USAGE}");
+        return ExitCode::from(2);
+    }
     let result = match (command.as_str(), &a) {
         (
             "serve",
@@ -120,7 +136,10 @@ fn main() -> ExitCode {
             },
         ) => ops::rescore(&state, *t),
         ("report", _) => ops::report(&state),
-        ("verify-log", _) => match ops::verify_log(&state) {
+        ("verify-log", _) => match ops::verify_log_against(
+            &state,
+            a.head.as_ref().map(|(seq, hash)| (*seq, hash.as_str())),
+        ) {
             Ok(v) => Ok(v),
             Err(v) => {
                 print(&v);

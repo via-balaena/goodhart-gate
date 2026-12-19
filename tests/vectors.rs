@@ -296,7 +296,15 @@ fn run(op: &str, input: &Value) -> Value {
             };
             Value::obj([("result", Value::str(r))])
         }
-        "log.verify" => match chain::verify(&bytes(input.get("bytes").unwrap())) {
+        "log.verify" => match chain::verify_against(
+            &bytes(input.get("bytes").unwrap()),
+            input.get("head").map(|h| {
+                (
+                    h.get("seq").unwrap().as_integer().unwrap(),
+                    h.get("sha256").unwrap().as_str().unwrap(),
+                )
+            }),
+        ) {
             Ok(v) => Value::obj([
                 ("outcome", Value::str("ok")),
                 ("entries", Value::int(v.entries.len() as u64)),

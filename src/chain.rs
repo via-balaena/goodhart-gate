@@ -49,9 +49,10 @@ pub struct Verified {
     pub head: Option<(u64, String)>,
 }
 
-/// The first line that breaks the chain, counted from 1, and why: `no-newline` (a last line
-/// with no `\n`), `entry` (not an entry of rule `gate.log-entry`), `seq`, `prev`, or `time` (earlier
-/// than the entry before it).
+/// The first line that fails a check, counted from 1, and why: `no-newline` (a last line
+/// with no `\n`), `entry` (not an entry of rule `gate.log-entry`), `seq`, `prev`, `time` (earlier
+/// than the entry before it), `head` (the line a recorded head names has another hash), or
+/// `short` (every line passes and the log ends before the line a recorded head names).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Broken {
     pub line: usize,
@@ -60,6 +61,12 @@ pub struct Broken {
 
 /// `verify-log`'s checks of a log's bytes (rule `gate.log-verify`).
 pub fn verify(bytes: &[u8]) -> Result<Verified, Broken> {
+    verify_against(bytes, None)
+}
+
+/// `verify`, and with a head recorded earlier, its `seq` and its hash, that the log's line
+/// with that `seq` has that hash (rule `gate.log-verify`).
+pub fn verify_against(bytes: &[u8], recorded: Option<(u64, &str)>) -> Result<Verified, Broken> {
     let mut entries = Vec::new();
     let mut prev = ZERO.to_owned();
     let mut last = String::new();
@@ -99,7 +106,24 @@ pub fn verify(bytes: &[u8]) -> Result<Verified, Broken> {
         }
         last.clone_from(&entry.0.time);
         prev = line_hash(text);
+        if let Some((seq, hash)) = recorded
+            && entry.0.seq == seq
+            && prev != hash
+        {
+            return Err(Broken {
+                line: n,
+                reason: "head",
+            });
+        }
         entries.push(entry.0);
+    }
+    if let Some((seq, _)) = recorded
+        && entries.len() as u64 <= seq
+    {
+        return Err(Broken {
+            line: seq as usize + 1,
+            reason: "short",
+        });
     }
     let head = entries.last().map(|e| (e.seq, prev));
     Ok(Verified { entries, head })

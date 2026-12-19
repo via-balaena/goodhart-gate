@@ -763,6 +763,399 @@
           "sha256": "25c0053045d5d162089f12d6e48290afd20925f39c43f38bbfb787c292f47297"
         }
       }
+    },
+    {
+      "id": "head-is-the-last-line",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "The log as it was when its head was recorded.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n{\"seq\":3,\"prev\":\"8af14204da6444397be0b3ad1be1161a8da0c10443b513e2fd79b17f1c68accd\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 3,
+          "sha256": "f224af2c26dfe4a61655c8d656000ed4b0eb058b343c731d298989b67eb9b040"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "entries": 4,
+        "head": {
+          "seq": 3,
+          "sha256": "f224af2c26dfe4a61655c8d656000ed4b0eb058b343c731d298989b67eb9b040"
+        }
+      }
+    },
+    {
+      "id": "head-is-an-earlier-line",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "The log has grown by two lines since.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n{\"seq\":3,\"prev\":\"8af14204da6444397be0b3ad1be1161a8da0c10443b513e2fd79b17f1c68accd\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 1,
+          "sha256": "1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "entries": 4,
+        "head": {
+          "seq": 3,
+          "sha256": "f224af2c26dfe4a61655c8d656000ed4b0eb058b343c731d298989b67eb9b040"
+        }
+      }
+    },
+    {
+      "id": "head-is-the-first-line",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "The log has grown by three lines since.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n{\"seq\":3,\"prev\":\"8af14204da6444397be0b3ad1be1161a8da0c10443b513e2fd79b17f1c68accd\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 0,
+          "sha256": "6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "entries": 4,
+        "head": {
+          "seq": 3,
+          "sha256": "f224af2c26dfe4a61655c8d656000ed4b0eb058b343c731d298989b67eb9b040"
+        }
+      }
+    },
+    {
+      "id": "head-hash-differs",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "The line with that seq has another hash.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n{\"seq\":3,\"prev\":\"8af14204da6444397be0b3ad1be1161a8da0c10443b513e2fd79b17f1c68accd\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 1,
+          "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 2,
+        "reason": "head"
+      }
+    },
+    {
+      "id": "head-of-a-log-rewritten-before-it",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "Line 2 was changed and every line after it chained again. The head was recorded at seq 2.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{\"x\":1}}\n{\"seq\":2,\"prev\":\"ecfddafc2f248f3ed64f7f59cdd56f392a929b74433b2d5e0e7abfc65ee368ac\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n{\"seq\":3,\"prev\":\"8d3077145ededc6d18d097bfe4a24d53e2de5295374cdd3b7458f45303a63385\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 2,
+          "sha256": "8af14204da6444397be0b3ad1be1161a8da0c10443b513e2fd79b17f1c68accd"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 3,
+        "reason": "head"
+      }
+    },
+    {
+      "id": "head-of-a-log-rewritten-at-it",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "The changed line is the one the head names.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{\"x\":1}}\n{\"seq\":2,\"prev\":\"ecfddafc2f248f3ed64f7f59cdd56f392a929b74433b2d5e0e7abfc65ee368ac\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n{\"seq\":3,\"prev\":\"8d3077145ededc6d18d097bfe4a24d53e2de5295374cdd3b7458f45303a63385\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 1,
+          "sha256": "1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 2,
+        "reason": "head"
+      }
+    },
+    {
+      "id": "head-of-a-log-rewritten-after-it",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "Line 3 was changed and line 4 chained again. The head was recorded at seq 1, so it shows nothing.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{\"x\":1}}\n{\"seq\":3,\"prev\":\"cc79f59021b3ac92f2dae12fd2b0090144b1871f417ef1a9c494e944112b1697\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 1,
+          "sha256": "1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "entries": 4,
+        "head": {
+          "seq": 3,
+          "sha256": "d0d8ec7e53b70d1977dc2536e21632ae78887d0c4441411b89e15b7b16e5c636"
+        }
+      }
+    },
+    {
+      "id": "head-names-another-lines-hash",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "The hash is line 2's; the head names seq 2, which is line 3.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n{\"seq\":3,\"prev\":\"8af14204da6444397be0b3ad1be1161a8da0c10443b513e2fd79b17f1c68accd\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 2,
+          "sha256": "1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 3,
+        "reason": "head"
+      }
+    },
+    {
+      "id": "head-past-the-end",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "Two lines; the head names the sixth.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 5,
+          "sha256": "f224af2c26dfe4a61655c8d656000ed4b0eb058b343c731d298989b67eb9b040"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 6,
+        "reason": "short"
+      }
+    },
+    {
+      "id": "head-one-past-the-end",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "The log was cut off just before the line the head names.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 2,
+          "sha256": "8af14204da6444397be0b3ad1be1161a8da0c10443b513e2fd79b17f1c68accd"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 3,
+        "reason": "short"
+      }
+    },
+    {
+      "id": "head-of-a-log-cut-off-at-it",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "Two lines were removed after the line the head names. It shows nothing.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 1,
+          "sha256": "1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "entries": 2,
+        "head": {
+          "seq": 1,
+          "sha256": "1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b"
+        }
+      }
+    },
+    {
+      "id": "head-and-an-empty-log",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "No line at all.",
+      "input": {
+        "bytes": {
+          "text": ""
+        },
+        "head": {
+          "seq": 0,
+          "sha256": "6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "short"
+      }
+    },
+    {
+      "id": "broken-line-before-the-head",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "Line 3 fails `prev` and is the line the head names: the chain check comes first.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 2,
+          "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 3,
+        "reason": "prev"
+      }
+    },
+    {
+      "id": "broken-line-before-a-missing-head",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "The first line that fails, in order: line 3, not the missing line 8.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 7,
+          "sha256": "f224af2c26dfe4a61655c8d656000ed4b0eb058b343c731d298989b67eb9b040"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 3,
+        "reason": "prev"
+      }
+    },
+    {
+      "id": "head-differs-before-a-broken-line",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "The first line that fails, in order: the head at line 1, not `prev` at line 3.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 0,
+          "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "head"
+      }
+    },
+    {
+      "id": "head-holds-before-a-broken-line",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "The head holds; the log is broken after it.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 0,
+          "sha256": "6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 3,
+        "reason": "prev"
+      }
+    },
+    {
+      "id": "no-newline-where-the-head-would-be",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "The line the head names has no newline: reported as that, not as `short` or `head`.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}"
+        },
+        "head": {
+          "seq": 1,
+          "sha256": "1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 2,
+        "reason": "no-newline"
+      }
+    },
+    {
+      "id": "head-past-a-line-with-no-newline",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "The line with no newline comes first.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}"
+        },
+        "head": {
+          "seq": 3,
+          "sha256": "f224af2c26dfe4a61655c8d656000ed4b0eb058b343c731d298989b67eb9b040"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 2,
+        "reason": "no-newline"
+      }
     }
   ]
 }
