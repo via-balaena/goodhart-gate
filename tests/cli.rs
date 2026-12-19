@@ -59,10 +59,10 @@ fn usage_errors_exit_2_and_write_nothing() {
     fs::remove_dir_all(&d).unwrap();
 }
 
-/// Rule gate.log-verify: `verify-log --head SEQ:SHA256`. A head the log holds exits 0, one it
-/// doesn't exits 1 and says which line, and a value that isn't a `seq` as `gate.json` writes an
-/// integer, a colon and 64 lowercase hex digits is a usage error. So is `--head` given to
-/// another command. None of them writes.
+/// Rule gate.log-verify: `verify-log --head SEQ:SHA256`. A head the log holds exits 0 and is
+/// given back as `recorded`; one it doesn't hold exits 1 and says which line. A value of
+/// another form (`vectors/log-head.json` has the form), `--head` twice or with no value, and
+/// `--head` given to any of the other eight commands exit 2. None of them writes.
 #[test]
 fn verify_log_takes_a_recorded_head() {
     let d = dir("head");
@@ -71,7 +71,10 @@ fn verify_log_takes_a_recorded_head() {
     let out = gate(&["verify-log", "--state", s]);
     let v = json::parse(out.stdout.trim_ascii_end()).unwrap();
     let head = v.get("head").unwrap();
+    // The head's `seq` is one less than `entries`, and nothing says a head was checked.
     assert_eq!(head.get("seq").and_then(|n| n.as_integer()), Some(0));
+    assert_eq!(v.get("entries").and_then(|n| n.as_integer()), Some(1));
+    assert!(v.get("recorded").is_none());
     let hash = head.get("sha256").unwrap().as_str().unwrap().to_owned();
     assert_eq!(gate(&["resume", "--state", s]).status.code(), Some(0));
     let before = fs::read(d.join(store::LOG)).unwrap();
@@ -88,7 +91,8 @@ fn verify_log_takes_a_recorded_head() {
     let v = json::parse(out.as_bytes()).unwrap();
     assert_eq!(v.get("outcome").and_then(|o| o.as_str()), Some("ok"));
     assert_eq!(v.get("entries").and_then(|n| n.as_integer()), Some(2));
-    // The same hash named at the other line, and at a line the log doesn't have.
+    assert_eq!(v.get("recorded"), Some(head));
+    // An honest slip: the count of entries when the head was printed, 1, given as the `seq`.
     assert_eq!(
         said(&format!("1:{hash}")),
         (
@@ -96,11 +100,12 @@ fn verify_log_takes_a_recorded_head() {
             r#"{"outcome":"broken","line":2,"reason":"head"}"#.to_owned()
         )
     );
+    // A line the log doesn't have: the line reported is the one after its last.
     assert_eq!(
         said(&format!("7:{hash}")),
         (
             Some(1),
-            r#"{"outcome":"broken","line":8,"reason":"short"}"#.to_owned()
+            r#"{"outcome":"broken","line":3,"reason":"short"}"#.to_owned()
         )
     );
 
@@ -141,8 +146,21 @@ fn verify_log_takes_a_recorded_head() {
         "--head",
         &good,
     ]);
-    for command in ["report", "pause", "resume"] {
-        usage.push(vec![command, "--state", s, "--head", &good]);
+    // The other eight commands, each with what it needs to get past the usage check.
+    let others: [Vec<&str>; 8] = [
+        vec!["serve", "--trials", s, "--listen", "127.0.0.1:0"],
+        vec!["register", "--policy", "none.json", "--baseline", "none"],
+        vec!["rotate", "--policy", "none.json", "--baseline", "none"],
+        vec!["pause"],
+        vec!["resume"],
+        vec!["rule", "--ticket", "1", "--promote"],
+        vec!["rescore", "--ticket", "1"],
+        vec!["report"],
+    ];
+    for other in &others {
+        let mut args = other.clone();
+        args.extend(["--state", s, "--head", &good]);
+        usage.push(args);
     }
     for args in usage {
         let out = gate(&args);
@@ -150,11 +168,27 @@ fn verify_log_takes_a_recorded_head() {
         assert!(String::from_utf8_lossy(&out.stderr).starts_with("usage:"));
         assert!(out.stdout.is_empty(), "{args:?}");
     }
-    // The largest `seq` gate.json takes is read, and is past the end.
-    let (code, out) = said(&format!("9007199254740991:{hash}"));
-    assert_eq!(code, Some(1), "{out}");
-    assert!(out.ends_with(r#""reason":"short"}"#), "{out}");
+    // The largest `seq` is read, and is past the end.
+    assert_eq!(
+        said(&format!("9007199254740991:{hash}")),
+        (
+            Some(1),
+            r#"{"outcome":"broken","line":3,"reason":"short"}"#.to_owned()
+        )
+    );
     assert_eq!(fs::read(d.join(store::LOG)).unwrap(), before);
+    // A state directory with no log: nothing was checked, the status isn't 0, nothing is made.
+    let none = d.join("none");
+    let out = gate(&["verify-log", "--state", none.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(!none.exists());
+    // Without `--head` none of the eight is a usage error, so it was the head that was.
+    for other in &others {
+        let mut args = other.clone();
+        args.extend(["--state", s]);
+        let code = gate(&args).status.code();
+        assert!(matches!(code, Some(0 | 1)), "{args:?}: {code:?}");
+    }
     fs::remove_dir_all(&d).unwrap();
 }
 

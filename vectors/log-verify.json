@@ -88,7 +88,7 @@
           "sha256": "e858734e43f4a1eaff014f628d928662a2f4f7428418f5ec65909a8c64cd5e13"
         }
       },
-      "note": "A rewrite from line 2 on, with prev recomputed, passes. Only a head recorded elsewhere catches it (GQ5)."
+      "note": "A rewrite from line 2 on, with prev recomputed, passes."
     },
     {
       "id": "removed-line",
@@ -949,7 +949,7 @@
       "rules": [
         "gate.log-verify"
       ],
-      "note": "Two lines; the head names the sixth.",
+      "note": "Two lines; the head names the sixth. The line reported is the one after the last, not the sixth.",
       "input": {
         "bytes": {
           "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n"
@@ -961,7 +961,7 @@
       },
       "expected": {
         "outcome": "broken",
-        "line": 6,
+        "line": 3,
         "reason": "short"
       }
     },
@@ -1057,7 +1057,7 @@
       "rules": [
         "gate.log-verify"
       ],
-      "note": "The first line that fails, in order: line 3, not the missing line 8.",
+      "note": "Line 3 fails `prev`; that the log has no line 8 is not reported.",
       "input": {
         "bytes": {
           "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n"
@@ -1155,6 +1155,258 @@
         "outcome": "broken",
         "line": 2,
         "reason": "no-newline"
+      }
+    },
+    {
+      "id": "head-hash-differs-in-its-last-digit",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "The whole hash is compared: the first 63 digits agree.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n{\"seq\":3,\"prev\":\"8af14204da6444397be0b3ad1be1161a8da0c10443b513e2fd79b17f1c68accd\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 1,
+          "sha256": "1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd3800"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 2,
+        "reason": "head"
+      }
+    },
+    {
+      "id": "head-hash-differs-in-its-first-digit",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "The whole hash is compared: the last 63 digits agree.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n{\"seq\":3,\"prev\":\"8af14204da6444397be0b3ad1be1161a8da0c10443b513e2fd79b17f1c68accd\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 1,
+          "sha256": "0558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 2,
+        "reason": "head"
+      }
+    },
+    {
+      "id": "head-is-the-last-line-with-another-hash",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "The line the head names is the last one.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n{\"seq\":3,\"prev\":\"8af14204da6444397be0b3ad1be1161a8da0c10443b513e2fd79b17f1c68accd\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 3,
+          "sha256": "f224af2c26dfe4a61655c8d656000ed4b0eb058b343c731d298989b67eb9b041"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 4,
+        "reason": "head"
+      }
+    },
+    {
+      "id": "head-of-a-one-line-log-with-another-hash",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "One line, and the head names it.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 0,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "head"
+      }
+    },
+    {
+      "id": "time-fails-at-the-head",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "Line 2 is earlier than line 1 and is the line the head names: `time` is reported, not `head`.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2025-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 1,
+          "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 2,
+        "reason": "time"
+      }
+    },
+    {
+      "id": "seq-fails-at-the-head",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "Line 2 says seq 2, which the head names: `seq` is reported, not `head`.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":2,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 2,
+          "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 2,
+        "reason": "seq"
+      }
+    },
+    {
+      "id": "entry-fails-at-the-head",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "Line 2 says seq 1, which the head names, and has no known kind: `entry` is reported, not `head`.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"nothing\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 1,
+          "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 2,
+        "reason": "entry"
+      }
+    },
+    {
+      "id": "head-at-two-to-the-32-past-the-end",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "A seq that needs more than 32 bits.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 4294967296,
+          "sha256": "1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 3,
+        "reason": "short"
+      }
+    },
+    {
+      "id": "head-at-the-largest-seq-past-the-end",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "The largest seq an entry can have.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n{\"seq\":3,\"prev\":\"8af14204da6444397be0b3ad1be1161a8da0c10443b513e2fd79b17f1c68accd\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 9007199254740991,
+          "sha256": "f224af2c26dfe4a61655c8d656000ed4b0eb058b343c731d298989b67eb9b040"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 5,
+        "reason": "short"
+      }
+    },
+    {
+      "id": "head-at-the-largest-seq-and-an-empty-log",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "No line at all.",
+      "input": {
+        "bytes": {
+          "text": ""
+        },
+        "head": {
+          "seq": 9007199254740991,
+          "sha256": "6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 1,
+        "reason": "short"
+      }
+    },
+    {
+      "id": "head-given-the-count-of-entries",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "An honest slip: three entries, last seq 2, and the head is given as 3 with the right hash.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 3,
+          "sha256": "8af14204da6444397be0b3ad1be1161a8da0c10443b513e2fd79b17f1c68accd"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 4,
+        "reason": "short"
+      }
+    },
+    {
+      "id": "head-given-the-count-of-entries-after-growth",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "The same slip once the log has a line with seq 3.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n{\"seq\":3,\"prev\":\"8af14204da6444397be0b3ad1be1161a8da0c10443b513e2fd79b17f1c68accd\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 3,
+          "sha256": "8af14204da6444397be0b3ad1be1161a8da0c10443b513e2fd79b17f1c68accd"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 4,
+        "reason": "head"
       }
     }
   ]

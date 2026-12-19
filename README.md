@@ -81,10 +81,12 @@ goodhart-gate verify-log --state DIR [--head SEQ:SHA256]
 `serve` is the server (§6.1); §7 says what the other eight do. §3 gives the policy file and §4
 the trial record.
 
-`verify-log` prints the log's head: the number of its last entry and that line's hash. Keep a
-head where no one who can write the log can change it, and give it back later with `--head`:
-a log rewritten at or before that entry, or cut off before it, then fails the check (§8). What
-was written after the head you give isn't covered.
+`verify-log` prints the log's head: `seq`, the number of its last entry counted from 0 (one
+less than `entries`), and `sha256`, that line's hash. Keep the two where no one who can write
+the log can change them, and give them back later as `--head SEQ:SHA256`. A log rewritten at
+or before that entry, or cut off before it, then fails the check (§8). What was written after
+the head you give isn't covered. A pass with `--head` also prints `recorded`, the head it was
+checked against.
 
 ## Installing it
 

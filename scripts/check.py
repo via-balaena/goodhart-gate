@@ -655,9 +655,19 @@ def op_log_verify(inp):
     if tail:
         return {"outcome": "broken", "line": len(lines) + 1, "reason": "no-newline"}
     if recorded is not None and len(lines) <= recorded[0]:
-        return {"outcome": "broken", "line": recorded[0] + 1, "reason": "short"}
+        return {"outcome": "broken", "line": len(lines) + 1, "reason": "short"}
     head = {"seq": len(lines) - 1, "sha256": prev} if lines else None
     return {"outcome": "ok", "entries": len(lines), "head": head}
+
+
+def op_log_head(inp):
+    """Rule gate.log-verify: the value `--head` takes."""
+    seq, colon, digest = inp["text"].partition(":")
+    if not colon or INTEGER.fullmatch(seq) is None or len(seq) > 16 or int(seq) > MAX_INTEGER:
+        return {"head": None}
+    if SHA256.fullmatch(digest) is None:
+        return {"head": None}
+    return {"head": {"seq": int(seq), "sha256": digest}}
 
 
 def op_log_redact(inp):
@@ -766,6 +776,7 @@ OPERATIONS = {
     "check-status": op_check_status,
     "path.under": op_path_under,
     "log.verify": op_log_verify,
+    "log.head": op_log_head,
     "log.redact": op_log_redact,
     "decide": op_decide,
 }

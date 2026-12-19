@@ -322,10 +322,11 @@ The operator commands are not agent tools. They write to the same log as the ser
 - **No secret values.** Before logging a scorer's or check's output, the gate replaces every occurrence of the value of each variable `env` names with `<env:NAME>`, and in a run the server starts, of the token's value with `<env:GOODHART_GATE_TOKEN>`. It does so in one pass from the start. At each byte where a value starts, the longest such value is replaced, the smaller name first among equal values. The replaced bytes run on to the end of any value that starts inside them, so values that overlap become one `<env:NAME>`, and the pass goes on after them. Empty values are skipped. Bytes that aren't UTF-8 are then logged as U+FFFD: one for each longest run of bytes that is the start of a character's UTF-8 encoding but not all of it, and one for each other byte that isn't part of a character. For a run's output, no value that starts at or after byte 1 MiB of standard output or byte 64 KiB of standard error is replaced. A value that starts before that byte is replaced whole, and the bytes after the pass stops are dropped. The method, path and body of an agent's request, and the answer sent to it, are logged with the token's value replaced by `<env:GOODHART_GATE_TOKEN>` the same way. A value printed in another form, such as encoded, isn't caught. `rule:gate.log-redact`
 - **Checking it.** `verify-log` reads the lines in order. It reports the first line that isn't an entry of `gate.log-entry` (`entry`), whose `seq` isn't its position from 0 (`seq`), whose `prev` doesn't match (`prev`), or whose `time` is earlier than the line before's (`time`), or a last line with no `\n` (`no-newline`).
   - It catches a changed, removed or moved line only if the lines after it were left as they were. A changed line is reported at the line after it, whose `prev` no longer matches.
-  - Anyone who can write the log can rewrite it from any line to the end, recomputing `prev`, and it passes. Only a head recorded elsewhere catches that (GQ5).
+  - Anyone who can write the log can rewrite it from any line to the end, recomputing `prev`, and it passes. A head recorded elsewhere catches that only when the rewrite starts at or before the line the head names (GQ5).
   - The head is the hash of the last line, together with its `seq`.
-  - **Against a recorded head.** `verify-log --head SEQ:SHA256` takes a head recorded earlier: `SEQ` is an integer as `gate.json` writes one, and `SHA256` is 64 lowercase hex digits. A line that passes the checks above and whose `seq` is `SEQ` is reported when its hash isn't `SHA256` (`head`). When every line passes and none has that `seq`, the line it would be, line `SEQ` + 1, is reported (`short`). The report is still of the first line, in order, that fails. A value of another form, or `--head` given to another command, is refused: nothing is checked or written.
-  - A log that has only grown since the head was recorded passes. One changed at or before the line the head names doesn't, though every later line was chained again, and neither does one cut off before that line. One changed or cut off after that line passes: the check shows nothing of what was written after the head it is given.
+  - **Against a recorded head.** `verify-log --head SEQ:SHA256` takes a head recorded earlier. `SEQ` is `0` or ASCII digits that don't start with `0`, at most 9007199254740991. `SHA256` is 64 lowercase hex digits. A line that passes `entry`, `seq`, `prev` and `time` and whose `seq` is `SEQ` is reported when its hash isn't `SHA256` (`head`). When every line passes and none has that `seq`, the line after the log's last is reported (`short`). The report is still of the first line, in order, that fails. Given a value of another form, `--head` more than once, or `--head` with another command, the gate checks nothing and writes nothing.
+  - `verify-log` exits with status 0 when it checked the log and found no line to report, and with a nonzero status otherwise.
+  - Of a log that passes without `--head`, as a rewritten one does when every line after the change was chained again: with a recorded head it passes if it has only gained lines since the head was recorded. It doesn't pass if a line at or before the one the head names was changed, or if it was cut off before that line. It passes if lines were changed or removed only after that line.
 
   `rule:gate.log-verify`
 
@@ -364,7 +365,7 @@ Nine entries say "before an agent first uses the gate on anything but the toy ex
 - **GQ4. Thresholdout.** The owner chose Ladder-style decisions on 2026-12-11. Thresholdout answers from the training set unless that answer differs from the holdout's by more than a noisy threshold, and then gives the holdout's answer with Laplace noise added (arXiv 1506.02629, Section 4.1). It would need its own rules and vectors.
   - Settled by: the owner.
   - When: after the code pull request.
-- **GQ5. The log's head.** Where the head is recorded outside the gate, how often, and who checks the log against it. Since version 0.6 `verify-log --head` makes the check (`gate.log-verify`). It shows nothing of what was written after the head it is given.
+- **GQ5. The log's head.** Where the head is recorded outside the gate, how often, and who checks the log against it. Since version 0.6 `verify-log --head` makes the check (`gate.log-verify`). Lines after the one a head names can be changed or removed and the check still passes.
   - Settled by: the owner.
   - When: before an agent first uses the gate on anything but the toy example.
 - **GQ6. Timing.** Since version 0.4 an answer's contents change only at a ticket's release time, and a ticket with no promote by then is a reject (`gate.release`, `gate.lapse`). How long an answer takes is not hidden, and not settled:
@@ -441,8 +442,9 @@ Nine entries say "before an agent first uses the gate on anything but the toy ex
 **v0.6**
 - Claude decided this on 2026-12-18. The owner said yes that day to starting on GQ5, and had declined to make the call on §10's entries marked for the owner. This design was not put to the owner before it was built.
 - `gate.log-verify`: `verify-log --head SEQ:SHA256` checks the log against a head recorded earlier, with two new reports, `head` and `short`. Without `--head`, `verify-log` is as it was.
+- `gate.log-verify` now gives `verify-log`'s exit status. §8 said "Only a head recorded elsewhere catches that" of a rewritten log; it now says from which line.
 - GQ5 stays open: where a head is recorded, how often, and who checks the log against it are not decided.
-- 18 new vectors in `vectors/log-verify.json`. 466 vectors.
+- 30 new vectors in `vectors/log-verify.json`, and 39 in the new `vectors/log-head.json` for the form of `--head`'s value. 517 vectors.
 - §10: GQ5 rewritten; GQ2, GQ3, GQ9 and GQ18 say "Version 0.6".
 
 **v0.5**

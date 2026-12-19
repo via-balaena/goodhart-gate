@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use goodhart_gate::json::Value;
-use goodhart_gate::{ops, server};
+use goodhart_gate::{chain, ops, server};
 
 const USAGE: &str = "usage:
   goodhart-gate serve      --state DIR --trials DIR --listen ADDR   (token from GOODHART_GATE_TOKEN)
@@ -26,14 +26,6 @@ struct Args {
     ticket: Option<u64>,
     promote: Option<bool>,
     head: Option<(u64, String)>,
-}
-
-/// `--head`'s value (rule `gate.log-verify`): a `seq` as `gate.json` writes an integer, a colon,
-/// and 64 lowercase hex digits.
-fn recorded_head(text: &str) -> Option<(u64, String)> {
-    let (seq, hash) = text.split_once(':')?;
-    let seq = goodhart_gate::json::integer(seq)?;
-    goodhart_gate::syntax::sha256_hex(hash).then(|| (seq, hash.to_owned()))
 }
 
 fn parse(args: &[String]) -> Option<Args> {
@@ -58,7 +50,7 @@ fn parse(args: &[String]) -> Option<Args> {
             "--ticket" => a.ticket = Some(it.next()?.parse().ok()?),
             "--promote" if a.promote.is_none() => a.promote = Some(true),
             "--reject" if a.promote.is_none() => a.promote = Some(false),
-            "--head" if a.head.is_none() => a.head = Some(recorded_head(it.next()?)?),
+            "--head" if a.head.is_none() => a.head = Some(chain::recorded_head(it.next()?)?),
             _ => return None,
         }
     }

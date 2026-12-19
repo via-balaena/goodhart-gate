@@ -324,6 +324,13 @@ fn run(op: &str, input: &Value) -> Value {
                 ("reason", Value::str(e.reason)),
             ]),
         },
+        "log.head" => Value::obj([(
+            "head",
+            match chain::recorded_head(&s(input, "text")) {
+                Some((seq, h)) => Value::obj([("seq", Value::int(seq)), ("sha256", Value::str(h))]),
+                None => Value::Null,
+            },
+        )]),
         "log.redact" => {
             let env: Vec<(String, String)> = input
                 .get("env")

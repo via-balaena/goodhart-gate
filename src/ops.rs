@@ -323,16 +323,23 @@ pub fn verify_log(state_dir: &Path) -> Result<Value, Value> {
     verify_log_against(state_dir, None)
 }
 
-/// `verify-log --head`: `verify_log`, against a head recorded earlier when one is given.
+/// `verify-log --head`: `verify_log`, against a head recorded earlier when one is given. A
+/// pass then also carries `recorded`, the head it was checked against.
 pub fn verify_log_against(state_dir: &Path, recorded: Option<(u64, &str)>) -> Result<Value, Value> {
     let bytes = store::read_log(state_dir)
         .map_err(|e| Value::obj([("error", Value::str(e.to_string()))]))?;
     match chain::verify_against(&bytes, recorded) {
-        Ok(v) => Ok(Value::obj([
-            ("outcome", Value::str("ok")),
-            ("entries", Value::int(v.entries.len() as u64)),
-            ("head", head(v.head)),
-        ])),
+        Ok(v) => {
+            let mut members = vec![
+                ("outcome".to_owned(), Value::str("ok")),
+                ("entries".to_owned(), Value::int(v.entries.len() as u64)),
+                ("head".to_owned(), head(v.head)),
+            ];
+            if let Some((seq, hash)) = recorded {
+                members.push(("recorded".to_owned(), head(Some((seq, hash.to_owned())))));
+            }
+            Ok(Value::Object(members))
+        }
         Err(b) => Err(Value::obj([
             ("outcome", Value::str("broken")),
             ("line", Value::int(b.line as u64)),

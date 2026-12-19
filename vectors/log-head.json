@@ -1,0 +1,496 @@
+{
+  "op": "log.head",
+  "vectors": [
+    {
+      "id": "zero",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "0:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": {
+          "seq": 0,
+          "sha256": "6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+        }
+      }
+    },
+    {
+      "id": "three",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "3:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": {
+          "seq": 3,
+          "sha256": "6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+        }
+      }
+    },
+    {
+      "id": "ten",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "A zero that doesn't lead.",
+      "input": {
+        "text": "10:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": {
+          "seq": 10,
+          "sha256": "6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+        }
+      }
+    },
+    {
+      "id": "largest",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "The largest seq an entry can have.",
+      "input": {
+        "text": "9007199254740991:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": {
+          "seq": 9007199254740991,
+          "sha256": "6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+        }
+      }
+    },
+    {
+      "id": "all-zero-hash",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "7:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expected": {
+        "head": {
+          "seq": 7,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    },
+    {
+      "id": "one-past-the-largest",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "9007199254740992:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "seventeen-digits",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "10000000000000000:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "leading-zero",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "00:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "leading-zeros",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "Not 7.",
+      "input": {
+        "text": "007:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "plus",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "+0:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "minus",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "-1:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "space-before",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": " 0:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "space-before-the-colon",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "0 :6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "space-after-the-colon",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "0: 6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "space-after",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "0:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652 "
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "newline-after",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "0:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\n"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "hex-seq",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "0x0:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "fraction",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "0.0:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "exponent",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "1e2:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "digit-not-ascii",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "U+0663, ARABIC-INDIC DIGIT THREE.",
+      "input": {
+        "text": "٣:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "second-digit-not-ascii",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "U+0663 after an ASCII 1. Not 13.",
+      "input": {
+        "text": "1٣:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "empty",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": ""
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "colon-only",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": ":"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "no-colon",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "0"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "no-seq",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": ":6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "no-hash",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "0:"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "hash-only",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "equals-sign",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "0=6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "hash-first",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652:0"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "two-colons",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "0:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652:0"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "colon-twice",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "0::6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "uppercase",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "0:6DBD14E7ABBB164DC25320A53561BC135A23B89D1D07ED804B55C9ECC789C652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "one-uppercase-digit",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "0:A000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "63-digits",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "0:dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "65-digits",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "0:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c6520"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "a-g",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "Not a hex digit.",
+      "input": {
+        "text": "0:g000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "hash-digit-not-ascii",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "U+FF10, FULLWIDTH DIGIT ZERO.",
+      "input": {
+        "text": "0:０000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "sha256-prefix",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "0:sha256:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": null
+      }
+    },
+    {
+      "id": "as-printed",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "The head as `verify-log` prints it.",
+      "input": {
+        "text": "{\"seq\":0,\"sha256\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\"}"
+      },
+      "expected": {
+        "head": null
+      }
+    }
+  ]
+}

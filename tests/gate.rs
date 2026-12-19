@@ -916,7 +916,8 @@ fn a_recorded_head_holds_while_the_log_only_grows() {
 
 /// Rule gate.log-verify: a log changed at or before the line a recorded head names, with every
 /// line after the change chained again, passes `verify-log` and fails it with that head. So
-/// does one cut off before that line. A log changed or cut off after that line passes both.
+/// does one cut off before that line, reported at the line after its last. A log changed or cut
+/// off after that line passes both.
 #[test]
 fn a_log_rewritten_or_cut_before_a_recorded_head_is_caught() {
     // The head is recorded after `register`, a pause and a resume, at seq `at`; two more
@@ -958,7 +959,7 @@ fn a_log_rewritten_or_cut_before_a_recorded_head_is_caught() {
     // (the entry changed, the lines kept, what the check against the head says). The line the
     // head names is line `at + 1`.
     let (all, line) = (at + 3, at as u64 + 1);
-    let cases: [(Option<usize>, usize, Option<String>); 9] = [
+    let cases: [(Option<usize>, usize, Option<String>); 10] = [
         (None, all, None),
         (Some(0), all, Some(broken(line, "head"))),
         (Some(at - 1), all, Some(broken(line, "head"))),
@@ -967,7 +968,8 @@ fn a_log_rewritten_or_cut_before_a_recorded_head_is_caught() {
         (Some(at + 2), all, None),
         (None, at + 1, None),
         (None, at, Some(broken(line, "short"))),
-        (None, 0, Some(broken(line, "short"))),
+        (None, 1, Some(broken(2, "short"))),
+        (None, 0, Some(broken(1, "short"))),
     ];
     for (seq, keep, expected) in cases {
         let (lab, (recorded, hash)) = build();

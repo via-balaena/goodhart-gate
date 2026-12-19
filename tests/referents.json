@@ -158,7 +158,8 @@
   "gate.log-verify": [
     "gate::a_recorded_head_holds_while_the_log_only_grows",
     "gate::a_log_rewritten_or_cut_before_a_recorded_head_is_caught",
-    "cli::verify_log_takes_a_recorded_head"
+    "cli::verify_log_takes_a_recorded_head",
+    "cli::report_and_verify_log_only_read"
   ],
   "gate.log-everything": [
     "gate::every_authenticated_request_is_logged_with_its_answer",
