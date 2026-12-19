@@ -145,4 +145,8 @@ fn the_readme_names_this_version() {
         readme.contains(&format!("goodhart-gate --tag v{version}\n")),
         "the install command's tag"
     );
+    assert!(
+        readme.contains("\ncargo install --locked goodhart-gate\n"),
+        "the install command from crates.io"
+    );
 }
