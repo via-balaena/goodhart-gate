@@ -59,10 +59,11 @@ fn usage_errors_exit_2_and_write_nothing() {
     fs::remove_dir_all(&d).unwrap();
 }
 
-/// Rule gate.log-verify: `verify-log --head SEQ:SHA256`. A head the log holds exits 0 and is
-/// given back as `recorded`; one it doesn't hold exits 1 and says which line. A value of
-/// another form (`vectors/log-head.json` has the form), `--head` twice or with no value, and
-/// `--head` given to any of the other eight commands exit 2. None of them writes.
+/// Rule gate.log-verify: `verify-log --head SEQ:SHA256`. A head the log holds exits 0 and
+/// prints what a pass without `--head` prints; one it doesn't hold exits 1 and says which
+/// line. A value of another form (`vectors/log-head.json` has the form), `--head` twice or
+/// with no value, and `--head` given to any of the other eight commands exit 2. None of them
+/// writes.
 #[test]
 fn verify_log_takes_a_recorded_head() {
     let d = dir("head");
@@ -71,10 +72,9 @@ fn verify_log_takes_a_recorded_head() {
     let out = gate(&["verify-log", "--state", s]);
     let v = json::parse(out.stdout.trim_ascii_end()).unwrap();
     let head = v.get("head").unwrap();
-    // The head's `seq` is one less than `entries`, and nothing says a head was checked.
+    // The head's `seq` is one less than `entries`.
     assert_eq!(head.get("seq").and_then(|n| n.as_integer()), Some(0));
     assert_eq!(v.get("entries").and_then(|n| n.as_integer()), Some(1));
-    assert!(v.get("recorded").is_none());
     let hash = head.get("sha256").unwrap().as_str().unwrap().to_owned();
     assert_eq!(gate(&["resume", "--state", s]).status.code(), Some(0));
     let before = fs::read(d.join(store::LOG)).unwrap();
@@ -91,7 +91,22 @@ fn verify_log_takes_a_recorded_head() {
     let v = json::parse(out.as_bytes()).unwrap();
     assert_eq!(v.get("outcome").and_then(|o| o.as_str()), Some("ok"));
     assert_eq!(v.get("entries").and_then(|n| n.as_integer()), Some(2));
-    assert_eq!(v.get("recorded"), Some(head));
+    // A pass prints the same with a head as without one, the log's own head included.
+    let plain = gate(&["verify-log", "--state", s]);
+    assert_eq!(out, String::from_utf8_lossy(&plain.stdout).trim_end());
+    let now = json::parse(plain.stdout.trim_ascii_end()).unwrap();
+    let last = now.get("head").unwrap();
+    assert_eq!(last.get("seq").and_then(|n| n.as_integer()), Some(1));
+    let last_hash = last.get("sha256").unwrap().as_str().unwrap();
+    assert_eq!(said(&format!("1:{last_hash}")), (Some(0), out.clone()));
+    // The first line with another hash: a head at `seq` 0 is checked like any other.
+    assert_eq!(
+        said(&format!("0:{}", "0".repeat(64))),
+        (
+            Some(1),
+            r#"{"outcome":"broken","line":1,"reason":"head"}"#.to_owned()
+        )
+    );
     // An honest slip: the count of entries when the head was printed, 1, given as the `seq`.
     assert_eq!(
         said(&format!("1:{hash}")),
@@ -177,10 +192,19 @@ fn verify_log_takes_a_recorded_head() {
         )
     );
     assert_eq!(fs::read(d.join(store::LOG)).unwrap(), before);
-    // A state directory with no log: nothing was checked, the status isn't 0, nothing is made.
+    // A state directory that holds no log, and one that doesn't exist: nothing was checked,
+    // the status isn't 0, and nothing is made.
+    let empty = d.join("empty");
+    fs::create_dir(&empty).unwrap();
     let none = d.join("none");
-    let out = gate(&["verify-log", "--state", none.to_str().unwrap()]);
-    assert_eq!(out.status.code(), Some(1));
+    for state in [&empty, &none] {
+        for head in [None, Some(good.as_str())] {
+            let mut args = vec!["verify-log", "--state", state.to_str().unwrap()];
+            args.extend(head.iter().flat_map(|h| ["--head", *h]));
+            assert_eq!(gate(&args).status.code(), Some(1), "{args:?}");
+        }
+    }
+    assert_eq!(fs::read_dir(&empty).unwrap().count(), 0);
     assert!(!none.exists());
     // Without `--head` none of the eight is a usage error, so it was the head that was.
     for other in &others {

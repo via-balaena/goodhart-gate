@@ -85,8 +85,7 @@ the trial record.
 less than `entries`), and `sha256`, that line's hash. Keep the two where no one who can write
 the log can change them, and give them back later as `--head SEQ:SHA256`. A log rewritten at
 or before that entry, or cut off before it, then fails the check (§8). What was written after
-the head you give isn't covered. A pass with `--head` also prints `recorded`, the head it was
-checked against.
+the head you give isn't covered.
 
 ## Installing it
 

@@ -259,6 +259,32 @@ mod tests {
         }
     }
 
+    /// Rule gate.log-verify: the whole hash of a recorded head is compared. Each of its 64
+    /// digits, changed alone, is reported at the line the head names; unchanged, it passes.
+    #[test]
+    fn a_recorded_head_differing_in_any_one_digit_is_reported() {
+        let log = chain(3);
+        let lines: Vec<&[u8]> = log[..log.len() - 1].split(|b| *b == b'\n').collect();
+        for (seq, line) in lines.iter().enumerate() {
+            let hash = line_hash(line);
+            assert!(verify_against(&log, Some((seq as u64, &hash))).is_ok());
+            for at in 0..64 {
+                let mut digits = hash.clone().into_bytes();
+                digits[at] = if digits[at] == b'0' { b'1' } else { b'0' };
+                let other = String::from_utf8(digits).unwrap();
+                assert_eq!(
+                    verify_against(&log, Some((seq as u64, &other))).unwrap_err(),
+                    Broken {
+                        line: seq + 1,
+                        reason: "head"
+                    },
+                    "line {} digit {at}",
+                    seq + 1
+                );
+            }
+        }
+    }
+
     /// Rule gate.log-verify: an edited, removed or moved line is caught when the lines after it
     /// are left as they were.
     #[test]

@@ -904,7 +904,7 @@
       "rules": [
         "gate.log-verify"
       ],
-      "note": "Line 3 was changed and line 4 chained again. The head was recorded at seq 1, so it shows nothing.",
+      "note": "Line 3 was changed and line 4 chained again. The head was recorded at seq 1.",
       "input": {
         "bytes": {
           "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{\"x\":1}}\n{\"seq\":3,\"prev\":\"cc79f59021b3ac92f2dae12fd2b0090144b1871f417ef1a9c494e944112b1697\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
@@ -991,7 +991,7 @@
       "rules": [
         "gate.log-verify"
       ],
-      "note": "Two lines were removed after the line the head names. It shows nothing.",
+      "note": "Two lines were removed after the line the head names.",
       "input": {
         "bytes": {
           "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n"
@@ -1191,6 +1191,27 @@
         "head": {
           "seq": 1,
           "sha256": "0558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b"
+        }
+      },
+      "expected": {
+        "outcome": "broken",
+        "line": 2,
+        "reason": "head"
+      }
+    },
+    {
+      "id": "head-hash-differs-in-its-33rd-digit",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "The other 63 digits agree.",
+      "input": {
+        "bytes": {
+          "text": "{\"seq\":0,\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"register\",\"body\":{}}\n{\"seq\":1,\"prev\":\"6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"call\",\"body\":{}}\n{\"seq\":2,\"prev\":\"1558eae842767568855e2847363da2794b31731400c5f3277e2ff1e0dabd380b\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"outcome\",\"body\":{}}\n{\"seq\":3,\"prev\":\"8af14204da6444397be0b3ad1be1161a8da0c10443b513e2fd79b17f1c68accd\",\"time\":\"2026-12-11T00:00:00.000Z\",\"kind\":\"pause\",\"body\":{}}\n"
+        },
+        "head": {
+          "seq": 1,
+          "sha256": "1558eae842767568855e2847363da2790b31731400c5f3277e2ff1e0dabd380b"
         }
       },
       "expected": {

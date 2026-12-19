@@ -324,8 +324,8 @@ The operator commands are not agent tools. They write to the same log as the ser
   - It catches a changed, removed or moved line only if the lines after it were left as they were. A changed line is reported at the line after it, whose `prev` no longer matches.
   - Anyone who can write the log can rewrite it from any line to the end, recomputing `prev`, and it passes. A head recorded elsewhere catches that only when the rewrite starts at or before the line the head names (GQ5).
   - The head is the hash of the last line, together with its `seq`.
-  - **Against a recorded head.** `verify-log --head SEQ:SHA256` takes a head recorded earlier. `SEQ` is `0` or ASCII digits that don't start with `0`, at most 9007199254740991. `SHA256` is 64 lowercase hex digits. A line that passes `entry`, `seq`, `prev` and `time` and whose `seq` is `SEQ` is reported when its hash isn't `SHA256` (`head`). When every line passes and none has that `seq`, the line after the log's last is reported (`short`). The report is still of the first line, in order, that fails. Given a value of another form, `--head` more than once, or `--head` with another command, the gate checks nothing and writes nothing.
-  - `verify-log` exits with status 0 when it checked the log and found no line to report, and with a nonzero status otherwise.
+  - **Against a recorded head.** `verify-log --head SEQ:SHA256` takes a head recorded earlier. `SEQ` is `0` or ASCII digits that don't start with `0`, at most 9007199254740991. `SHA256` is 64 lowercase hex digits. A line that passes `entry`, `seq`, `prev` and `time` and whose `seq` is `SEQ` is reported when its hash isn't `SHA256` (`head`). When every line passes and none has that `seq`, the line after the log's last is reported (`short`). The report is still of the first line, in order, that fails. `--head` is taken once, with a value of that form, by `verify-log` only; given any other way, the gate checks nothing and writes nothing.
+  - `verify-log` exits with status 0 only if it checked the log, against the head when one is given, and found no line to report.
   - Of a log that passes without `--head`, as a rewritten one does when every line after the change was chained again: with a recorded head it passes if it has only gained lines since the head was recorded. It doesn't pass if a line at or before the one the head names was changed, or if it was cut off before that line. It passes if lines were changed or removed only after that line.
 
   `rule:gate.log-verify`
@@ -442,9 +442,9 @@ Nine entries say "before an agent first uses the gate on anything but the toy ex
 **v0.6**
 - Claude decided this on 2026-12-18. The owner said yes that day to starting on GQ5, and had declined to make the call on §10's entries marked for the owner. This design was not put to the owner before it was built.
 - `gate.log-verify`: `verify-log --head SEQ:SHA256` checks the log against a head recorded earlier, with two new reports, `head` and `short`. Without `--head`, `verify-log` is as it was.
-- `gate.log-verify` now gives `verify-log`'s exit status. §8 said "Only a head recorded elsewhere catches that" of a rewritten log; it now says from which line.
+- `gate.log-verify` now says what an exit status of 0 from `verify-log` means. §8 said "Only a head recorded elsewhere catches that" of a rewritten log; it now says from which line.
 - GQ5 stays open: where a head is recorded, how often, and who checks the log against it are not decided.
-- 30 new vectors in `vectors/log-verify.json`, and 39 in the new `vectors/log-head.json` for the form of `--head`'s value. 517 vectors.
+- 31 new vectors in `vectors/log-verify.json`, and 43 in the new `vectors/log-head.json` for the form of `--head`'s value. 522 vectors.
 - §10: GQ5 rewritten; GQ2, GQ3, GQ9 and GQ18 say "Version 0.6".
 
 **v0.5**

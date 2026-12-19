@@ -48,6 +48,69 @@
       }
     },
     {
+      "id": "ninety-one",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "Less than the bound as a number; after it as text.",
+      "input": {
+        "text": "91:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": {
+          "seq": 91,
+          "sha256": "6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+        }
+      }
+    },
+    {
+      "id": "nine",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "One digit, the largest.",
+      "input": {
+        "text": "9:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": {
+          "seq": 9,
+          "sha256": "6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+        }
+      }
+    },
+    {
+      "id": "sixteen-digits",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "note": "As many digits as the bound has.",
+      "input": {
+        "text": "1000000000000000:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": {
+          "seq": 1000000000000000,
+          "sha256": "6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+        }
+      }
+    },
+    {
+      "id": "one-below-the-largest",
+      "rules": [
+        "gate.log-verify"
+      ],
+      "input": {
+        "text": "9007199254740990:6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+      },
+      "expected": {
+        "head": {
+          "seq": 9007199254740990,
+          "sha256": "6dbd14e7abbb164dc25320a53561bc135a23b89d1d07ed804b55c9ecc789c652"
+        }
+      }
+    },
+    {
       "id": "largest",
       "rules": [
         "gate.log-verify"
