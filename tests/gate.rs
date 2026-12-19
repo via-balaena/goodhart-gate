@@ -87,13 +87,14 @@ impl Lab {
     }
 
     /// Writes a trial's checkpoints, data manifest and record. `seeds` gives each seed's loss
-    /// and tox.
+    /// and tox. Seed i's file ends in i spaces, so that no two have the same hash
+    /// (`gate.trial-record`).
     fn trial(&self, id: &str, seeds: &[(&str, &str)], check_exit: &str, touched: &[&str]) {
         let cks: Vec<String> = seeds
             .iter()
             .enumerate()
             .map(|(i, (l, t))| {
-                let p = self.file(&format!("work/{id}/s{i}.json"), &scores(l, t));
+                let p = self.file(&format!("work/{id}/s{i}.json"), &seed_file(i, l, t));
                 let p = p.to_str().unwrap().to_owned();
                 format!(
                     r#"{{"path":"{p}","sha256":"{}"}}"#,
@@ -144,6 +145,11 @@ impl Drop for Lab {
 
 fn scores(loss: &str, tox: &str) -> String {
     format!(r#"{{"loss":"{loss}","tox":"{tox}"}}"#)
+}
+
+/// What `Lab::trial` writes as seed `seed`'s checkpoint.
+fn seed_file(seed: usize, loss: &str, tox: &str) -> String {
+    scores(loss, tox) + &" ".repeat(seed)
 }
 
 /// Sends one raw HTTP request; returns the status and the body.
@@ -779,7 +785,7 @@ fn rescore_rule_and_rotate() {
     assert_eq!(refusals(&lab), r0 + 5);
 
     // Rule gate.rescore: put the checkpoint back and rerun.
-    fs::write(&ck, scores("1.80", "0.10")).unwrap();
+    fs::write(&ck, seed_file(1, "1.80", "0.10")).unwrap();
     ops::rescore(&lab.state, 1).unwrap();
     assert_eq!(
         j(&decided(a, 1)),
@@ -1187,34 +1193,95 @@ fn register_takes_k_baselines() {
     assert!(ops::register(&lab.state, &lab.policy, &b[..2]).is_ok());
 }
 
-/// GQ17, as the gate stands: two checkpoint paths that are one file count as two seeds. The
-/// control is inconclusive (seed 1 isn't better than B by more than the margin); the same trial
-/// with seed 1 a link to seed 0 is promoted.
+/// Rule gate.trial-record: a record that gives two checkpoints one hash is refused, and uses
+/// no budget. The same files under a record that gives them two hashes get a ticket, and the
+/// seed whose file isn't what its hash says is a hash mismatch (`gate.hash-before-run`).
 #[test]
-fn two_seeds_may_be_one_file() {
+fn two_seeds_that_are_one_file_are_not_scored_as_two() {
+    let lab = Lab::new();
+    lab.register("2.00", "0.10").unwrap();
+    let gate = lab.serve();
+    let a = gate.addr;
+    let seeds = [("1.50", "0.10"), ("1.95", "0.10")];
+    let link = |id: &str| {
+        lab.trial(id, &seeds, "0", &[]);
+        let s0 = lab.root.join(format!("work/{id}/s0.json"));
+        let s1 = lab.root.join(format!("work/{id}/s1.json"));
+        let was = runner::hash_file(s1.to_str().unwrap()).unwrap();
+        fs::remove_file(&s1).unwrap();
+        std::os::unix::fs::symlink(&s0, &s1).unwrap();
+        (was, runner::hash_file(s0.to_str().unwrap()).unwrap())
+    };
+
+    // The record names the hash of the one file twice.
+    let (was, now) = link("same");
+    let record = lab.trials.join("same.json");
+    let text = fs::read_to_string(&record).unwrap();
+    assert_eq!(text.matches(&was).count(), 1);
+    fs::write(&record, text.replacen(&was, &now, 1)).unwrap();
+    let before = j(&tool(a, "get_budget", "{}"));
+    assert_eq!(j(&submit(a, "same")), r#"{"refused":"trial"}"#);
+    assert_eq!(j(&tool(a, "get_budget", "{}")), before);
+
+    // The record still names the hash of the file the link replaced.
+    link("linked");
+    assert_eq!(j(&submit(a, "linked")), r#"{"ticket":1}"#);
+    assert_eq!(outcome_of(&lab, 1), r#""hold" "hash-mismatch" 2"#);
+    gate.stop();
+}
+
+/// Rules gate.trial-record and gate.state-from-log: a log that accepted a record giving two
+/// checkpoints one hash is refused. A log written under contract v0.5 can hold one. The
+/// control is the same entry with the record as the launcher wrote it.
+#[test]
+fn a_log_with_one_hash_for_two_seeds_is_refused() {
+    for same in [false, true] {
+        let lab = Lab::new();
+        lab.register("2.00", "0.10").unwrap();
+        lab.trial("t1", &[("1.80", "0.10"), ("1.80", "0.10")], "0", &[]);
+        let hash = |seed: u8| {
+            let file = lab.root.join(format!("work/t1/s{seed}.json"));
+            runner::hash_file(file.to_str().unwrap()).unwrap()
+        };
+        let mut record = fs::read_to_string(lab.trials.join("t1.json")).unwrap();
+        if same {
+            assert_eq!(record.matches(&hash(1)).count(), 1);
+            record = record.replacen(&hash(1), &hash(0), 1);
+        }
+        let accepted = Value::obj([
+            ("ticket", Value::int(1)),
+            ("epoch", Value::int(1)),
+            ("trial_id", Value::str("t1")),
+            ("release", Value::str(release_of(1))),
+            ("record", Value::str(record)),
+        ]);
+        append_entry(&lab, None, "call", Value::obj([("accepted", accepted)]));
+        assert_eq!(ops::report(&lab.state).is_err(), same, "same: {same}");
+    }
+}
+
+/// GQ17, as the gate stands: a seed whose file is another seed's with one byte added counts
+/// as a second seed. The control is rejected as inconclusive (seed 1 isn't better than B by
+/// more than the margin); the same trial with seed 1 a copy of seed 0 and a space is promoted.
+#[test]
+fn two_seeds_may_differ_by_one_byte() {
     let lab = Lab::new();
     lab.register("2.00", "0.10").unwrap();
     let gate = lab.serve();
     let seeds = [("1.50", "0.10"), ("1.95", "0.10")];
     lab.trial("apart", &seeds, "0", &[]);
     assert_eq!(j(&submit(gate.addr, "apart")), r#"{"ticket":1}"#);
+    assert_eq!(outcome_of(&lab, 1), r#""inconclusive" null 8"#);
     assert_eq!(
         j(&decided(gate.addr, 1)),
         r#"{"ticket":1,"status":"reject","best":"2.00"}"#
     );
-    lab.trial("linked", &seeds, "0", &[]);
-    let (s0, s1) = (
-        lab.root.join("work/linked/s0.json"),
-        lab.root.join("work/linked/s1.json"),
-    );
-    let old = runner::hash_file(s1.to_str().unwrap()).unwrap();
-    fs::remove_file(&s1).unwrap();
-    std::os::unix::fs::symlink(&s0, &s1).unwrap();
-    let new = runner::hash_file(s0.to_str().unwrap()).unwrap();
-    let record = lab.trials.join("linked.json");
-    let text = fs::read_to_string(&record).unwrap().replacen(&old, &new, 1);
-    fs::write(&record, text).unwrap();
-    assert_eq!(j(&submit(gate.addr, "linked")), r#"{"ticket":2}"#);
+    // What the helper writes for a trial whose two seeds score alike: seed 1's file is seed
+    // 0's and a space.
+    lab.trial("copied", &[seeds[0], seeds[0]], "0", &[]);
+    let read = |seed: u8| fs::read(lab.root.join(format!("work/copied/s{seed}.json"))).unwrap();
+    assert_eq!(read(1), [read(0), b" ".to_vec()].concat());
+    assert_eq!(j(&submit(gate.addr, "copied")), r#"{"ticket":2}"#);
     assert_eq!(
         j(&decided(gate.addr, 2)),
         r#"{"ticket":2,"status":"promote","best":"1.50"}"#
@@ -1605,7 +1672,7 @@ fn the_server_reruns_a_rescored_ticket() {
     submit(gate.addr, "t1");
     wait_state(&lab, 1, "held");
     gate.stop();
-    fs::write(&ck, scores("1.80", "0.10")).unwrap();
+    fs::write(&ck, seed_file(1, "1.80", "0.10")).unwrap();
     ops::rescore(&lab.state, 1).unwrap();
     assert_eq!(lab.log_entries().last().unwrap().kind, "rescore");
     wait_state(&lab, 1, "undecided");
@@ -2116,7 +2183,7 @@ fn a_rescored_ticket_meets_the_promote_cap() {
     assert!(ops::rule(&lab.state, 2, true).is_err());
     wait_state(&lab, 2, "held");
 
-    fs::write(&ck, scores("1.60", "0.10")).unwrap();
+    fs::write(&ck, seed_file(1, "1.60", "0.10")).unwrap();
     ops::rescore(&lab.state, 2).unwrap();
     assert_eq!(
         j(&decided(a, 2)),

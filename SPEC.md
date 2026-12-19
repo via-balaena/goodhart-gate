@@ -1,6 +1,6 @@
 # goodhart-gate: a gate between an optimizer and its held-out evaluations
 
-**Status:** Draft v0.5 (see §11 changelog)
+**Status:** Draft v0.6 (see §11 changelog)
 **Home:** the repository `via-balaena/goodhart-gate` (owner, 2026-12-17). It depends on no Brightfield crate.
 **Code:** this crate. Its conformance vectors are in `vectors/`. A vector counts only when this crate and an independent reference in Python, `scripts/check.py`, agree on it (GQ8). It uses Unix process groups (`src/runner.rs`), so it builds on Unix only.
 
@@ -102,11 +102,11 @@ A result B is written with exactly as many digits after the point as `margin` ha
 - **The trial record.** The launcher writes it to `<trials>/<trial_id>.json`, where the gate is started with `<trials>`. The file is at most 1 MiB. The record is a JSON object with exactly these keys:
   - `trial_id`, equal to the ID the agent submitted;
   - `parent_id`, a trial ID or `null`, recorded for people and not checked further;
-  - `checkpoints`, an array of `{"path", "sha256"}`, one per seed, no two with the same path;
+  - `checkpoints`, an array of `{"path", "sha256"}`, one per seed, no two with the same `path` and no two with the same `sha256`;
   - `touched_paths`, every repository path the trial's change adds, modifies or deletes, with both names of a renamed file;
   - `data_manifest`, a `{"path", "sha256"}`.
 
-  Each `path` in `checkpoints` and `data_manifest` is `/` followed by a path of `gate.path`'s form, with no U+0000. Each `sha256` is 64 lowercase hex digits.
+  Each `path` in `checkpoints` and `data_manifest` is `/` followed by a path of `gate.path`'s form, with no U+0000. Each `sha256` is 64 lowercase hex digits. The data manifest's `sha256` may equal a checkpoint's.
 
   The agent supplies only `trial_id`. The gate reads the record once, at submission, logs it, and uses the logged copy from then on. `rule:gate.trial-record`
 - **Trial IDs** match `[a-z0-9][a-z0-9-]{0,62}`. `rule:gate.trial-id`
@@ -164,7 +164,7 @@ Let k be `seeds`, η be `margin` and B be the best (§5.2).
 
 ### 5.2 The best and the baselines
 
-- **Each epoch starts with a baseline.** A person names k baseline checkpoints, each a file. The gate scores them with the policy's scorers, as it scores a trial's, and logs every run. A scorer error on any of them refuses the command.
+- **Each epoch starts with a baseline.** A person names k baseline checkpoints, each a file; two of them may have the same hash. The gate scores them with the policy's scorers, as it scores a trial's, and logs every run. A scorer error on any of them refuses the command.
   - B starts as the target's baseline mean, rounded.
   - Each guard's baseline value is its baseline mean, not rounded.
 
@@ -354,10 +354,10 @@ Each entry says what settles it and when. These questions are the gate's own and
 Nine entries say "before an agent first uses the gate on anything but the toy example" (`examples/toy/`). The owner said on 2026-12-18 that runs on the toy example are fine before then, and declined that day to make the call on the entries marked "Settled by: the owner". Who settles those is not decided; they are left as written.
 
 - **GQ1. Transport.** Settled (owner, 2026-12-11): Streamable HTTP (§6.1). A stdio bridge that starts nothing inside the sandbox can be added if a client needs one.
-- **GQ2. Budgets per lineage.** The supplied design also caps evaluations per trial lineage. An agent can start a new lineage, which may make such a cap empty. Version 0.5 caps per epoch and per day only.
+- **GQ2. Budgets per lineage.** The supplied design also caps evaluations per trial lineage. An agent can start a new lineage, which may make such a cap empty. Version 0.6 caps per epoch and per day only.
   - Settled by: the owner.
   - When: before an agent first uses the gate on anything but the toy example.
-- **GQ3. More than one target.** Version 0.5 has exactly one target. Other metrics can be guards.
+- **GQ3. More than one target.** Version 0.6 has exactly one target. Other metrics can be guards.
   - Settled by: the owner, when a suite needs a second target.
 - **GQ4. Thresholdout.** The owner chose Ladder-style decisions on 2026-12-11. Thresholdout answers from the training set unless that answer differs from the holdout's by more than a noisy threshold, and then gives the holdout's answer with Laplace noise added (arXiv 1506.02629, Section 4.1). It would need its own rules and vectors.
   - Settled by: the owner.
@@ -383,7 +383,7 @@ Nine entries say "before an agent first uses the gate on anything but the toy ex
   - Settled by: an experiment with an agent built to probe.
   - When: before an agent first uses the gate on anything but the toy example.
 - **GQ8. Vectors from two implementations.** Settled (owner, 2026-12-11): yes, for the parts a vector can pin. These are the operations of the files in `vectors/`, each of which both implementations run. The reference is `scripts/check.py`. Processes, HTTP and the state across calls have Rust tests only.
-- **GQ9. A jump with no matching change.** The supplied design holds a big jump on the evaluations that comes with no matching drop in validation loss. Version 0.5 holds on `gain_ceiling` only.
+- **GQ9. A jump with no matching change.** The supplied design holds a big jump on the evaluations that comes with no matching drop in validation loss. Version 0.6 holds on `gain_ceiling` only.
   - Settled by: the owner, on a rule a vector can pin.
   - When: before an agent first uses the gate on anything but the toy example.
 - **GQ10. Sealed suites.** The supplied design keeps a final set that is scored once, at release. A draft of version 0.1 had a sealed-suite command whose inputs, outputs and errors were unspecified (review of pull request #8), so it was left out.
@@ -411,10 +411,13 @@ Nine entries say "before an agent first uses the gate on anything but the toy ex
 - **GQ16. The log, for a second implementation.** Which entries agree with each other (`gate.state-from-log`), and each kind's body (`gate.log-entry`), are given by this crate's code, `State::apply` in `src/store.rs`, and not by rules. From this text alone, a second implementation of the server or the operator commands can't tell when a log is broken.
   - Settled by: rules and vectors for each kind's body and for each check `State::apply` makes.
   - When: before a second implementation of the server or the operator commands is written.
-- **GQ17. Independent seeds.** Step 8 asks every seed to beat B, which means something only if the k checkpoints come from k independent runs. A trial's code writes its checkpoints before a record names them (D5), so it can make two of them the same file, by a copy or a link, or ignore its seed. The gate checks each checkpoint's hash, not whether two are the same file or how they were made: `gate::two_seeds_may_be_one_file` is a ticket decided `inconclusive` that becomes a `promote` when seed 1 is a link to seed 0.
-  - Settled by: the owner, for example refusing a record with two equal `sha256`, or having the launcher rebuild a seed from its record.
+- **GQ17. Independent seeds.** Step 8 asks every seed to beat B, which means something only if the k checkpoints come from k independent runs. A trial's code writes its checkpoints before a record names them (D5), so it can make one seed's file from another's, or ignore its seed.
+  - Since version 0.6 a record that gives two checkpoints the same `sha256` is refused (`gate.trial-record`). Under a record that gives one file's bytes two hashes, the seed whose file isn't what its hash says is held (`gate.hash-before-run`). `gate::two_seeds_that_are_one_file_are_not_scored_as_two` is both.
+  - The gate does not check how a checkpoint was made. `gate::two_seeds_may_differ_by_one_byte` is a ticket decided `inconclusive` that becomes a `promote` when seed 1 is seed 0's file and one more byte.
+  - Whether step 8 is meant to hold against a trial's code that makes its seeds agree, or only against chance, is not decided.
+  - Settled by: the owner, for example having the launcher rebuild a seed from its record.
   - When: before an agent first uses the gate on anything but the toy example.
-- **GQ18. A stated bound.** The policy records values that a bound of the Ladder paper's kind might use: `held_out.items`, the target's `range`, `margin`, and `budget`'s `total` and `promotions`. Which values such a bound needs, and whether one holds for this gate, is not known. Version 0.5 states no bound, and `report` computes none. The paper's Theorem 3.1 (arXiv 1502.04585) is about its own mechanism. The last step of its proof, on page 7, is about the submission with the smallest true loss, for which the Ladder always releases an estimate. Here a failed check, a guard, step 8, the promote cap or a ruling can keep that submission from being promoted.
+- **GQ18. A stated bound.** The policy records values that a bound of the Ladder paper's kind might use: `held_out.items`, the target's `range`, `margin`, and `budget`'s `total` and `promotions`. Which values such a bound needs, and whether one holds for this gate, is not known. Version 0.6 states no bound, and `report` computes none. The paper's Theorem 3.1 (arXiv 1502.04585) is about its own mechanism. The last step of its proof, on page 7, is about the submission with the smallest true loss, for which the Ladder always releases an estimate. Here a failed check, a guard, step 8, the promote cap or a ruling can keep that submission from being promoted.
   - Settled by: a formula that a vector can pin, with each assumption it needs written as a deployment requirement, and a simulation that plants a known case and counts what the gate does with it.
   - When: before any document of the gate's states a number.
 - **GQ19. What a bound would assume that nothing here requires.**
@@ -434,6 +437,16 @@ Nine entries say "before an agent first uses the gate on anything but the toy ex
   - When: not set.
 
 ## 11. Changelog
+
+**v0.6**
+- Claude decided this on 2026-12-18, on the footing v0.4's entry gives. The owner said yes that day to starting on GQ17.
+- `gate.trial-record`: a record that gives two checkpoints the same `sha256` is refused, with `{"refused": "trial"}`, no ticket and no budget used. Before, one file under two paths counted as two seeds: a ticket decided `inconclusive` became a `promote` when seed 1 was a link to seed 0.
+- A log that accepted such a record is refused (`gate.state-from-log`, `gate::a_log_with_one_hash_for_two_seeds_is_refused`). A v0.5 log can hold one.
+- The rule is for a trial's record. `register` takes baseline checkpoints with equal hashes, as before (`gate::register_takes_k_baselines`), and a data manifest's hash may equal a checkpoint's.
+- GQ17 stays open: a seed's file that is another's with one byte added counts as a second seed (`gate::two_seeds_may_differ_by_one_byte`).
+- `vectors/submit.json`: the checkpoints of each record that had one hash for all of them now have a hash each (55 records), and five vectors are new. 453 vectors.
+- §10: GQ17 rewritten; GQ2, GQ3, GQ9 and GQ18 say "Version 0.6".
+- README.md names the newest release apart from the crate's version, so that a version between releases doesn't read as released.
 
 **v0.5**
 - Claude chose this design on 2026-12-18. What the owner had said yes to that day was a different fix for what GQ6 showed of a hold: keeping the log's writes from delaying answers. This design was not put to the owner before it was built.

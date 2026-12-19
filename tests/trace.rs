@@ -132,17 +132,28 @@ fn the_crate_version_is_the_contracts() {
     assert_eq!(first, format!("**{short}**"), "the changelog's first entry");
 }
 
-/// The README's status line and its install command name this crate's version.
+/// The README's status line names this crate's version and the newest release, which is no
+/// later than this version, and its install command names that release's tag. Whether that
+/// release is the newest one published is not checked here.
 #[test]
 fn the_readme_names_this_version() {
     let version = env!("CARGO_PKG_VERSION");
     let readme = read("README.md");
     assert!(
-        readme.contains(&format!(", crate {version}, ")),
+        readme.contains(&format!(", crate {version}. ")),
         "the status line"
     );
+    let release = readme
+        .split_once("The newest release is ")
+        .and_then(|(_, rest)| rest.split_once(','))
+        .expect("the status line names the newest release")
+        .0;
+    let numbers = |v: &str| -> Vec<u64> { v.split('.').map(|n| n.parse().unwrap()).collect() };
+    assert_eq!(numbers(release).len(), 3, "{release}");
+    assert!(numbers(release) <= numbers(version), "{release}");
+    assert!(readme.contains(&format!("the tag `v{release}`")), "the tag");
     assert!(
-        readme.contains(&format!("goodhart-gate --tag v{version}\n")),
+        readme.contains(&format!("goodhart-gate --tag v{release}\n")),
         "the install command's tag"
     );
     assert!(

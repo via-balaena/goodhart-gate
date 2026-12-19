@@ -52,6 +52,10 @@ pub fn parse(bytes: &[u8], trial_id: &str) -> Result<TrialRecord, String> {
     if !checkpoints.iter().all(|c| paths.insert(c.path.as_str())) {
         return Err("no two checkpoints have the same path".into());
     }
+    let mut hashes = BTreeSet::new();
+    if !checkpoints.iter().all(|c| hashes.insert(c.sha256.as_str())) {
+        return Err("no two checkpoints have the same sha256".into());
+    }
     let touched_paths = field("touched_paths")
         .as_array()
         .and_then(|items| {
